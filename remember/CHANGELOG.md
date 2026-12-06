@@ -2,6 +2,17 @@
 
 One entry per release. A release bumps `VERSION` and adds one entry here.
 
+## [0.5.40] - unreleased
+
+`checkpoint`: retcon B-map output (`.agents/artifacts/hybrid-consolidation-plan.md` in retcon).
+
+- Goal-ranked files: IDF-weighted goal terms over path segments + parsed symbols (code files only); tests ×0.35; >14 KB log-damped. Explicit `--path` keeps symbol matches.
+- >14 KB files → symbol-centered `FileSlice`s (±20 lines, merge, ≤90 lines/slice, ≤180/file, innermost member); `--max-single-file-bytes`.
+- Packs files into `--max-read-bytes` (48 KB default); over-budget files go to `repo_map.symbols` instead of being dropped by retcon.
+- `repo_map` (`tree_paths`, `symbols` for sliced + over-budget files, nearest sibling members of sliced matches); `--no-repo-map`.
+- Impact from targets + top-3 ranked; ≤3 tests when no `--path`.
+- Vendored schema synced (files oneOf string|slice, `repo_map`, `primer`, `options.maxSingleFileBytes`); `schema_check` supports `oneOf`/`minItems`.
+
 ## [0.5.39] - unreleased
 
 `slices`: historic cut points for frozen-history interrogation (Layer 1 of `.agents/artifacts/historic-slices.md`).

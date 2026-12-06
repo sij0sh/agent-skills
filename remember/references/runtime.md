@@ -11,6 +11,7 @@
 - Unpaged `CuratedCheckpoint` v2 on stdout; errors use the JSON error envelope (exit 2).
 - Generic goal words or no recordings: history skipped; graph impact and `--path` targets still apply.
 - `--no-sessions` skips history; `repo` omitted outside Git; unborn HEAD omits `repo.head`.
+- Files: `--path`, goal-ranked, hints, impact; packed to `--max-read-bytes`; >14 KB → symbol slices; rest → `repo_map`.
 
 ## slices
 

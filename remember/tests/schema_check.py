@@ -13,11 +13,14 @@ TYPES = {"object": dict, "array": list, "string": str, "boolean": bool, "number"
 
 def validate(doc, schema=None, at="$", root=None):
     """List of error strings; empty means valid. Supports type/const/enum/required/properties/
-    additionalProperties:false/items/$ref/minLength/pattern/minimum."""
+    additionalProperties:false/items/$ref/oneOf/minLength/minItems/pattern/minimum."""
     root = root or schema or json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
     schema = schema or root
     if "$ref" in schema:
         schema = root["$defs"][schema["$ref"].rsplit("/", 1)[-1]]
+    if "oneOf" in schema:
+        ok = sum(not validate(doc, branch, at, root) for branch in schema["oneOf"])
+        return [] if ok == 1 else [f"{at}: matches {ok} of {len(schema['oneOf'])} oneOf branches"]
     kind = schema.get("type")
     if kind == "integer":
         if isinstance(doc, bool) or not isinstance(doc, int):
@@ -44,6 +47,8 @@ def validate(doc, schema=None, at="$", root=None):
         for key, value in doc.items():
             if key in props:
                 errs += validate(value, props[key], f"{at}.{key}", root)
+    if isinstance(doc, list) and len(doc) < schema.get("minItems", 0):
+        errs.append(f"{at}: too few items")
     if isinstance(doc, list) and "items" in schema:
         for i, item in enumerate(doc):
             errs += validate(item, schema["items"], f"{at}[{i}]", root)
