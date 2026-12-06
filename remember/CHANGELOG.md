@@ -2,6 +2,10 @@
 
 One entry per release. A release bumps `VERSION` and adds one entry here.
 
+## [0.5.41] - unreleased
+
+- Vendored schema synced with retcon 0.1.20: `primer.hypotheses`, `primer.diagnosis` may be empty.
+
 ## [0.5.40] - unreleased
 
 `checkpoint`: retcon B-map output (`.agents/artifacts/hybrid-consolidation-plan.md` in retcon).
