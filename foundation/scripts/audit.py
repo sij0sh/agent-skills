@@ -204,7 +204,13 @@ def read_tasks(root, required):
 def runs_task(cap, name, blocks, files):
     """A task named `name` that actually does the job: non-placeholder, and for a capability whose wiring
     is a specific tool, a command that names that tool or its config."""
-    wiring = {'architecture-boundaries': names_boundary, 'credentials-managed': names_credentials}.get(cap)
+    wiring = {
+        'architecture-boundaries': names_boundary,
+        'credentials-managed': names_credentials,
+        'topology-bounded': names_boundary,
+        'external-context': names_credentials,
+        'migration-ratchet': names_boundary,
+    }.get(cap)
     for block in blocks:
         for task in block['found']:
             if task['name'] != name or task['placeholder']:

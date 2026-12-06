@@ -7,16 +7,17 @@ from files) and the task names that would enforce it (`None` where the audit can
 LADDER = ('none', 'detected', 'configured', 'enforced')
 MARKERS = ('unavailable', 'n/a')
 TASK_REQUIRED = ('setup', 'test', 'lint')      # plus 'build' when a packaging manifest exists
-TASK_REPORTED = ('dev', 'check', 'guard', 'arch', 'verify', 'release', 'deploy', 'smoke',
-                 'secrets')  # optional; never 'missing'
+TASK_REPORTED = ('dev', 'check', 'guard', 'arch', 'verify', 'validate', 'release', 'deploy', 'smoke',
+                 'secrets', 'maps:write', 'scope', 'migration:next')  # optional; never 'missing'
 # Task names whose real commands are the capability itself, not just its wiring.
 TASK_CAPS = {'one-command-setup': ('setup',), 'tests-lint': ('test', 'lint')}
 # A command wires architecture enforcement only when it names the declared tool or config.
 BOUNDARY_WIRING = ('importlinter', 'import-linter', 'lint-imports', 'dependency-cruiser', 'depcruise',
-                   'archunit', 'arch-test', 'boundar', 'openapi', 'schema')
+                   'archunit', 'arch-test', 'boundar', 'openapi', 'schema',
+                   'repo-topo', 'validate_topology.py', 'check-budgets.mjs', 'ls-lint', 'semgrep')
 # A command wires credential handling only when it scans for secrets or reads the inventory.
 SECRET_WIRING = ('gitleaks', 'detect-secrets', 'detect_secrets', 'trufflehog', 'git-secrets', 'gitsecret',
-                 'sops', 'secretlint', 'credentials.yaml', 'validate.py')
+                 'sops', 'secretlint', 'credentials.yaml', 'validate.py', 'validate_topology.py')
 
 REGISTRY = {
     'runtime-versions': {
@@ -110,5 +111,20 @@ REGISTRY = {
         'outcome': 'Infrastructure managed declaratively where infrastructure exists',
         'evidence': ['**/*.tf', '**/*.tofu', 'Pulumi.yaml', 'cdk.json', '**/Chart.yaml', '**/kustomization.yaml'],
         'enforced_by': None,
+    },
+    'topology-bounded': {
+        'outcome': 'Codebase organized into bounded cells/modules with B-Tree routing maps and size/branching budgets',
+        'evidence': ['.agents/maps/root.map.json', 'scripts/check-budgets.mjs'],
+        'enforced_by': ('arch', 'check'),
+    },
+    'external-context': {
+        'outcome': 'External systems, outbound hosts, and non-code constraints declared in closed-schema inventories',
+        'evidence': ['.agents/system-context.yaml', '.agents/constraints.yaml'],
+        'enforced_by': ('check', 'validate'),
+    },
+    'migration-ratchet': {
+        'outcome': 'Brownfield modularization tracked via a stateless migration ledger with non-increasing legacy ratchets',
+        'evidence': ['.agents/migration-ledger.json'],
+        'enforced_by': ('arch', 'check'),
     },
 }

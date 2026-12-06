@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / 'scripts'
 PACKAGE = SCRIPTS / 'workflowlib'
-LOCAL = {'cli', 'flow', 'guard', 'registry', 'steps', 'storage'}
+LOCAL = {'cli', 'flow', 'guard', 'registry', 'steps', 'storage', 'topology'}
 
 FALLBACK_STDLIB = {
     'argparse', 'contextlib', 'datetime', 'fnmatch', 'hashlib', 'importlib', 'json', 'os',
@@ -17,7 +17,8 @@ STDLIB = set(getattr(sys, 'stdlib_module_names', ())) or FALLBACK_STDLIB
 
 
 def source_files():
-    return [SCRIPTS / 'audit.py', SCRIPTS / 'validate.py', SCRIPTS / 'workflow.py', *PACKAGE.glob('*.py')]
+    return [SCRIPTS / 'audit.py', SCRIPTS / 'validate.py', SCRIPTS / 'validate_topology.py',
+            SCRIPTS / 'workflow.py', *PACKAGE.glob('*.py')]
 
 
 def parse(path):
@@ -52,10 +53,10 @@ class ImportTests(unittest.TestCase):
         self.assertEqual(local_imports(PACKAGE / 'flow.py'), {'steps', 'storage'})
 
     def test_steps_imports_only_the_registry_and_the_gate(self):
-        self.assertEqual(local_imports(PACKAGE / 'steps.py'), {'guard', 'registry'})
+        self.assertEqual(local_imports(PACKAGE / 'steps.py'), {'guard', 'registry', 'topology'})
 
     def test_other_modules_have_no_local_imports(self):
-        for name in ('cli', 'guard', 'registry', 'storage'):
+        for name in ('cli', 'guard', 'registry', 'storage', 'topology'):
             self.assertEqual(local_imports(PACKAGE / f'{name}.py'), set(), name)
 
     def test_scripts_import_only_the_standard_library(self):

@@ -18,8 +18,8 @@ class RegistryTests(unittest.TestCase):
         for cap in registry.REGISTRY:
             self.assertRegex(cap, r'^[a-z][a-z0-9]*(-[a-z0-9]+)*$')
 
-    def test_sixteen_capabilities(self):
-        self.assertEqual(len(registry.REGISTRY), 16)
+    def test_nineteen_capabilities(self):
+        self.assertEqual(len(registry.REGISTRY), 19)
 
     def test_credentials_managed_sits_right_after_secrets_excluded(self):
         ids = list(registry.REGISTRY)

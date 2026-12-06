@@ -13,7 +13,7 @@ run = "mise install"
 run = "python scripts/audit.py --root ."
 
 [tasks.validate]
-run = "python scripts/validate.py --root ."
+run = "python scripts/validate.py --root . && python scripts/validate_topology.py --root ."
 
 [tasks.ci-read]
 run = "python scripts/ci_read.py --root ."

@@ -9,7 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import guard
+from . import guard, topology
 from .registry import LADDER, MARKERS, REGISTRY
 
 MODE = 'stateless'
@@ -28,6 +28,8 @@ BACKFILL_IDS = ('guardrails',)
 PROMPTS = {
     'discover': (
         'Run `scripts/audit.py --root .` (read-only) and read the files it lists; do not run project code. '
+        'If `.agents/maps/root.map.json` exists or `repo-topo` is on `PATH`, orient via the B-Tree map or '
+        '`repo-topo mri --root .` (read-only). '
         'Decide `kind` (greenfield: little or no code or history; brownfield) and `maturity` (prototype, mvp, '
         'production) by the consequences of failure, not by size, and take `mode` from the user\'s request: audit '
         'reports only, plan also offers approved changes. Then answer its own question: what relevant part of the '
@@ -56,10 +58,12 @@ PROMPTS = {
         '"evidence": "..."}, ...}, "approved": ["<id>", ...], "run": ["command", ...]}`.'
     ),
     'apply': (
-        'Read `references/greenfield.md` or `references/brownfield.md` per `kind`. Establish only the approved '
+        'Read `references/greenfield.md` or `references/brownfield.md` per `kind` (and `references/cellular.md` '
+        'when `topology-bounded`, `external-context`, or `migration-ratchet` is approved). Establish only the approved '
         'outcomes: one reviewable change each, in the project\'s existing conventions, starting from `assets/` where '
         'a template fits and adapting it. Leave nothing that only looks done: every task or config you add works or '
-        'fails loudly. Write the decisions record with `kind`, `maturity`, `decisions`, `accepted`, `declined`, '
+        'fails loudly. If `topology-bounded` is approved, update `.agents/maps/` (`maps:write`) before committing. '
+        'Write the decisions record with `kind`, `maturity`, `decisions`, `accepted`, `declined`, '
         '`deferred` and `updated`, and a `levels` entry for each capability you established, merging any existing '
         'record. If the record is the only approved item, write only the record. Send `{"changed": ["path", ...], '
         '"approved": ["<id>", ...]}` with the ids you wrote.'
@@ -76,7 +80,8 @@ PROMPTS = {
         '\"gaps\": []} with the round you are reporting.'
     ),
     'validate': (
-        'Run `scripts/validate.py --root .`, only the commands the user approved in assess, and review `git diff`. '
+        'Run `scripts/validate.py --root .` and `scripts/validate_topology.py --root .`, only the commands the '
+        'user approved in assess, and review `git diff`. '
         'Answer its own question: what evidence is missing that could invalidate the claim of completion. Report '
         'each claim with its evidence and every check that failed, was skipped or could not run; a run that ends '
         'with failures is `failed`, not complete. Send `{"changed": [...], "passed": [...], "remaining": [...], '
@@ -526,6 +531,13 @@ def check_guard(state, payload, root):
             raise ValueError(f'`status` must be `blocked` with `reason` `{reason}`: the flags registry fails '
                              'the gate\'s own check, so this range cannot pass.')
         return None
+    topo_cfg = topology.config(root)
+    if topo_cfg.get('strict') and (Path(root) / '.agents' / 'maps' / 'root.map.json').is_file():
+        if not topology.available(root):
+            if payload.get('status') != 'blocked' or payload.get('reason') != 'topo-unavailable':
+                raise ValueError('`status` must be `blocked` with `reason` `topo-unavailable`: strict topology '
+                                 'is configured but `repo-topo` is unavailable on PATH.')
+            return None
     _verdict(payload)
     return _guard_edge(payload)
 
@@ -543,6 +555,12 @@ def check_validate(state, payload, root):
     failed = result.get('failed') or []
     if failed and outcome == 'complete':
         raise ValueError(f'validate.py reports failures ({", ".join(failed)}); `outcome` must be `failed`.')
+    _, topo_result = _run('validate_topology.py', root)
+    topo_failed = topo_result.get('failed') or []
+    if topo_failed and outcome == 'complete':
+        raise ValueError(
+            f'validate_topology.py reports failures ({", ".join(topo_failed)}); `outcome` must be `failed`.'
+        )
 
 
 def _accepted(root):
