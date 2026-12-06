@@ -1,0 +1,17 @@
+# External systems, APIs, databases, and hosts this codebase depends on.
+# Closed schema; validated whole-tree by scripts/validate_topology.py.
+
+stripe-api:
+  kind: saas                        # api | database | queue | saas | host | storage
+  purpose: <why this integration exists>
+  owner: <team-or-handle>
+  protocol: https-rest
+  failure_mode: fail-closed         # fail-open | fail-closed | degraded-cache | retry-queue
+  blast_radius: <what breaks or mutates>
+  hosts: [api.stripe.com]
+  sdks: [stripe]
+  env_vars: [STRIPE_API_URL]
+  credentials: [STRIPE_SECRET_KEY]
+  contract_path: contracts/external/stripe-openapi.json
+  rate_limit: 100 req/s
+  reviewed: 2026-12-01

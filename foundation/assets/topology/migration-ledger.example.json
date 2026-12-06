@@ -1,0 +1,21 @@
+{
+  "schema": "repo.migration/1",
+  "ratchet": {
+    "base_commit": "000000000000",
+    "legacy_root": "src/legacy",
+    "max_legacy_loc": 50000,
+    "max_illegal_edges": 25
+  },
+  "cells": [
+    {
+      "id": "notifications",
+      "target_path": "domains/notifications/cells/core",
+      "state": "queued",
+      "source_globs": ["src/legacy/notify/**"],
+      "cut_set": [],
+      "adapters": [],
+      "invariants": [],
+      "waiver_ids": []
+    }
+  ]
+}

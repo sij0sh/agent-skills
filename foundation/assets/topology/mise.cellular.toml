@@ -1,0 +1,38 @@
+# Pin exact project runtimes; commit mise.lock. Local overrides go in mise.local.toml.
+[tools]
+node = "24"
+"npm:pnpm" = "10"
+python = "3.13"
+
+[settings]
+lockfile = true
+
+[tasks.setup]
+run = "pnpm install --frozen-lockfile"
+
+[tasks.dev]
+run = "pnpm dev"
+
+[tasks.arch]
+run = "pnpm exec depcruise src --config .dependency-cruiser.cjs"
+
+[tasks.lint]
+run = "pnpm lint && pnpm exec ls-lint"
+
+[tasks.test]
+run = "pnpm test"
+
+[tasks.build]
+run = "pnpm build"
+
+[tasks.secrets]
+run = "gitleaks detect --no-banner --redact"
+
+[tasks."maps:write"]
+run = "node scripts/check-budgets.mjs --write"
+
+[tasks.check]
+run = "pnpm exec depcruise src --config .dependency-cruiser.cjs && pnpm check:types && pnpm lint && pnpm check:deadcode && node scripts/check-budgets.mjs"
+
+[tasks.guard]
+run = "ci-guard gate --base \"${BASE:-origin/main}\" --head \"${HEAD:-HEAD}\""

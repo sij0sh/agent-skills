@@ -1,0 +1,13 @@
+{
+  "schema": "repo.waivers/1",
+  "waivers": [
+    {
+      "id": "WVR-001",
+      "kind": "cell-budget",
+      "target": "billing",
+      "owner": "billing-team",
+      "expires_at": "2027-02-01",
+      "reason": "Pending mitosis split into sub-cells."
+    }
+  ]
+}

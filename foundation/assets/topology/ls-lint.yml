@@ -1,0 +1,20 @@
+ls:
+  src/features/*:
+    .dir: kebab-case | regex:^__tests__$
+  src/features/**:
+    .ts: kebab-case
+    .tsx: kebab-case
+    .internal.ts: kebab-case
+    .internal.tsx: kebab-case
+    .contract.ts: kebab-case
+    .seam.test.ts: kebab-case
+    .test.ts: kebab-case
+    .test.tsx: kebab-case
+    .fixture.ts: kebab-case
+  docs/adr:
+    .md: regex:^[0-9]{4}-[a-z0-9]+(-[a-z0-9]+)*$
+
+ignore:
+  - node_modules
+  - dist
+  - .git
