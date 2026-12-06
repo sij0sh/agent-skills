@@ -67,6 +67,34 @@ class RepoTopoTests(unittest.TestCase):
             self.assertEqual(topo_main(['migration', 'next', '--root', str(root)]), 0)
             self.assertEqual(topo_main(['migration', 'next', '--root', str(root), '--verify-advance']), 3)
 
+    def test_end_to_end_repo_topo_with_foundation_validate_and_audit(self):
+        foundation_scripts = Path(__file__).resolve().parents[3] / 'scripts'
+        sys.path.insert(0, str(foundation_scripts))
+        import validate_topology as vt  # noqa: E402
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._seed_greenfield(root)
+            (root / '.agents').mkdir(exist_ok=True)
+            (root / '.agents' / 'system-context.yaml').write_text(
+                'stripe-api:\n'
+                '  kind: saas\n'
+                '  purpose: billing\n'
+                '  owner: billing-team\n'
+                '  protocol: https-rest\n'
+                '  failure_mode: fail-closed\n'
+                '  blast_radius: charges\n'
+                '  reviewed: 2026-12-01\n',
+                encoding='utf-8',
+            )
+            self.assertEqual(topo_main(['build-maps', '--root', str(root), '--write']), 0)
+            checks, failed = vt.run_checks(root)
+            self.assertEqual(failed, [])
+            by_name = {c['name']: c['status'] for c in checks}
+            self.assertEqual(by_name['btree topology budgets hold'], 'pass')
+            self.assertEqual(by_name['system context inventory is complete'], 'pass')
+            self.assertEqual(by_name['external references are closed'], 'pass')
+
 
 if __name__ == '__main__':
     unittest.main()
