@@ -176,12 +176,9 @@ def _state(a, b, edited):
     return "unchanged" if a["content_sha256"] == b["content_sha256"] else "changed"
 
 
-def build(recordings, cache, operations, repo_path):
-    """(observations, changes, coverage) over successful repository-path operations."""
+def _replay(recordings, cache, operations, repo_path, coverage):
+    """(observations still holding private `_content`, plan snapshots) in recorded order."""
     events = {(e.get("recording_id"), e.get("event_id")): e for r in recordings for e in r["events"]}
-    coverage = {"complete": True, "observations": 0, "kinds": {}, "completeness": {}, "unrecognized_reads": 0,
-                "edits_without_observation": 0, "changes": {}, "attribution": {}, "hash_basis": "utf8_text",
-                "meaning": "recorded views of files; candidates are leads, not attribution"}
     by_op = {}
     for op in operations:
         path = repo_path(op) if op.get("path_location") == "repository" else None
@@ -214,6 +211,15 @@ def build(recordings, cache, operations, repo_path):
             if row["completeness"] == "complete" and row.get("_content") is not None:
                 latest[(row["recording_id"], row.get("lane"), row["path"])] = row["_content"]
         observations += found
+    return observations, snapshots
+
+
+def build(recordings, cache, operations, repo_path):
+    """(observations, changes, coverage) over successful repository-path operations."""
+    coverage = {"complete": True, "observations": 0, "kinds": {}, "completeness": {}, "unrecognized_reads": 0,
+                "edits_without_observation": 0, "changes": {}, "attribution": {}, "hash_basis": "utf8_text",
+                "meaning": "recorded views of files; candidates are leads, not attribution"}
+    observations, snapshots = _replay(recordings, cache, operations, repo_path, coverage)
     changes = _changes(observations, snapshots, operations)
     for row in observations:
         coverage["kinds"][row["kind"]] = coverage["kinds"].get(row["kind"], 0) + 1
@@ -225,6 +231,34 @@ def build(recordings, cache, operations, repo_path):
         coverage["changes"][row["basis"]] = coverage["changes"].get(row["basis"], 0) + 1
         coverage["attribution"][row["attribution"]] = coverage["attribution"].get(row["attribution"], 0) + 1
     return observations, changes, coverage
+
+
+SNAPSHOT_KINDS = ("write_payload", "reconstructed", "read_result")
+
+
+def snapshots_at(recordings, cache, operations, repo_path, wants):
+    """Exact UTF-8 text of chosen paths as last observed at or before a cut point.
+
+    `wants` maps (recording_id, lane) -> (paths, up_to_order). Only those recordings are
+    replayed; the latest `complete` write payload, reconstruction or full read wins.
+    Returns {(recording_id, lane): {path: text}}; a path never fully observed is absent."""
+    targets = {key[0] for key in wants}
+    scoped = [r for r in recordings if any(e.get("recording_id") in targets for e in r["events"][:1])]
+    ops = [op for op in operations if op.get("recording_id") in targets]
+    observations, _ = _replay(scoped, cache, ops, repo_path, {"unrecognized_reads": 0, "edits_without_observation": 0})
+    found = {}
+    for row in observations:
+        want = wants.get((row.get("recording_id"), row.get("lane")))
+        if not want or row.get("path") not in want[0] or row.get("_content") is None:
+            continue
+        if row.get("kind") not in SNAPSHOT_KINDS or row.get("completeness") != "complete":
+            continue
+        if row.get("order") is None or want[1] is None or row["order"] > want[1]:
+            continue
+        if row.get("kind") == "read_result" and (row.get("start_line") or 1) > 1:
+            continue
+        found.setdefault((row["recording_id"], row.get("lane")), {})[row["path"]] = row["_content"]
+    return found
 
 
 def _change(row, basis, attribution, candidates, before=None, operation=None, state="changed", reason=None):

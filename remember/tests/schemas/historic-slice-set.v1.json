@@ -1,0 +1,265 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "historic-slice-set.v1.json",
+  "title": "HistoricSliceSet v1 (remember slices)",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "query",
+    "slices",
+    "coverage"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "query": {
+      "type": "object",
+      "required": [
+        "goal",
+        "paths",
+        "historical_aliases"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "goal": {"description": "string or null"},
+        "paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "historical_aliases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "symbols": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "symbol_shas": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "slices": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/slice"
+      }
+    },
+    "coverage": {
+      "type": "object"
+    }
+  },
+  "$defs": {
+    "slice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slice_id",
+        "recording_file",
+        "harness",
+        "session",
+        "independent_session",
+        "entry_id",
+        "lane",
+        "order",
+        "timestamp",
+        "cut_reason",
+        "cut_kind",
+        "arc",
+        "prefix",
+        "as_of",
+        "files_at_x",
+        "score"
+      ],
+      "properties": {
+        "slice_id": {
+          "type": "string",
+          "pattern": "^slice:[0-9a-f]{8}$"
+        },
+        "recording_file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "harness": {"description": "string or null"},
+        "session": {"description": "string or null"},
+        "independent_session": {"description": "string or null"},
+        "entry_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lane": {"description": "string or null"},
+        "order": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "timestamp": {"description": "string or null"},
+        "cut_reason": {
+          "enum": [
+            "arc_end",
+            "decision_peak",
+            "milestone_end",
+            "pre_compaction",
+            "phase_end"
+          ]
+        },
+        "cut_kind": {
+          "enum": [
+            "clean_stop",
+            "tool_turn_end"
+          ]
+        },
+        "arc": {
+          "type": "object",
+          "required": [
+            "episode_ids",
+            "start_entry_id",
+            "end_entry_id",
+            "matched_signals"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "episode_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "start_entry_id": {"description": "string or null"},
+            "end_entry_id": {
+              "type": "string"
+            },
+            "matched_signals": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "first_request": {
+              "type": "string"
+            }
+          }
+        },
+        "prefix": {
+          "type": "object",
+          "required": [
+            "est_tokens",
+            "compactions_in_arc",
+            "compactions_before_arc",
+            "native_branch_eligible"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "est_tokens": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "compactions_in_arc": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "compactions_before_arc": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "native_branch_eligible": {
+              "type": "boolean"
+            }
+          }
+        },
+        "as_of": {
+          "type": "object",
+          "required": [
+            "sha",
+            "basis",
+            "object_resolved",
+            "dirty_paths"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "sha": {"description": "string or null"},
+            "basis": {
+              "enum": [
+                "witnessed_commit",
+                "timestamp_inferred",
+                "unavailable"
+              ]
+            },
+            "object_resolved": {
+              "type": "boolean"
+            },
+            "reachable_from_head": {
+              "type": "boolean"
+            },
+            "dirty_paths": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "snapshot_missing": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "files_at_x": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "file_snapshots": {
+          "type": "object"
+        },
+        "score": {
+          "type": "object",
+          "required": [
+            "total"
+          ],
+          "properties": {
+            "total": {
+              "type": "number"
+            },
+            "arc_coverage": {
+              "type": "number"
+            },
+            "rationale_mass": {
+              "type": "number"
+            },
+            "closure": {
+              "type": "number"
+            },
+            "drift_penalty": {
+              "type": "number"
+            },
+            "token_overflow": {
+              "type": "number"
+            },
+            "compaction_loss": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    }
+  }
+}

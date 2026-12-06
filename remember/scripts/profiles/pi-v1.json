@@ -48,7 +48,33 @@
     ],
     "external_parent_id": [
       "/parentId"
-    ]
+    ],
+    "ancestry_fields": {
+      "entry_type": [
+        "/type"
+      ],
+      "role": [
+        "/message/role"
+      ],
+      "stop_reason": [
+        "/message/stopReason"
+      ],
+      "tool_call_ids": {
+        "items": "/message/content",
+        "when": [
+          {
+            "pointer": "/type",
+            "equals": "toolCall"
+          }
+        ],
+        "id": "/id"
+      },
+      "tool_result_ids": {
+        "items": "/message/toolCallId",
+        "when": [],
+        "id": ""
+      }
+    }
   },
   "pairing": "call_id",
   "representations": [],

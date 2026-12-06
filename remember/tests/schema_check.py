@@ -8,7 +8,7 @@ from pathlib import Path
 
 SCHEMAS = Path(__file__).resolve().parent / "schemas"
 SCHEMA_PATH = SCHEMAS / "curated-checkpoint.v2.json"
-TYPES = {"object": dict, "array": list, "string": str, "boolean": bool}
+TYPES = {"object": dict, "array": list, "string": str, "boolean": bool, "number": (int, float)}
 
 
 def validate(doc, schema=None, at="$", root=None):

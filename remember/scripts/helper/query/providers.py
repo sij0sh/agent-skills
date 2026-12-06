@@ -3,7 +3,7 @@ import os
 from types import SimpleNamespace
 from . import catalog
 from ..ingest import cite
-from ..facts import (commit_links, custom_entries, edit_hunks, episode_links, file_observations, message_segments,
+from ..facts import (commit_links, custom_entries, edit_hunks, episode_links, file_observations, lineage, message_segments,
                      operation_facts, plugins, repo_files, session_digests, summaries)
 from ..git import file_history as git_file_history
 from ..graph import queries as graph_queries
@@ -146,13 +146,13 @@ class Providers:
         self.recording_files = list(files)
         self.recordings = []
         keep = {"recordings", "operations", "checkpoints", "links", "episodes", "segments",
-                "observations", "digests", "custom_entries"}
+                "observations", "digests", "custom_entries", "lineage"}
         self.loaded = [name for name in self.loaded if name not in keep and not name.startswith("plugin:")]
         self.episodes = None
         for key in ("events", "rows", "sessions", "operations", "checkpoints", "summaries", "summary_items",
                     "summary_refs", "commit_links", "episodes", "episode_links", "message_segments",
                     "file_observations", "change_observations", "session_digests", "custom_entries",
-                    *self.plugin_tables):
+                    "lineage", *self.plugin_tables):
             self.tables.pop(key, None)
         self.plugin_outputs.clear()
         self.plugin_tables.clear()
@@ -323,6 +323,12 @@ class Providers:
         self.tables["custom_entries"] = rows
         coverage["complete"] = coverage.get("complete", True) and self.coverage["recordings"].get("complete", False)
         self.coverage["custom_entries"] = coverage
+
+    def load_lineage(self):
+        rows, coverage = lineage.build(self.recordings)
+        self.tables["lineage"] = rows
+        coverage["complete"] = coverage["complete"] and self.coverage["recordings"].get("complete", False)
+        self.coverage["lineage"] = coverage
 
     def _repo_meta(self):
         root = self.resolver.repo(self.store.root)

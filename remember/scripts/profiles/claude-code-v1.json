@@ -33,7 +33,38 @@
     ],
     "external_parent_id": [
       "/parentUuid"
-    ]
+    ],
+    "ancestry_fields": {
+      "entry_type": [
+        "/type"
+      ],
+      "role": [
+        "/message/role"
+      ],
+      "stop_reason": [
+        "/message/stop_reason"
+      ],
+      "tool_call_ids": {
+        "items": "/message/content",
+        "when": [
+          {
+            "pointer": "/type",
+            "equals": "tool_use"
+          }
+        ],
+        "id": "/id"
+      },
+      "tool_result_ids": {
+        "items": "/message/content",
+        "when": [
+          {
+            "pointer": "/type",
+            "equals": "tool_result"
+          }
+        ],
+        "id": "/tool_use_id"
+      }
+    }
   },
   "session": {
     "external_id": [

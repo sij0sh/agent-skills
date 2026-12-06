@@ -12,6 +12,11 @@
 - Generic goal words or no recordings: history skipped; graph impact and `--path` targets still apply.
 - `--no-sessions` skips history; `repo` omitted outside Git; unborn HEAD omits `repo.head`.
 
+## slices
+
+- Unpaged `HistoricSliceSet` v1 on stdout (`--format table`: summary); `--budget deep` default.
+- Needs GOAL words, `--path`, `--symbol` or `--error`. One slice per independent session.
+
 ## inspect
 
 - `inspect TARGET` runs a fixed recipe: find one target, then read source, packet leads, relationships and history, then do one session-lead expansion.

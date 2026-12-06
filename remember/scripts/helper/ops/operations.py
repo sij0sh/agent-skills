@@ -52,6 +52,8 @@ OPERATIONS = {op.name: op for op in (
               "runtime", "Collect source, consumers, dependencies and relevant history."),
     Operation("checkpoint", "Emit a retcon CuratedCheckpoint v2 JSON document to stdout (unpaged).",
               "checkpoint", "Emit a retcon CuratedCheckpoint v2 for a goal: files, invariants, baseline."),
+    Operation("slices", "Emit a HistoricSliceSet v1 JSON of historic cut points to stdout (unpaged).",
+              "slices", "Find the best past turn X per session for a goal, frozen with its Git anchor."),
 )}
 
 # Operations whose subcommand help shows the short common-interface summary.
@@ -104,7 +106,9 @@ SIGNALS = ("signals",)
 TRACE = ("trace",)
 INVESTIGATE = ("investigate",)
 CHECKPOINT = ("checkpoint",)
+SLICES = ("slices",)
 RETRIEVE = INVESTIGATE + CHECKPOINT  # checkpoint runs investigate for its history rows
+HISTORIC = RETRIEVE + SLICES
 GRAPH_ARGS = (
     arg("--kind", ops=("map", "find"), action="append", choices=("file", "directory", "symbol", "external", "occurrence")),
     arg("path", ops="map", nargs="?", help="Limit rows to this file, directory or symbol's file"),
@@ -168,18 +172,23 @@ GRAPH_ARGS = (
     arg("--plan", ops="inspect", action="store_true", help="Describe retrieval stages without reading source/history"),
     arg("--depth", ops="inspect", type=positive, default=2),
     arg("--max-nodes", ops="inspect", type=positive, default=1000),
-    arg("goal", ops=RETRIEVE, nargs="*", help="Goal words; omit for repository orientation"),
-    arg("--path", ops=RETRIEVE, action="append", default=[], help="Exact repository-relative path (may be historical); repeatable"),
-    arg("--error", ops=RETRIEVE, action="append", default=[], help="Literal error text; repeatable"),
+    arg("goal", ops=HISTORIC, nargs="*", help="Goal words; omit for repository orientation"),
+    arg("--path", ops=HISTORIC, action="append", default=[], help="Exact repository-relative path (may be historical); repeatable"),
+    arg("--error", ops=HISTORIC, action="append", default=[], help="Literal error text; repeatable"),
     arg("--session", ops=INVESTIGATE, help="Active task anchor: returned event JSON ref or cite token"),
     arg("--frontier", ops=INVESTIGATE + TARGET_HISTORY, help=argparse.SUPPRESS),
     arg("--plan", ops=INVESTIGATE, action="store_true", help="Describe retrieval steps without loading providers"),
     arg("--no-sessions", ops=RETRIEVE, action="store_true", help="Git only; views report not_searched"),
-    *(arg("--" + name, ops=RETRIEVE, action="append", default=[])
+    *(arg("--" + name, ops=HISTORIC, action="append", default=[])
       for name in ("recordings", "project-root", "root-map", "exclude-session")),
-    arg("--include-current", ops=RETRIEVE, action="store_true", default=False, help="Include the currently active Pi session recording"),
-    *(arg("--" + name, ops=RETRIEVE, type=positive)
+    arg("--include-current", ops=HISTORIC, action="store_true", default=False, help="Include the currently active Pi session recording"),
+    *(arg("--" + name, ops=HISTORIC, type=positive)
       for name in ("max-recordings", "max-candidates", "max-scan-bytes", "max-events", "max-commits")),
+    arg("--symbol", ops=SLICES, action="append", default=[], help="Identifier whose Git pickaxe commits are targets; repeatable"),
+    arg("--max-prefix-tokens", ops=SLICES, type=positive, default=48000,
+        help="Prefix token cap before the overflow penalty (48000)"),
+    arg("--export-snapshots", ops=SLICES, action="store_true",
+        help="Inline exact text of files dirty (uncommitted) at each cut point"),
     arg("--plan", ops=SIGNALS, action="store_true", help="Describe signal steps without loading providers"),
     arg("--no-sessions", ops=SIGNALS, action="store_true", help="Views report not_searched"),
     arg("--write-path", ops=CHECKPOINT, action="append", default=[], help="Path the worker may edit (task.write_paths)"),
@@ -193,6 +202,7 @@ GRAPH_ARGS = (
         help="Add up to 2 assistant findings whose paths have no commits since"),
     arg("--budget", ops=("query", "inspect", "show", "activity", "signals", "trace", "investigate", "checkpoint"),
         choices="POLICIES", default="standard"),
+    arg("--budget", ops=SLICES, choices="POLICIES", default="deep", help="Scan policy (deep: archaeology spans months)"),
 )
 
 
@@ -272,7 +282,7 @@ class GraphParser(argparse.ArgumentParser):
 def graph_parser():
     """remember.py: every operation, one parser."""
     shared = add(argparse.ArgumentParser(add_help=False, argument_default=argparse.SUPPRESS), GRAPH_SHARED)
-    p = GraphParser(description="Remember: investigate, map, find, inspect, trace, activity, signals, show, query.", parents=[shared])
+    p = GraphParser(description="Remember: investigate, map, find, inspect, trace, activity, signals, show, query, checkpoint, slices.", parents=[shared])
     sub = p.add_subparsers(dest="action")
     for name, op in OPERATIONS.items():
         text = op.summary if name in VIEWS else op.help

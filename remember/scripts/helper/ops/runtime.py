@@ -12,7 +12,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import (activity, audit_presets, checkpoint, commit_rank, graph_cli, investigate, session_show, signals,
+from . import (activity, audit_presets, checkpoint, commit_rank, graph_cli, investigate, session_show, signals, slices,
                target_history, trace)
 from ..query import catalog
 from ..facts import episode_links, plugins, repo_files
@@ -23,7 +23,7 @@ from ..core.budget import Deadline, POLICIES
 from ..query.engine import Input, SQLiteQuery, IDENTIFIER, infer_type
 from ..core.envelope import SCHEMA_VERSION, load_rows
 from ..git.resolve import GitResolver
-from ..core.graph_output import compact_row
+from ..core.graph_output import compact_row, render_table
 from ..graph.protocol import DEPENDENCIES
 from ..graph.queries import reference, impact
 from ..graph.resolve import resolve_provider
@@ -74,9 +74,9 @@ def normalize_prefix(argv):
 
 def normalize(args, argv):
     args = derive(args)
-    if args.action in ("query", "inspect", "show", "activity", "signals", "trace", "investigate", "checkpoint"):
+    if args.action in ("query", "inspect", "show", "activity", "signals", "trace", "investigate", "checkpoint", "slices"):
         policy = POLICIES[args.budget]
-        if args.action in ("investigate", "checkpoint"):
+        if args.action in ("investigate", "checkpoint", "slices"):
             # Old work is the point of prior_work: always read the deep commit window (cheap).
             policy = {**policy, "max_commits": POLICIES["deep"]["max_commits"]}
         for key, value in policy.items():
@@ -941,7 +941,26 @@ def run_checkpoint(args, argv, expected):
     return 0
 
 
-ROUTES = {"runtime": run_runtime, "describe": run_describe, "graph": run_graph, "checkpoint": run_checkpoint}
+def run_slices(args, argv, expected):
+    """Raw HistoricSliceSet v1 on stdout (no envelope, no paging) so it pipes into retcon; table is a summary."""
+    explicit = any(token == "--limit" or token.startswith("--limit=") for token in argv)
+    args.slice_limit = args.limit if explicit else None
+    runtime = Runtime(Request(args, tuple(argv)))
+    paths = investigate.validate_paths(args.path)
+    with Deadline(args.seconds) as deadline:
+        providers = Providers(args, runtime.store, deadline)
+        doc = slices.build(args, providers, deadline, paths)
+    if args.format == "table":
+        rows = slices.table_rows(doc)
+        out = {"status": "ok", "operation": "slices", "results": rows, "delivery": {"total": len(rows)}}
+        sys.stdout.write(render_table(out, args.fields or list(slices.TABLE_COLUMNS)) + "\n")
+    else:
+        sys.stdout.write(json.dumps(doc, indent=2) + "\n")
+    return 0
+
+
+ROUTES = {"runtime": run_runtime, "describe": run_describe, "graph": run_graph, "checkpoint": run_checkpoint,
+          "slices": run_slices}
 
 
 def main(argv=None):

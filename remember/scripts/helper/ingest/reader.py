@@ -20,6 +20,32 @@ def _match_at(text, needle):
         return None
 
 
+def ancestry_fields(spec, record, ref):
+    """Cut-point facts for one raw record: byte size, role, stop reason, tool-call pair ids.
+
+    `spec` is the profile's `correlation.ancestry_fields`: scalar fields are pointer lists; id
+    lists are `{items, when, id}` (collect `id` from each item under `items` matching `when`)."""
+    out = {"bytes": ref.get("length")}
+    for name, item in (spec or {}).items():
+        if isinstance(item, dict):
+            items = pointer(record, item.get("items", ""))
+            found = []
+            for entry in items if isinstance(items, list) else [items] if items is not None else []:
+                if isinstance(entry, str) and not item.get("id"):
+                    value = entry
+                elif isinstance(entry, dict) and matches(item.get("when", []), entry, record):
+                    value = pointer(entry, item.get("id", ""))
+                else:
+                    continue
+                if isinstance(value, str) and value:
+                    found.append(value)
+            out[name] = found
+        else:
+            value = first(item, record)
+            out[name] = value if value is None or isinstance(value, (str, int, float, bool)) else None
+    return out
+
+
 def _native(record, key):
     if not isinstance(record, dict):
         return "unknown" if key == "type" else None
@@ -192,7 +218,8 @@ def scan_file(path, options, scope, ranges=None):
                 if prior is not None and (prior.get("parent") != parent or prior.get("offset") != ref.get("offset")):
                     record_conflicts.add(identity)
                 else:
-                    record_index.setdefault(identity, {"parent": parent, "ref": safe_ref(ref), "offset": ref.get("offset")})
+                    record_index.setdefault(identity, {"parent": parent, "ref": safe_ref(ref), "offset": ref.get("offset"),
+                                                       **ancestry_fields(correlation.get("ancestry_fields"), record, ref)})
         if record is not None and profile and profile.get("ancestry"):
             ancestry = profile["ancestry"].get("linear")
             identity = first(profile.get("correlation", {}).get("external_message_id", []), record)

@@ -2,6 +2,16 @@
 
 One entry per release. A release bumps `VERSION` and adds one entry here.
 
+## [0.5.39] - unreleased
+
+`slices`: historic cut points for frozen-history interrogation (Layer 1 of `.agents/artifacts/historic-slices.md`).
+
+- `ingest/reader.py` + `pi-v1`/`claude-code-v1` profiles: `record_ancestry` entries add `bytes`, `entry_type`, `role`, `stop_reason`, `tool_call_ids`, `tool_result_ids` (profile `correlation.ancestry_fields`).
+- `facts/lineage.py`: transient `lineage` table (depth, cumulative bytes, open tool calls, compactions, `cut_kind` `clean_stop`/`tool_turn_end`); linear chains for recordings without parent ids; `summaries` reuses its `ancestry`/`branch`.
+- `facts/file_observations.py`: `snapshots_at()` replays only chosen recordings for exact text at X; `build()` output unchanged.
+- `ops/slices.py` + `slices` operation: alias/pickaxe expansion, deep digest funnel, episode scoring, Topic Arcs, candidates, lineage snapping, scoring, per-independent-session dedupe, `as_of`, `--export-snapshots`.
+- `tests/schemas/historic-slice-set.v1.json`; `tests/test_lineage.py`, `tests/test_slices.py`.
+
 ## [0.5.38] - unreleased
 
 Schema-agnostic `custom_entries` table plus lazy Fact-Plugin protocol (zero subprocesses unless needed).

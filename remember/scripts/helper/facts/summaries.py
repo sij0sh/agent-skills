@@ -11,6 +11,7 @@ import json
 import re
 
 from ..ingest.profiles import pointer
+from . import lineage
 
 PARSER_VERSION = "1"
 SUMMARY_GRAIN = "one recorded summary occurrence; join events USING(recording_id)"
@@ -481,49 +482,7 @@ def _claude_items(text, first_line):
     return md.finish(), md.unknown
 
 
-def _ancestry(recording):
-    """Message id -> parent over every readable record, plus event rows and record refs.
-
-    The reader keeps a record-level index because a profile may emit no event for a
-    record (an empty assistant error, for example); a branch position must still walk it.
-    """
-    by_id, record_refs = {}, {}
-    for event in recording["events"]:
-        identity = event.get("external_message_id")
-        if identity:
-            by_id.setdefault(identity, []).append(event)
-    indexed = recording.get("record_ancestry") or {}
-    if indexed:
-        parent = {identity: item.get("parent") for identity, item in indexed.items()}
-        record_refs = {identity: item.get("ref") for identity, item in indexed.items() if item.get("ref")}
-        return parent, by_id, set(recording.get("record_conflicts") or ()), record_refs
-    parent, conflicts = {}, set()
-    for identity, events in by_id.items():
-        recorded = {event.get("external_parent_id") for event in events}
-        if len(recorded) > 1:
-            conflicts.add(identity)
-        else:
-            parent[identity] = next(iter(recorded))
-    return parent, by_id, conflicts, record_refs
-
-
-def _branch(leaf, parent, conflicts):
-    """Recorded ancestry from root through leaf, or (None, reason) when it cannot be proven."""
-    if not leaf:
-        return None, "no_leaf"
-    seen, order, current = set(), [], leaf
-    while current is not None:
-        if current in seen:
-            return None, "cycle"
-        if current in conflicts:
-            return None, "ambiguous"
-        if current not in parent:
-            return None, "missing_ancestry"
-        seen.add(current)
-        order.append(current)
-        current = parent[current]
-    order.reverse()
-    return order, "complete"
+_ancestry, _branch = lineage.ancestry, lineage.branch
 
 
 def _coverage_status(end, leaf, parent, conflicts):
