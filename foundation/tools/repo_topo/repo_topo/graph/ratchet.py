@@ -60,24 +60,24 @@ def next_packet(root, ledger, facts, max_edges=3):
         return ratchet_status, None, []
 
     cell, owned, live_edges = target
-    cid = cell.get('id') or 'unknown'
+    cell_id = cell.get('id') or 'unknown'
     state = cell.get('state') or 'queued'
     target_edges = live_edges[:max_edges]
     next_state = NEXT_STATE.get(state, 'hardened')
     files = sorted({e['from'] for e in target_edges}) or sorted(owned)[:5]
 
     packet = {
-        'packet_id': f'mig-{cid}-{state}',
-        'cell_id': cid,
+        'packet_id': f'mig-{cell_id}-{state}',
+        'cell_id': cell_id,
         'current_state': state,
         'next_state_when_done': next_state,
         'remaining_cut_edges': len(live_edges),
         'target_edges': target_edges,
-        'scope_pack_argv': ['repo-topo', 'scope-pack', '--root', '.', '--target', cid],
+        'scope_pack_argv': ['repo-topo', 'scope-pack', '--root', '.', '--target', cell_id],
         'suggested_plan_item': {
-            'id': f'mig-{cid}-{state}',
+            'id': f'mig-{cell_id}-{state}',
             'capability': 'migration-ratchet',
-            'outcome': f'Advance {cid} from {state} toward {next_state}.',
+            'outcome': f'Advance {cell_id} from {state} toward {next_state}.',
             'files': files,
             'invariants': cell.get('invariants') or [],
             'check': ['repo-topo', 'migration', 'next', '--root', '.', '--verify-advance'],

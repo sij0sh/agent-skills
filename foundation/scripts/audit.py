@@ -42,7 +42,7 @@ def first_line(text):
     return lines[0][:200] if lines else ''
 
 
-def git(root, *args):
+def _git(root, *args):
     """(ok, stdout, error) so a git failure never reads as an empty result."""
     try:
         out = subprocess.run(['git', '-c', 'core.fsmonitor=false', '-C', str(root), *args],
@@ -55,19 +55,19 @@ def git(root, *args):
 
 
 def git_record(root):
-    ok, _, error = git(root, 'rev-parse', '--git-dir')
+    ok, _, error = _git(root, 'rev-parse', '--git-dir')
     if not ok:
         return {'available': False, 'commits': None, 'dirty': None,
                 'error': error or 'not a git repository'}
-    commits_ok, commits, commits_error = git(root, 'rev-list', '--count', 'HEAD')
-    dirty_ok, dirty, dirty_error = git(root, 'status', '--porcelain')
+    commits_ok, commits, commits_error = _git(root, 'rev-list', '--count', 'HEAD')
+    dirty_ok, dirty, dirty_error = _git(root, 'status', '--porcelain')
     return {'available': True,
             'commits': int(commits) if commits_ok and commits.isdigit() else None,
             'dirty': bool(dirty) if dirty_ok else None,
             'error': commits_error or dirty_error}
 
 
-def walk(root):
+def walk_files(root):
     """Relative posix paths of files and dirs, pruning SKIP dirs before descending."""
     paths = []
     for dirpath, dirnames, filenames in os.walk(root):
@@ -77,14 +77,14 @@ def walk(root):
     return paths
 
 
-def matches(paths, pattern):
+def match_glob(paths, pattern):
     """Paths matching a glob; `**/x` also matches `x` at the root."""
     pats = [pattern, pattern[3:]] if pattern.startswith('**/') else [pattern]
     return [p for p in paths if any(fnmatch.fnmatch(p, q) for q in pats)][:LIMIT]
 
 
 def tracked_env_files(root):
-    found, listing, _ = git(root, 'ls-files')
+    found, listing, _ = _git(root, 'ls-files')
     if not found:
         return []
     return [f for f in listing.splitlines()
@@ -283,7 +283,7 @@ def derive(capability, entry, root, files, blocks, tracked_env):
 def capabilities(root, paths, blocks, tracked_env):
     report = {}
     for capability, entry in REGISTRY.items():
-        files = sorted({found for pattern in entry['evidence'] for found in matches(paths, pattern)})[:LIMIT]
+        files = sorted({found for pattern in entry['evidence'] for found in match_glob(paths, pattern)})[:LIMIT]
         level, note = derive(capability, entry, root, files, blocks, tracked_env)
         report[capability] = {'outcome': entry['outcome'], 'level': level, 'evidence': files, 'note': note}
     return report
@@ -296,9 +296,9 @@ def main():
     if not root.is_dir():
         print(json.dumps({'error': f'not a directory: {root}'}))
         return 1
-    paths = walk(root)
-    stacks = sorted({lang for name, lang in MANIFESTS.items() if matches(paths, f'**/{name}')})
-    required = TASK_REQUIRED + (('build',) if any(matches(paths, f'**/{name}') for name in PACKAGING) else ())
+    paths = walk_files(root)
+    stacks = sorted({lang for name, lang in MANIFESTS.items() if match_glob(paths, f'**/{name}')})
+    required = TASK_REQUIRED + (('build',) if any(match_glob(paths, f'**/{name}') for name in PACKAGING) else ())
     blocks, _ = read_tasks(root, required)
     tracked = tracked_env_files(root)
     report = {

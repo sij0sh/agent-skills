@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-from ..graph.btree import compile_maps
+from ..graph.cell_maps import compile_maps
 
 
 def run_build_maps(root, facts, should_write=False):

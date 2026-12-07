@@ -173,15 +173,15 @@ def is_covered(path, glob):
     """`glob` covers `path`: `**` spans directories, `*` and `?` stay inside one name."""
     names, pattern = path.split('/'), glob.rstrip('/').split('/')
 
-    def walk(name, step):
+    def _match_step(name, step):
         if step == len(pattern):
             return name == len(names)
         if pattern[step] == '**':
-            return any(walk(k, step + 1) for k in range(name, len(names) + 1))
+            return any(_match_step(k, step + 1) for k in range(name, len(names) + 1))
         return (name < len(names) and fnmatch.fnmatchcase(names[name], pattern[step])
-                and walk(name + 1, step + 1))
+                and _match_step(name + 1, step + 1))
 
-    return walk(0, 0)
+    return _match_step(0, 0)
 
 
 def _approves(entry, argv):

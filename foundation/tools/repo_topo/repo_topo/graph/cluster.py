@@ -27,31 +27,31 @@ def git_cochange_commits(root, window_commits=300):
     return commits
 
 
-def detect_seam_drift(commits, cell_paths, threshold=0.25):
+def detect_seam_drift(commits, cluster_paths, threshold=0.25):
     """Flag pairs of cells modified together in > `threshold` of commits touching either."""
-    if not commits or not cell_paths:
+    if not commits or not cluster_paths:
         return []
     cell_commits = defaultdict(int)
     pair_commits = defaultdict(int)
-    ordered_cells = sorted(cell_paths.items())
+    ordered_cells = sorted(cluster_paths.items())
 
     for files in commits:
-        touched = [cid for cid, cpath in ordered_cells if any(f.startswith(cpath.rstrip('/') + '/') for f in files)]
-        for cid in touched:
-            cell_commits[cid] += 1
+        touched = [cell_id for cell_id, cpath in ordered_cells if any(f.startswith(cpath.rstrip('/') + '/') for f in files)]
+        for cell_id in touched:
+            cell_commits[cell_id] += 1
         for i in range(len(touched)):
             for j in range(i + 1, len(touched)):
                 pair_commits[(touched[i], touched[j])] += 1
 
     drift = []
-    for (a, b), shared in sorted(pair_commits.items()):
-        denom = min(cell_commits[a], cell_commits[b])
+    for (cell_a, cell_b), shared in sorted(pair_commits.items()):
+        denom = min(cell_commits[cell_a], cell_commits[cell_b])
         if denom <= 0:
             continue
         ratio = round(shared / denom, 2)
         if ratio > threshold:
             drift.append({
-                'cells': [a, b],
+                'cells': [cell_a, cell_b],
                 'cochange_ratio': ratio,
                 'shared_commits': shared,
                 'recommendation': 'Review shared contract or merge cells',

@@ -175,7 +175,7 @@ def truncate(text, limit):
     return text[:limit] + ('...' if len(text) > limit else '')
 
 
-def git(root, *args):
+def _git(root, *args):
     try:
         out = subprocess.run(['git', '-c', 'core.fsmonitor=false', '-C', str(root), *args],
                              capture_output=True, text=True, timeout=30)
@@ -186,7 +186,7 @@ def git(root, *args):
 
 def resolve_commit(root, commit):
     """The full sha for an abbreviated commit-ish, or the argument unchanged when local git cannot."""
-    full = git(root, 'rev-parse', '--verify', '--quiet', '%s^{commit}' % commit)
+    full = _git(root, 'rev-parse', '--verify', '--quiet', '%s^{commit}' % commit)
     return full if re.match(FULL_SHA, full) else commit
 
 
@@ -419,9 +419,9 @@ def main(argv=None):
     args = parse_args(argv)
     root = Path(args.root)
     report = new_envelope()
-    report['repo'] = args.repo or repo_from_url(git(root, 'remote', 'get-url', 'origin'))
+    report['repo'] = args.repo or repo_from_url(_git(root, 'remote', 'get-url', 'origin'))
     # A short or named --commit would match nothing in the runs list, so resolve it locally first.
-    commit = resolve_commit(root, args.commit) if args.commit else git(root, 'rev-parse', 'HEAD')
+    commit = resolve_commit(root, args.commit) if args.commit else _git(root, 'rev-parse', 'HEAD')
     report['commit'] = commit or None
     report['workflow'] = args.workflow
     token = token_from_env()

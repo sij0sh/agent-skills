@@ -1,4 +1,4 @@
-"""B-Tree map compiler (`repo.map/1`), O(1) reverse indexes, and budget/staleness violations."""
+"""Cell-map compiler (`repo.map/1`), O(1) reverse indexes, and budget/staleness violations."""
 import json
 from collections import defaultdict
 from pathlib import Path
@@ -43,8 +43,8 @@ def discover_topology(root, facts):
                 continue
             dom_cells = {}
             for cell in sorted(c for c in cells_dir.iterdir() if c.is_dir()):
-                cid = f'{dom.name}-{cell.name}'
-                dom_cells[cid] = cell.relative_to(root_path).as_posix()
+                cell_id = f'{dom.name}-{cell.name}'
+                dom_cells[cell_id] = cell.relative_to(root_path).as_posix()
             if dom_cells:
                 domains[dom.name] = {'path': dom.relative_to(root_path).as_posix(), 'cells': dom_cells}
 
@@ -65,7 +65,7 @@ def _find_entry(cell_path, facts):
     return None
 
 
-def build_cell_node(cid, cell_path, facts, budgets):
+def build_cell_node(cell_id, cell_path, facts, budgets):
     """Compile one `repo.map/1` cell document."""
     prefix = cell_path.rstrip('/') + '/'
     unit_facts = [f for p, f in sorted(facts.items()) if p.startswith(prefix)]
@@ -85,7 +85,7 @@ def build_cell_node(cid, cell_path, facts, budgets):
     return {
         'schema': 'repo.map/1',
         'kind': 'cell',
-        'id': cid,
+        'id': cell_id,
         'path': cell_path,
         'budgets': {
             'max_children': 0,
@@ -112,7 +112,7 @@ def build_cell_node(cid, cell_path, facts, budgets):
 
 
 def compile_maps(root, facts):
-    """Compile all B-Tree maps, reverse indexes, and violations (pure, no disk writes)."""
+    """Compile all cell maps, reverse indexes, and violations (pure, no disk writes)."""
     budgets = load_budgets(root)
     domains, flat_cells = discover_topology(root, facts)
     files_to_sync = {}
@@ -123,8 +123,8 @@ def compile_maps(root, facts):
     for dom_id, dom_info in sorted(domains.items()):
         dom_children = []
         dom_files = dom_loc = dom_tokens = dom_exports = 0
-        for cid, cpath in sorted(dom_info['cells'].items()):
-            cnode = build_cell_node(cid, cpath, facts, budgets)
+        for cell_id, cpath in sorted(dom_info['cells'].items()):
+            cnode = build_cell_node(cell_id, cpath, facts, budgets)
             all_cells.append(cnode)
             cmap_rel = f'{cpath}/cell.map.json'
             files_to_sync[cmap_rel] = cnode
@@ -134,7 +134,7 @@ def compile_maps(root, facts):
             dom_tokens += metrics['tokens']
             dom_exports += len(cnode['surface']['exports'])
             dom_children.append({
-                'id': cid, 'kind': 'cell', 'path': cpath, 'map_path': cmap_rel,
+                'id': cell_id, 'kind': 'cell', 'path': cpath, 'map_path': cmap_rel,
                 'loc': metrics['loc'], 'tokens': metrics['tokens'], 'exports_count': len(cnode['surface']['exports']),
             })
 
@@ -155,14 +155,14 @@ def compile_maps(root, facts):
             'loc': dom_loc, 'tokens': dom_tokens, 'exports_count': dom_exports,
         })
 
-    for cid, cpath in sorted(flat_cells.items()):
-        cnode = build_cell_node(cid, cpath, facts, budgets)
+    for cell_id, cpath in sorted(flat_cells.items()):
+        cnode = build_cell_node(cell_id, cpath, facts, budgets)
         all_cells.append(cnode)
         cmap_rel = f'{cpath}/cell.map.json'
         files_to_sync[cmap_rel] = cnode
         metrics = cnode['metrics']
         root_children.append({
-            'id': cid, 'kind': 'cell', 'path': cpath, 'map_path': cmap_rel,
+            'id': cell_id, 'kind': 'cell', 'path': cpath, 'map_path': cmap_rel,
             'loc': metrics['loc'], 'tokens': metrics['tokens'], 'exports_count': len(cnode['surface']['exports']),
         })
 
@@ -185,18 +185,18 @@ def compile_maps(root, facts):
     # Reverse O(1) indexes
     routes_idx, events_idx, invs_idx, ext_idx = defaultdict(list), defaultdict(dict), defaultdict(list), defaultdict(list)
     for cnode in all_cells:
-        cid = cnode['id']
+        cell_id = cnode['id']
         surf = cnode['surface']
         for r in surf['routes']:
-            routes_idx[r].append(cid)
+            routes_idx[r].append(cell_id)
         for ev in surf['emits']:
-            events_idx[ev].setdefault('emitters', []).append(cid)
+            events_idx[ev].setdefault('emitters', []).append(cell_id)
         for ev in surf['consumes']:
-            events_idx[ev].setdefault('consumers', []).append(cid)
+            events_idx[ev].setdefault('consumers', []).append(cell_id)
         for inv in surf['invariants']:
-            invs_idx[inv].append(cid)
+            invs_idx[inv].append(cell_id)
         for env in surf['env_refs']:
-            ext_idx[env].append(cid)
+            ext_idx[env].append(cell_id)
 
         metrics = cnode['metrics']
         if metrics['tokens'] > budgets['max_tokens'] or metrics['loc'] > budgets['max_loc']:
@@ -206,7 +206,7 @@ def compile_maps(root, facts):
                 'severity': 'error',
                 'file': f"{cnode['path']}/cell.map.json",
                 'line': 1,
-                'message': f"Cell '{cid}' is at {metrics['loc']} LoC / {metrics['tokens']} tokens (limit {budgets['max_loc']} / {budgets['max_tokens']}).",
+                'message': f"Cell '{cell_id}' is at {metrics['loc']} LoC / {metrics['tokens']} tokens (limit {budgets['max_loc']} / {budgets['max_tokens']}).",
                 'route': 'prune_or_migrate',
             })
 

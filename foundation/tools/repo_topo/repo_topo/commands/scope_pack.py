@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-from ..graph.btree import compile_maps
+from ..graph.cell_maps import compile_maps
 from ..graph.dag import blast_radius_one_hop, build_adjacency
 
 
@@ -45,12 +45,12 @@ def run_scope_pack(root, facts, targets, intent='intra-cell', max_tokens=60000):
     target_files = []
     tokens_total = 0
 
-    for tid in targets:
-        node = cell_nodes[tid]
+    for cell_id in targets:
+        node = cell_nodes[cell_id]
         metrics = node['metrics']
         tokens_total += metrics['tokens']
         target_records.append({
-            'id': tid,
+            'id': cell_id,
             'path': node['path'],
             'loc': metrics['loc'],
             'tokens': metrics['tokens'],
