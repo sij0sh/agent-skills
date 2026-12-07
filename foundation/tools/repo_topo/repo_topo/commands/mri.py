@@ -1,4 +1,4 @@
-"""`repo-topo mri` command handler."""
+"""`repo-topo mri` command handler: structural and git co-change cluster report (mri)."""
 from ..graph.cell_maps import discover_topology
 from ..graph.cluster import detect_seam_drift, git_cochange_commits, propose_clusters
 from ..graph.dag import build_adjacency, tarjan_sccs

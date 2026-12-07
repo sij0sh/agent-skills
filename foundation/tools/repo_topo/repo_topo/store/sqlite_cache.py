@@ -1,4 +1,6 @@
-"""Ephemeral SQLite WAL cache at `.agents/artifacts/topo/index.db`."""
+"""Ephemeral SQLite WAL cache at `.agents/artifacts/topo/index.db`.
+
+Delete the file or pass `--no-cache` to force a full rescan."""
 import hashlib
 import json
 import sqlite3

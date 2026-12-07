@@ -34,7 +34,7 @@ def _build_parser():
     parser_scope.add_argument('--intent', default='intra-cell', choices=('intra-cell', 'cross-boundary'))
     parser_scope.add_argument('--max-tokens', type=int, default=60000)
 
-    parser_mri = sub.add_parser('mri', help='Structural and git co-change MRI')
+    parser_mri = sub.add_parser('mri', help='Structural and git co-change cluster report (mri)')
     add_common_args(parser_mri)
     parser_mri.add_argument('--window-commits', type=int, default=300)
     parser_mri.add_argument('--cochange-threshold', type=float, default=0.25)

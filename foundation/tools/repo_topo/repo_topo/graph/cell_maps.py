@@ -79,7 +79,7 @@ def build_cell_node(cell_id, cell_path, facts, budgets):
     routes = sorted({r for f in unit_facts for r in f.routes})
     emits = sorted({e for f in unit_facts for e in f.emits})
     consumes = sorted({c for f in unit_facts for c in f.consumes})
-    invs = sorted({i for f in unit_facts for i in f.invs})
+    invariants = sorted({i for f in unit_facts for i in f.invariants})
     env_refs = sorted({v for f in unit_facts if not f.is_test for v in f.env_refs})
 
     return {
@@ -105,7 +105,7 @@ def build_cell_node(cell_id, cell_path, facts, budgets):
             'routes': routes,
             'emits': emits,
             'consumes': consumes,
-            'invariants': invs,
+            'invariants': invariants,
             'env_refs': env_refs,
         },
     }
@@ -183,7 +183,7 @@ def compile_maps(root, facts):
     }
 
     # Reverse O(1) indexes
-    routes_idx, events_idx, invs_idx, ext_idx = defaultdict(list), defaultdict(dict), defaultdict(list), defaultdict(list)
+    routes_idx, events_idx, invariants_idx, ext_idx = defaultdict(list), defaultdict(dict), defaultdict(list), defaultdict(list)
     for cnode in all_cells:
         cell_id = cnode['id']
         surf = cnode['surface']
@@ -194,7 +194,7 @@ def compile_maps(root, facts):
         for ev in surf['consumes']:
             events_idx[ev].setdefault('consumers', []).append(cell_id)
         for inv in surf['invariants']:
-            invs_idx[inv].append(cell_id)
+            invariants_idx[inv].append(cell_id)
         for env in surf['env_refs']:
             ext_idx[env].append(cell_id)
 
@@ -225,7 +225,7 @@ def compile_maps(root, facts):
     files_to_sync['.agents/maps/events.index.json'] = {
         k: {ek: sorted(ev) for ek, ev in sorted(v.items())} for k, v in sorted(events_idx.items())
     }
-    files_to_sync['.agents/maps/invariants.index.json'] = {k: sorted(v) for k, v in sorted(invs_idx.items())}
+    files_to_sync['.agents/maps/invariants.index.json'] = {k: sorted(v) for k, v in sorted(invariants_idx.items())}
     files_to_sync['.agents/maps/externals.index.json'] = {k: sorted(v) for k, v in sorted(ext_idx.items())}
 
     summary = {

@@ -172,7 +172,7 @@ def extract_file_fact(root, rel_path, text, known_files, base_url='', ts_paths=N
 
     env_refs = sorted({match.group(1) or match.group(2) for match in ENV_RE.finditer(text)})
     host_refs = sorted({h.lower() for h in URL_HOST_RE.findall(text)})
-    invs = sorted(set(INV_RE.findall(text)))
+    invariants = sorted(set(INV_RE.findall(text)))
     emits = sorted(set(EMIT_RE.findall(text)))
     consumes = sorted(set(CONSUME_RE.findall(text)))
     routes = sorted(set(ROUTE_RE.findall(text)))
@@ -189,7 +189,7 @@ def extract_file_fact(root, rel_path, text, known_files, base_url='', ts_paths=N
         consumes=consumes,
         env_refs=env_refs,
         host_refs=host_refs,
-        invs=invs,
+        invariants=invariants,
     )
 
 
