@@ -52,8 +52,8 @@ OPERATIONS = {op.name: op for op in (
               "runtime", "Collect source, consumers, dependencies and relevant history."),
     Operation("checkpoint", "Emit a retcon CuratedCheckpoint v2 JSON document to stdout (unpaged).",
               "checkpoint", "Emit a retcon CuratedCheckpoint v2 for a goal: files, invariants, baseline."),
-    Operation("slices", "Emit a HistoricSliceSet v1 JSON of historic cut points to stdout (unpaged).",
-              "slices", "Find the best past turn X per session for a goal, frozen with its Git anchor."),
+    Operation("slices", "Emit a HistoricSliceSet v2 JSON of relevant session slices to stdout (unpaged).",
+              "slices", "Rank compaction-bounded session slices for a goal, each with its Git anchor."),
 )}
 
 # Operations whose subcommand help shows the short common-interface summary.
@@ -186,9 +186,11 @@ GRAPH_ARGS = (
       for name in ("max-recordings", "max-candidates", "max-scan-bytes", "max-events", "max-commits")),
     arg("--symbol", ops=SLICES, action="append", default=[], help="Identifier whose Git pickaxe commits are targets; repeatable"),
     arg("--max-prefix-tokens", ops=SLICES, type=positive, default=48000,
-        help="Prefix token cap before the overflow penalty (48000)"),
+        help="Slices above this estimate are not native_branch_eligible (48000)"),
     arg("--export-snapshots", ops=SLICES, action="store_true",
-        help="Inline exact text of files dirty (uncommitted) at each cut point"),
+        help="Inline exact text of files dirty (uncommitted) at each slice end"),
+    arg("--cards", ops=SLICES, action="store_true",
+        help="Include each slice's Slice Card (fields, priors, skeleton) for a downstream reranker"),
     arg("--plan", ops=SIGNALS, action="store_true", help="Describe signal steps without loading providers"),
     arg("--no-sessions", ops=SIGNALS, action="store_true", help="Views report not_searched"),
     arg("--write-path", ops=CHECKPOINT, action="append", default=[], help="Path the worker may edit (task.write_paths)"),

@@ -1,4 +1,4 @@
-"""remember slices: historic cut points, Git anchors, fork dedupe, aliases, snapshots, token cap."""
+"""remember slices: compaction-bounded slices ranked by Slice Cards; anchors, aliases, snapshots, cache."""
 import json
 import subprocess
 import sys
@@ -13,7 +13,7 @@ from support import invoke
 
 ENV_DROP = ("PI_SESSION_FILE", "PI_SESSION_ID", "CODEX_THREAD_ID", "CLAUDE_SESSION_ID", "CLAUDE_CODE_SESSION_ID",
             "DSH_SESSION_ID", "ANTIGRAVITY_CONVERSATION_ID")
-SCHEMA = json.loads((SCHEMAS / "historic-slice-set.v1.json").read_text(encoding="utf-8"))
+SCHEMA = json.loads((SCHEMAS / "historic-slice-set.v2.json").read_text(encoding="utf-8"))
 
 
 class Clock:
@@ -102,6 +102,14 @@ class SlicesTests(unittest.TestCase):
                 user("u2", "a2", "Update the README wording", at), stop("a3", "u2", "README updated.", at),
                 user("u3", "a3", "Tidy the changelog entries", at), stop("a4", "u3", "Changelog tidied.", at)]
 
+    def compacted(self, sha, at):
+        """Fix session cut by a compaction after a2; the summary alone names the mutex decision."""
+        return [*self.fix_session(sha, at)[:6],
+                {"type": "compaction", "id": "k1", "parentId": "a2", "timestamp": at(),
+                 "summary": "## Decisions\nUse a mutex instead of a queue for the widget deadlock in app.py",
+                 "firstKeptEntryId": "a2", "tokensBefore": 900},
+                user("u2", "k1", "Continue", at), stop("a3", "u2", "Continued.", at)]
+
     def slices(self, *args):
         env = {"TRACE_SESSIONS_SETTINGS": str(self.settings), **{name: None for name in ENV_DROP}}
         out = invoke(["slices", *args, "--repo", self.repo, "--cache", self.cache], env=env)
@@ -110,21 +118,23 @@ class SlicesTests(unittest.TestCase):
         self.assertEqual(validate(doc, SCHEMA), [])
         return doc
 
-    def test_arc_end_clean_stop_with_witnessed_anchor_and_no_drift(self):
+    def test_whole_session_is_one_slice_with_witnessed_anchor(self):
         sha = self.commit_fix()
         self.session("s1", self.fix_session(sha, Clock()))
         doc = self.slices("widget", "deadlock", "--path", "app.py")
         self.assertEqual(len(doc["slices"]), 1)
         item = doc["slices"][0]
-        self.assertEqual((item["entry_id"], item["cut_kind"]), ("a2", "clean_stop"))
-        self.assertIn(item["cut_reason"], ("arc_end", "milestone_end"))
+        self.assertEqual((item["start_entry_id"], item["end_entry_id"]), ("u1", "a4"))
+        self.assertEqual((item["start_kind"], item["end_kind"], item["index"]), ("root", "clean_stop", 0))
         self.assertEqual((item["as_of"]["sha"], item["as_of"]["basis"]), (sha, "witnessed_commit"))
         self.assertEqual(item["as_of"]["dirty_paths"], [])
-        self.assertTrue(item["prefix"]["native_branch_eligible"])
+        self.assertTrue(item["native_branch_eligible"])
         self.assertIn("app.py", item["files_at_x"])
-        self.assertIn("edit:app.py", item["arc"]["matched_signals"])
+        self.assertIn("edit:app.py", item["relevance"]["evidence"])
+        self.assertEqual(set(item["relevance"]["channels"]), {"structural", "lexical"})
+        self.assertTrue(item["first_request"].startswith("Fix the widget deadlock"))
 
-    def test_fork_copies_yield_one_slice_per_independent_session(self):
+    def test_fork_copy_yields_one_slice(self):
         sha = self.commit_fix()
         entries = self.fix_session(sha, Clock())
         parent = self.session("s1", entries)
@@ -132,7 +142,7 @@ class SlicesTests(unittest.TestCase):
         self.session("s2", [*entries, user("u9", "a4", "Fix the widget deadlock regression in app.py", at),
                             stop("a9", "u9", "Nothing regressed.", at)], parent=parent)
         doc = self.slices("widget", "deadlock", "--path", "app.py")
-        self.assertEqual(len(doc["slices"]), 1)
+        self.assertEqual([(s["start_entry_id"], s["end_entry_id"]) for s in doc["slices"]], [("u1", "a9")])
 
     def test_rename_alias_finds_old_path_session(self):
         sha = self.commit_fix()
@@ -141,7 +151,7 @@ class SlicesTests(unittest.TestCase):
         self.git("commit", "-qm", "rename app to core")
         doc = self.slices("--path", "core.py")
         self.assertEqual(doc["query"]["historical_aliases"], ["app.py"])
-        self.assertEqual([s["entry_id"] for s in doc["slices"]], ["a2"])
+        self.assertEqual([s["end_entry_id"] for s in doc["slices"]], ["a4"])
 
     def test_dirty_file_snapshot_and_inferred_anchor(self):
         at = Clock("2026-11-22")
@@ -157,40 +167,63 @@ class SlicesTests(unittest.TestCase):
         self.assertEqual(item["as_of"]["dirty_paths"], ["app.py"])
         self.assertEqual(item["file_snapshots"], {"app.py": content})
 
-    def test_token_cap_prefers_decision_peak_over_bloated_arc_end(self):
-        at = Clock()
-        noise = "\n".join(f"line {i}: widget filler text" for i in range(400))
-        entries = [user("u1", None, "Fix the widget deadlock in app.py", at),
-                   stop("a1", "u1", "We'll go with a mutex instead of a queue for the widget deadlock.", at),
-                   user("u2", "a1", "Run the widget deadlock checks against app.py", at)]
-        parent = "u2"
-        for i in range(8):
-            entries += tool(f"r{i}", parent, "read", {"path": "app.py"}, noise, at)
-            parent = f"r{i}r"
-        entries.append(stop("a2", parent, "Checks finished.", at))
-        self.session("s4", entries)
-        doc = self.slices("widget", "deadlock", "--path", "app.py", "--max-prefix-tokens", "500")
-        item = doc["slices"][0]
-        self.assertEqual((item["cut_reason"], item["entry_id"]), ("decision_peak", "a1"))
-        self.assertLessEqual(item["prefix"]["est_tokens"], 500)
+    def test_compaction_splits_the_session(self):
+        sha = self.commit_fix()
+        self.session("s5", self.compacted(sha, Clock()))
+        doc = self.slices("widget", "deadlock", "--path", "app.py")
+        spans = sorted((s["start_entry_id"], s["end_entry_id"], s["start_kind"], s["end_kind"]) for s in doc["slices"])
+        self.assertEqual(spans, [("k1", "a3", "compaction", "clean_stop"), ("u1", "a2", "root", "compaction")])
+        pre = next(s for s in doc["slices"] if s["start_kind"] == "root")
+        self.assertEqual(pre["relevance"]["rank"], 1)  # the edit and commit live before the compaction
 
-    def test_compaction_closes_arc_and_blocks_native_slice_when_inside(self):
+    def test_summary_alone_surfaces_the_post_compaction_slice(self):
+        sha = self.commit_fix()
+        self.session("s5", self.compacted(sha, Clock()))
+        doc = self.slices("mutex", "queue")
+        self.assertEqual([(s["start_kind"], s["end_entry_id"]) for s in doc["slices"]], [("compaction", "a3")])
+        self.assertEqual(doc["slices"][0]["relevance"]["channels"].keys(), {"lexical"})
+        self.assertIn("fts:rationale:mutex", doc["slices"][0]["relevance"]["evidence"])
+
+    def test_structural_edit_outranks_a_prose_mention(self):
+        sha = self.commit_fix()
+        self.session("s1", self.fix_session(sha, Clock()))
+        at = Clock("2026-11-23")
+        self.session("s6", [user("u1", None, "Someday revisit the widget deadlock notes about app.py", at),
+                             stop("a1", "u1", "Noted the widget deadlock for later.", at)])
+        doc = self.slices("widget", "deadlock", "--path", "app.py")
+        by_rank = sorted(doc["slices"], key=lambda s: s["relevance"]["rank"])
+        self.assertEqual([Path(s["recording_file"]).name for s in by_rank], ["s1.jsonl", "s6.jsonl"])
+
+    def test_no_match_is_none_found(self):
+        sha = self.commit_fix()
+        self.session("s1", self.fix_session(sha, Clock()))
+        doc = self.slices("zebra", "giraffe")
+        self.assertEqual(doc["slices"], [])
+        self.assertTrue(doc["coverage"]["none_found"])
+
+    def test_card_collapses_reads_and_closed_cards_are_cached(self):
         sha = self.commit_fix()
         at = Clock()
-        entries = self.fix_session(sha, at)[:6]  # u1..a2
-        entries += [{"type": "compaction", "id": "k1", "parentId": "a2", "timestamp": at(),
-                     "summary": "## Goal\nFix the widget deadlock", "firstKeptEntryId": "a2", "tokensBefore": 900},
-                    user("u2", "k1", "Continue the widget deadlock fix in app.py", at),
-                    *tool("e2", "u2", "edit", {"path": "app.py", "oldText": "return 2", "newText": "return 2  # ok"},
-                          "Successfully replaced text in app.py.", at),
-                    stop("a3", "e2r", "Added the note.", at)]
-        self.session("s5", entries)
-        doc = self.slices("widget", "deadlock", "--path", "app.py")
-        self.assertEqual(doc["coverage"]["arcs"], 2)
-        item = doc["slices"][0]
-        self.assertEqual(item["prefix"]["compactions_in_arc"], 0)
-        if item["entry_id"] == "a3":
-            self.assertEqual(item["prefix"]["compactions_before_arc"], 1)
+        noise = "\n".join(f"line {i}: widget filler text" for i in range(400))
+        entries = self.compacted(sha, at)
+        entries = [*entries[:5], *tool("r1", "b1r", "read", {"path": "app.py"}, noise, at),
+                   stop("a2", "r1r", CLOSING, at), *entries[6:]]
+        self.session("s7", entries)
+        first = self.slices("widget", "deadlock", "--path", "app.py", "--cards")
+        pre = next(s for s in first["slices"] if s["start_kind"] == "root")
+        self.assertIn("[read app.py: 399 lines]", pre["card"]["skeleton"])
+        self.assertNotIn("filler", pre["card"]["skeleton"])
+        self.assertEqual(first["coverage"]["cards_cached"], 0)
+        self.assertEqual(len(list(self.cache.rglob("slice-cards/*.json"))), 1)  # only the closed slice
+        second = self.slices("widget", "deadlock", "--path", "app.py")
+        self.assertEqual(second["coverage"]["cards_cached"], 1)
+
+    def test_token_cap_only_clears_native_eligibility(self):
+        sha = self.commit_fix()
+        self.session("s1", self.fix_session(sha, Clock()))
+        item = self.slices("widget", "deadlock", "--path", "app.py", "--max-prefix-tokens", "10")["slices"][0]
+        self.assertFalse(item["native_branch_eligible"])
+        self.assertGreater(item["est_tokens"], 10)
 
     def test_requires_a_signal(self):
         env = {"TRACE_SESSIONS_SETTINGS": str(self.settings), **{name: None for name in ENV_DROP}}

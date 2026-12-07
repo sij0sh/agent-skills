@@ -2,6 +2,17 @@
 
 One entry per release. A release bumps `VERSION` and adds one entry here.
 
+## [0.5.42] - unreleased
+
+`slices` rewritten: fixed session slices + card-based relevance (`.agents/artifacts/session-slices.md`). **Breaking:** `HistoricSliceSet` v2; retcon must consume v2.
+
+- Slices are fixed spans per leaf chain: root..pre-compaction, compaction summary..next compaction or end; end = last recorded turn (aborted counts). Removed Topic Arcs, candidate kinds, snapping, cut-point scoring.
+- New transient `session_slices` table (`facts/session_slices.py`). Shared spans/fork copies emitted once; subsumed spans dropped; Claude Code parallel tool-result siblings are not branches; trailing metadata records trimmed.
+- `lineage`: `is_compaction`, `logical_parent_id` (Claude Code `logicalParentUuid` stitches chains across compaction), `tool_results`.
+- Slice Cards (`facts/slice_cards.py`): code/intent/rationale fields, priors, collapsed skeleton; closed-slice cards cached in `slice-cards/`.
+- Ranking (`ops/slice_rank.py`): structural + SQLite FTS5 BM25F, RRF + Best-of-N union, `none_found` floor; pluggable specialist protocol for later dense/reranker.
+- Funnel also matches compaction summary text. New `--cards` flag.
+
 ## [0.5.41] - unreleased
 
 - Vendored schema synced with retcon 0.1.20: `primer.hypotheses`, `primer.diagnosis` may be empty.

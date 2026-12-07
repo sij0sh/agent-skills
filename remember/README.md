@@ -94,7 +94,7 @@ python3 "$S/remember.py" query "SELECT text, cite FROM events WHERE role='user' 
 python3 "$S/remember.py" query 'SELECT path, count(*) AS n FROM changes GROUP BY path ORDER BY n DESC LIMIT 10'
 ```
 
-Tables: `nodes`, `edges`, `files`, `gaps`, `commits`, `changes`, `file_status`, `commit_links`, `events`, `sessions`, `operations`, `checkpoints`, `summaries`, `summary_items`, `summary_refs`, `edit_hunks`, `edit_symbols`, `message_segments`, `episodes`, `episode_links`, `file_observations`, `change_observations`, `session_digests`, `custom_entries`, `lineage`. SQL is read-only, built-in SQLite. See [runtime contracts](references/runtime.md).
+Tables: `nodes`, `edges`, `files`, `gaps`, `commits`, `changes`, `file_status`, `commit_links`, `events`, `sessions`, `operations`, `checkpoints`, `summaries`, `summary_items`, `summary_refs`, `edit_hunks`, `edit_symbols`, `message_segments`, `episodes`, `episode_links`, `file_observations`, `change_observations`, `session_digests`, `custom_entries`, `lineage`, `session_slices`. SQL is read-only, built-in SQLite. See [runtime contracts](references/runtime.md).
 
 `summaries`, `summary_items` and `summary_refs` decode recorded Pi Shadow checkpoints, Pi rendered/native compactions and Claude standard summaries as attributed claims: exact section/subfield text, claimed status, snapshot-scoped citations and lifecycle (`custom_only` vs canonical compaction installation). They are claims, not outcomes; `summary_refs` resolves Pi `E####` labels only inside the recorded prepared branch and reports missing snapshots instead of guessing.
 
@@ -125,15 +125,17 @@ python3 "$S/remember.py" checkpoint fix rounding --path src/money.js | retcon co
 
 ### Historic slices
 
-`slices GOAL` writes an unpaged `HistoricSliceSet` v1 to stdout (schema: `tests/schemas/historic-slice-set.v1.json`): for each independent session, the best turn X to resume a frozen history at. Flags: `--path` (renames followed), `--symbol` (Git pickaxe), `--error`, `--limit K` (5), `--max-prefix-tokens N` (48000), `--export-snapshots`, `--format table`. Deep budget by default.
+`slices GOAL` writes an unpaged `HistoricSliceSet` v2 to stdout (schema: `tests/schemas/historic-slice-set.v2.json`): the session slices most relevant to a goal, ready to fork for frozen-history Q&A. Flags: `--path` (renames followed), `--symbol` (Git pickaxe), `--error`, `--limit K` (5), `--max-prefix-tokens N` (48000; native eligibility only), `--export-snapshots`, `--cards`, `--format table`. Deep budget by default.
 
-- Funnel: `session_digests` IDF + path/SHA hits → top sessions (+ earliest match) → full facts for those only.
-- Topic Arcs: consecutive relevant episodes per lane; close on topic shift or compaction.
-- Candidates `arc_end`, `decision_peak`, `milestone_end`, `pre_compaction`, `phase_end` snap on `lineage` to `clean_stop` (else `tool_turn_end`); scored by coverage, rationale, closure minus drift, token overflow, compaction loss.
-- `as_of`: witnessed commit on the chain, else `git rev-list --before`; `dirty_paths` edited since; `--export-snapshots` inlines their recorded text.
-- `prefix.native_branch_eligible`: Pi, recorded chain, no compaction in arc, under token cap.
+- Slice = fixed span, no scoring of cut points: no compaction → root..end; compactions → root..pre-compaction, then each compaction summary..next compaction or end. End = last recorded turn (`end_kind` `clean_stop`/`tool_turn_end`/`aborted`/`compaction`).
+- Per leaf chain (Pi `/tree` branches each get one); shared spans and fork copies emitted once; Claude Code parallel tool-result siblings are not branches.
+- Funnel: `session_digests` + compaction summaries, IDF + path/SHA hits → top sessions (+ earliest match) → full facts for those only.
+- Slice Card per slice (`facts/slice_cards.py`): `code` (edits, reads, commands, commits, error families), `intent` (user prose, corrections), `rationale` (assistant prose, thinking, choices, compaction summary, custom entries), priors, `skeleton` (reads/tests collapsed to stubs). Closed slices cached under `<cache>/<workspace>/slice-cards/`.
+- Rank (`ops/slice_rank.py`): structural (target edits/reads, commits, errors) + FTS5 BM25F (code ×3, intent ×2, rationale ×1); RRF with Best-of-N union (RRF top 15 ∪ top 5 per specialist); no match → `coverage.none_found`. `relevance` carries per-specialist scores, ranks, evidence.
+- `as_of`: witnessed commit on root..end, else `git rev-list --before`; `dirty_paths` edited since; `--export-snapshots` inlines their recorded text.
+- `native_branch_eligible`: Pi, recorded chain, `est_tokens` under cap.
 
-`lineage` table: one row per raw recorded entry with parent, depth, `cumulative_bytes`, `open_tool_calls`, `compactions`, `cut_kind`.
+`lineage` table: one row per raw recorded entry with parent, depth, `cumulative_bytes`, `open_tool_calls`, `compactions`, `is_compaction`, `logical_parent_id`, `cut_kind`. `session_slices` table: one row per slice span.
 
 ```bash
 python3 "$S/remember.py" slices model switch --path src/sdk/pi.ts --format table
@@ -152,7 +154,7 @@ python3 "$S/remember.py" slices model switch --path src/sdk/pi.ts --format table
 | What happened around this failure, request or commit, and what did a summary miss? | `trace REF` |
 | Which build or CI paths are broken? | `map`: `referenced but missing` lists manifest paths absent on disk |
 | What evidence supports this result? | `show REF` |
-| Where should a frozen historic session about this feature stop? | `slices GOAL --path PATH` |
+| Which past session slices discussed this feature? | `slices GOAL --path PATH` |
 
 Abridged `inspect` result: a lead from past sessions, a possible consumer and a candidate test.
 

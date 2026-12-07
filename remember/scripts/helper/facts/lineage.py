@@ -8,6 +8,8 @@ balance and compactions crossed. `cut_kind` marks protocol-valid cut points:
 - `clean_stop`: assistant turn that ended normally with no open tool call on its chain.
 - `tool_turn_end`: tool result that closes the last open call (a resumer appends a stop turn).
 
+`is_compaction` flags the compaction entry itself; `logical_parent_id` is the pre-compaction
+entry a harness that restarts the chain at a compaction (Claude Code `logicalParentUuid`) names.
 Recordings without recorded parent ids get a linear chain in event order (`ancestry_basis`).
 """
 
@@ -17,6 +19,7 @@ COLUMNS = {
     "lane": "TEXT", "order": "INTEGER", "depth": "INTEGER", "record_bytes": "INTEGER",
     "cumulative_bytes": "INTEGER", "open_tool_calls": "INTEGER", "compactions": "INTEGER",
     "role": "TEXT", "stop_reason": "TEXT", "entry_type": "TEXT", "cut_kind": "TEXT",
+    "is_compaction": "INTEGER", "logical_parent_id": "TEXT", "tool_results": "INTEGER",
     "ancestry_status": "TEXT", "ancestry_basis": "TEXT", "timestamp": "TEXT",
 }
 CLEAN_STOPS = {"stop", "end_turn", "stop_sequence"}
@@ -91,6 +94,13 @@ def _linear(recording):
         parent[identity] = previous
         previous = identity
     return parent
+
+
+def is_compaction(info, events):
+    """The entry is a compaction (Pi `compaction`, Claude Code `compact_boundary`)."""
+    return bool(info.get("entry_type") in COMPACTION_TYPES or info.get("entry_subtype") in COMPACTION_TYPES
+                or any(e.get("native_subtype") in COMPACTION_TYPES or e.get("native_type") in COMPACTION_TYPES
+                       for e in events))
 
 
 def _cut(info, events, open_calls):
@@ -168,10 +178,9 @@ def rows_for(recording):
                 # sibling record (Claude Code) is not on this chain but was delivered.
                 prior = 0
             open_calls = max(0, prior + len(info.get("tool_call_ids") or []) - len(info.get("tool_result_ids") or []))
-            compaction = (info.get("entry_type") in COMPACTION_TYPES
-                          or any(e.get("native_subtype") == "compact_boundary" for e in events))
+            compaction = is_compaction(info, events)
             done[item] = {
-                "status": status, "depth": (base.get("depth", -1) + 1),
+                "status": status, "depth": (base.get("depth", -1) + 1), "compaction": compaction,
                 "bytes": (base.get("bytes") or 0) + size, "open": open_calls,
                 "compactions": (base.get("compactions") or 0) + (1 if compaction else 0),
                 "lane": first.get("lane") or base.get("lane"),
@@ -198,6 +207,8 @@ def rows_for(recording):
             "role": info.get("role"), "stop_reason": info.get("stop_reason"), "entry_type": info.get("entry_type"),
             "cut_kind": _cut(info, state["events"], state["open"]) if state["status"] == "complete" else None,
             "ancestry_status": state["status"], "ancestry_basis": basis, "timestamp": state["timestamp"],
+            "is_compaction": 1 if state["compaction"] else 0, "logical_parent_id": info.get("logical_parent"),
+            "tool_results": len(info.get("tool_result_ids") or ()),
         })
     return rows
 
