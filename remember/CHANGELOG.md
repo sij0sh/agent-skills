@@ -2,6 +2,12 @@
 
 One entry per release. A release bumps `VERSION` and adds one entry here.
 
+## [0.5.44] - unreleased
+
+`references/history.md` gains worked handoff, resume-recording, and handoff-evaluation sections; the leaf-size guard is raised to match. No code change.
+
+- `tests/test_layout.py`: `history.md` cap 8 KiB → 12 KiB, total cap 24 KiB → 28 KiB. D153's regrowth guard stands; the caps now cover the carried handoff material.
+
 ## [0.5.43] - unreleased
 
 `slices` ranks by hybrid passage retrieval instead of whole-slice cards; Slice Cards become optional output. **Breaking:** schema renamed to `HistoricSliceSet` (`tests/schemas/historic-slice-set.json`), `gate` added, `coverage.cards_cached` replaced by `coverage.index`.

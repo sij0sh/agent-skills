@@ -46,10 +46,12 @@ class LayoutTests(unittest.TestCase):
     def test_reference_leaves_stay_small(self):
         leaves = {path.name: path.stat().st_size for path in (ROOT / "references").glob("*.md")}
         self.assertEqual(set(leaves), {"reader.md", "runtime.md", "graph.md", "history.md", "architecture.md"})
-        limits = {"history.md": 8 * 1024}  # D153: new evidence behavior needs words; guard still pins regrowth
+        # D153: new evidence behavior needs words; the guard still pins regrowth. Raised for the
+        # handoff evaluation and resume-recording sections, which history.md carries by design.
+        limits = {"history.md": 12 * 1024}
         for name, size in leaves.items():
             self.assertLessEqual(size, limits.get(name, 6 * 1024), name)
-        self.assertLessEqual(sum(leaves.values()), 24 * 1024)
+        self.assertLessEqual(sum(leaves.values()), 28 * 1024)
 
     def test_helper_packages_form_a_dag(self):
         helper = SCRIPTS / "helper"
