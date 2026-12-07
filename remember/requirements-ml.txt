@@ -1,0 +1,7 @@
+# Optional ML dependencies for hybrid dense retrieval and cross-encoder yield gating.
+# Install into a dedicated venv and point remember at it via --ml-python,
+# $REMEMBER_ML_PYTHON, or settings.json {"ml": {"python": "..."}}.
+numpy>=1.26
+torch>=2.2
+transformers>=4.51
+sentence-transformers>=3.0

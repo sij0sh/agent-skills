@@ -4,7 +4,7 @@ from types import SimpleNamespace
 from . import catalog
 from ..ingest import cite
 from ..facts import (commit_links, custom_entries, edit_hunks, episode_links, file_observations, lineage, message_segments,
-                     operation_facts, plugins, repo_files, session_digests, session_slices, summaries)
+                     operation_facts, plugins, repo_files, session_digests, session_slices, slice_index, summaries)
 from ..git import file_history as git_file_history
 from ..graph import queries as graph_queries
 from .engine import Input
@@ -56,8 +56,9 @@ class Providers:
         self.scheduled, self.exclude_files, self.allocation = False, (), None
         self.slice_members = {}  # slice_id -> entry ids once session_slices loads
         self.episodes = None  # episode lookup {by_id, by_request} once the episodes provider loads
-        # Exact seed needles (paths, errors, SHAs) for the scheduled scan's probe.
+        # Exact seed needles (paths, errors, SHAs) for the scheduled scan's probe, or precomputed index hits.
         self.needles = ()
+        self.scheduled_hits = None
         self.plugin_specs = plugins.configured_plugins(args)
         self.plugin_outputs = {}
         self.plugin_tables = {}
@@ -115,7 +116,21 @@ class Providers:
         return candidate_files(options, {"duplicates_skipped": 0})
 
     def match_recordings(self, sha, subject):
-        """Find candidate recordings whose bytes name this commit, before a bounded rescan."""
+        """Find candidate recordings naming this commit via slice_index first, else bounded raw-byte scan."""
+        if getattr(self.args, "max_scan_bytes", 64 * 1024 * 1024) >= 10_000 and not self.recording_files:
+            try:
+                matched, stats = slice_index.recordings_for_commit(self.args, self, self.deadline, sha)
+                if matched:
+                    return matched, {
+                        "candidates": stats.get("recordings_total", len(matched)),
+                        "files_read": 0,
+                        "files_matched": len(matched),
+                        "bytes_scanned": 0,
+                        "complete": bool(stats.get("scan_complete", True)),
+                        "basis": "slice_index_commit",
+                    }
+            except (OSError, ValueError):
+                pass
         needles = [sha.lower().encode()]
         if subject and len(subject.strip()) >= 8:
             needles.append(subject.strip()[:120].lower().encode())
@@ -186,7 +201,8 @@ class Providers:
                         event["independent_session"] = keys[recording["file"]]
             elif self.scheduled:
                 self.recordings, groups, _, excluded, self.scan_count, self.allocation = scan_scheduled(
-                    self.args, self.store.root, scope, self.exclude_files, self.needles)
+                    self.args, self.store.root, scope, self.exclude_files, self.needles,
+                    precomputed_hits=self.scheduled_hits)
             else:
                 self.recordings, groups, _, excluded, self.scan_count = scan_project(self.args, self.store.root, scope)
         except DiscoveryUnavailable as error:

@@ -156,6 +156,49 @@ class StitchTests(unittest.TestCase):
         self.assertEqual([(r["leaf_entry_id"], r["end_entry_id"], r["end_kind"]) for r in rows],
                          [("x1", "a1", "clean_stop")])
 
+    def test_incomplete_tail_or_truncated_root_marks_aborted(self):
+        def row(entry, parent, order, role, status="complete", cut=None, **extra):
+            return {"recording_id": "/nonexistent/r", "entry_id": entry, "parent_id": parent, "order": order,
+                    "record_bytes": 20, "ancestry_status": status, "ancestry_basis": "recorded",
+                    "role": role, "cut_kind": cut, **extra}
+        # Tail entry after clean_stop lost ancestry -> end_kind becomes aborted.
+        rows, _, _ = session_slices.build(
+            [row("u1", None, 1, "user"), row("a1", "u1", 2, "assistant", cut="clean_stop"),
+             row("x2", "a1", 3, "user", status="missing_ancestry")],
+            [{"recording_id": "/nonexistent/r", "session": "s"}],
+        )
+        self.assertEqual([(r["start_entry_id"], r["end_entry_id"], r["end_kind"]) for r in rows],
+                         [("u1", "a1", "aborted")])
+
+        # Entire recording missing root parent -> still recovered as aborted instead of dropped.
+        rows2, _, _ = session_slices.build(
+            [row("u1", "missing_head", 1, "user", status="missing_ancestry"),
+             row("a1", "u1", 2, "assistant", status="missing_ancestry")],
+            [{"recording_id": "/nonexistent/r2", "session": "s2"}],
+        )
+        self.assertEqual([(r["start_entry_id"], r["end_entry_id"], r["end_kind"]) for r in rows2],
+                         [("u1", "a1", "aborted")])
+
+    def test_codex_and_dsh_compactions_split_slices(self):
+        from helper.facts import lineage
+        codex = {"file": "codex.jsonl", "record_ancestry": None, "events": [
+            {"recording_id": "codex.jsonl", "event_id": "e1", "message_id": "m1", "kind": "user_message",
+             "role": "user", "order": 1, "lane": "l", "ref": {"length": 20}},
+            {"recording_id": "codex.jsonl", "event_id": "e2", "message_id": "m2", "kind": "assistant_message",
+             "role": "assistant", "order": 2, "lane": "l", "ref": {"length": 20}},
+            {"recording_id": "codex.jsonl", "event_id": "e3", "message_id": "m3", "kind": "summary",
+             "role": "assistant", "native_type": "compacted", "purpose": "compaction",
+             "order": 3, "lane": "l", "ref": {"length": 20}},
+            {"recording_id": "codex.jsonl", "event_id": "e4", "message_id": "m4", "kind": "user_message",
+             "role": "user", "order": 4, "lane": "l", "ref": {"length": 20}},
+            {"recording_id": "codex.jsonl", "event_id": "e5", "message_id": "m5", "kind": "assistant_message",
+             "role": "assistant", "order": 5, "lane": "l", "ref": {"length": 20}},
+        ]}
+        l_rows = lineage.rows_for(codex)
+        s_rows, _, _ = session_slices.build(l_rows, [{"recording_id": "codex.jsonl", "session": "c1"}])
+        self.assertEqual([(r["start_entry_id"], r["end_entry_id"], r["start_kind"], r["end_kind"]) for r in s_rows],
+                         [("m1", "m2", "root", "compaction"), ("m3", "m5", "compaction", "clean_stop")])
+
 
 if __name__ == "__main__":
     unittest.main()

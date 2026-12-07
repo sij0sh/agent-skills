@@ -240,7 +240,7 @@ def _probe(candidates, exclude_files, needles, budget):
     return probe(files, needles, budget // 2)
 
 
-def scan_scheduled(args, root, scope, exclude_files=(), needles=()):
+def scan_scheduled(args, root, scope, exclude_files=(), needles=(), precomputed_hits=None):
     """One discovery, one shared file/byte/event allowance across harnesses (investigate, inspect).
 
     The context lane reserves half the byte allowance, or EXPLORE_SHARE after a seed probe whose
@@ -257,7 +257,10 @@ def scan_scheduled(args, root, scope, exclude_files=(), needles=()):
         raise DiscoveryUnavailable(str(error)) from None
     auto_pi = active_pi_files(candidates, args)
     exclude_files = tuple(dict.fromkeys([*exclude_files, *auto_pi]))
-    hits, probed = _probe(candidates, exclude_files, needles, args.max_scan_bytes)
+    if precomputed_hits:
+        hits, probed = dict(precomputed_hits), None
+    else:
+        hits, probed = _probe(candidates, exclude_files, needles, args.max_scan_bytes)
     order, omitted = schedule(candidates, args.max_recordings, exclude_files, hits)
     counters = {h: c for h, _, c in candidates}
     for c in counters.values():

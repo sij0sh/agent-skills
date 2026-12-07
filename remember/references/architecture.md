@@ -4,7 +4,8 @@ Status: draft, inferred from source. Confirm before relying on it.
 
 `remember.py` is a thin entrypoint: it puts `scripts/` on `sys.path` and calls `helper.ops.runtime.main`.
 Every command rebuilds one in-memory SQLite database from source, Git and recordings, answers, then drops
-it. The only persisted state is one graph snapshot per repository and graph provider in the cache.
+it. Persisted cache state under `$XDG_CACHE_HOME/remember` holds one graph snapshot per repository/provider
+and the incremental `slice-index/` sidecar (`index.sqlite` + optional `embeddings.f16`).
 
 ## Flow
 
@@ -14,7 +15,7 @@ it. The only persisted state is one graph snapshot per repository and graph prov
 4. `core/envelope.py` adds coverage and clipping; `core/delivery.py` pages and byte-fits output.
 5. `core/continuations.py` encodes a re-run descriptor. Nothing is written to the analyzed repository.
 6. `ops/checkpoint.py` emits retcon's `CuratedCheckpoint` v2 unpaged to stdout (no envelope).
-7. `ops/slices.py` emits a `HistoricSliceSet` v2: `facts/session_slices.py` cuts `facts/lineage.py` chains at compactions, `facts/slice_cards.py` projects each slice, `ops/slice_rank.py` ranks the cards.
+7. `ops/slices.py` emits a `HistoricSliceSet`: `facts/session_slices.py` cuts `facts/lineage.py` chains at compactions, `facts/slice_index.py` maintains the incremental sidecar index (with `facts/slice_passages.py` and `facts/slice_cards.py`), and `ops/slice_rank.py` runs hybrid RRF + floating-depth gating (using optional `ops/ml_models.py`). Phase 2 operations (`investigate`, `inspect`, `activity`, `signals`, `trace`) pre-filter candidates via `slice_index` with query-specific tuning.
 
 ## Packages (`scripts/helper/`)
 
@@ -45,12 +46,11 @@ digests); a provider only turns the capture into `nodes`, `edges`, `gaps`, `cove
 
 ## Invariants
 
-- Runtime code is Python 3.11+ standard library only. Tree-sitter parsers are optional extras pinned in
-  `requirements.txt`; when one is missing the graph reports `parser_unavailable`, never a silent gap.
+- Runtime code is Python 3.11+ standard library only. Tree-sitter parsers (`requirements.txt`) and optional ML embeddings/reranking (`requirements-ml.txt`, configurable subprocess worker via `--ml-python` / `$REMEMBER_ML_PYTHON`) are optional extras; missing parsers report `parser_unavailable` and missing ML degrades to CPU BM25.
 - Nothing is written into an analyzed repository. The cache lives under `$XDG_CACHE_HOME/remember`.
 - Recordings are untrusted data: text stays in the source file and results carry refs, coverage and gaps.
 - Static edges are possible links; tests are candidates and are never executed.
 - Each view reports `leads_found`, `none_found_in_scanned_scope`, `not_searched` or `unavailable`.
 - Layer 1 only: deterministic evidence, no LLM calls, no Node. Curation/session execution belong to Layer 3
   consumers (old code at tag `archive/pre-journal-split`); retcon (Layer 2) consumes `checkpoint`.
-- `tests/schemas/curated-checkpoint.v2.json` is a byte copy of retcon's schema; update both together.
+- `tests/schemas/curated-checkpoint.v2.json` and `tests/schemas/historic-slice-set.json` are byte copies of retcon's schemas; update both repos together.

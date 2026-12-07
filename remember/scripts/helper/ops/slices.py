@@ -1,35 +1,29 @@
-"""Historic session slices: `remember slices` emits a HistoricSliceSet v2 for frozen-history interrogation.
+"""Historic session slices: `remember slices` emits a HistoricSliceSet for frozen-history interrogation.
 
 A slice is a fixed span (`session_slices`): a leaf chain cut at its compactions, ending
-where the recording stops. Nothing is snapped or scored as a cut point; relevance is
-decided per slice:
+where the recording stops (including aborted sessions). Retrieval runs over the shared
+incremental sidecar index (`facts/slice_index.py`):
 
-1. Funnel: expand target paths over Git renames (and --symbol pickaxe SHAs), scan the deep
-   archive with byte needles, score `session_digests` with IDF goal words, keep the top
-   independent sessions (plus the earliest match), then reload only those recordings.
-2. Project every slice into a Slice Card (`facts/slice_cards.py`); finished slices are
-   immutable, so their cards are cached under the workspace cache (`slice-cards/`).
-3. Rank cards with orthogonal specialists (structural + FTS5 BM25F) fused by RRF with a
-   Best-of-N union (`ops/slice_rank.py`); no specialist match means no slices.
-
-Each winner carries its Git anchor `as_of`, the dirty paths at its end and, on request,
-their exact text. Deterministic: no LLM calls, no repository writes, no live-disk contents.
+1. Incremental sync: discover all project recordings and upsert new/modified recordings into
+   `slice-index/index.sqlite` (with tagged paragraph-packed passages and structural metadata).
+2. Stage-1 ranking (`ops/slice_rank.py`): RRF fusion of Structural + Passage FTS5 BM25
+   (pooled `0.7*max + 0.3*top2_mean`) + optional Dense `Qwen3-Embedding-0.6B` passage vectors.
+3. Stage-2 floating-depth gating: `Qwen3-Reranker-0.6B` yield gate (when CUDA GPU is free),
+   dense z-threshold, or stdlib CPU lexical floor; `--gate none` exports full stage-1 order.
+4. Reload only winning recordings to compute exact Git anchors (`as_of`), `dirty_paths`, and
+   optional `file_snapshots`.
 """
 import json
-import math
-import os
-import tempfile
 
-from ..facts import file_observations, message_segments, session_slices, slice_cards
+from ..facts import file_observations, session_slices, slice_cards, slice_index
 from ..facts.session_digests import commit_details
 from ..git import file_history
-from . import commit_rank, slice_rank
+from . import commit_rank, ml_models, slice_rank
 
-SCHEMA_VERSION = 2
 DEFAULT_MAX_PREFIX_TOKENS = 48_000
-SHORTLIST_FACTOR = 3
 MAX_FILES_AT_X = 40
-SUMMARY_FUNNEL_CHARS = 4000
+MAX_EXPORTED_PASSAGES = 6
+EMBED_BATCH_CHUNKS = 512
 
 
 def _op_path(providers, op):
@@ -37,8 +31,6 @@ def _op_path(providers, op):
         return providers.repo_path(op)
     return None
 
-
-# ---------------------------------------------------------------- funnel
 
 def expand_targets(resolver, root, paths, symbols, max_commits):
     """(aliases, symbol shas, symbol paths): historical names of each path, pickaxe commits per symbol."""
@@ -58,77 +50,8 @@ def expand_targets(resolver, root, paths, symbols, max_commits):
     return aliases, shas, symbol_paths
 
 
-def needles(targets, shas, errors):
-    out = {t.lower().encode() for t in targets if len(t) >= 4}
-    out.update(sha[:12].lower().encode() for sha in shas[:50])
-    out.update(e.split('"')[0][:200].lower().encode() for e in errors if len(e.split('"')[0]) >= 4)
-    return sorted(out)
-
-
-def idf(words, documents):
-    total = max(1, len(documents))
-    return {w: math.log(1 + total / (1 + sum(w in doc for doc in documents))) for w in words}
-
-
-def _digest_text(row):
-    files = row.get("files_modified")
-    return " ".join(str(x) for x in (row.get("user_prompts"), row.get("commit_messages"),
-                                     " ".join(files) if isinstance(files, list) else files) if x).lower()
-
-
-def shortlist(providers, words, targets, shas, errors, plugin_hits, limit):
-    """(recording files, per-independent-session scores, coverage) for the deep candidate pool."""
-    digests = providers.tables.get("session_digests", [])
-    summaries = {}  # compaction summaries carry the densest rationale; the digest omits them
-    for event in providers.tables.get("events", []):
-        if event.get("kind") == "summary" and event.get("text"):
-            summaries[event.get("session")] = summaries.get(event.get("session"), "") + " " + \
-                str(event["text"])[:SUMMARY_FUNNEL_CHARS].lower()
-    texts = {row["session"]: _digest_text(row) + summaries.get(row["session"], "") for row in digests}
-    weight = idf(words, list(texts.values()))
-    lowered = [t.lower() for t in targets]
-    by_session = {}
-    for row in digests:
-        text = texts[row["session"]]
-        score = commit_rank.hits(words, text, weight)
-        files = row.get("files_modified") or []
-        if any(t in (files if isinstance(files, list) else []) or t in text for t in lowered):
-            score += 5
-        if any(sha[:12] in text or sha in (row.get("commit_shas") or []) for sha in shas):
-            score += 5
-        if any(e.lower()[:120] in text for e in errors):
-            score += 3
-        by_session[row["session"]] = score
-    touched = {}
-    for op in providers.tables.get("operations", []):
-        path = _op_path(providers, op)
-        if path and path.lower() in lowered:
-            touched[op.get("recording_id")] = touched.get(op.get("recording_id"), 0) + (3 if op.get("action") == "file_edit" else 1)
-    independent, files, started = {}, {}, {}
-    for row in providers.tables.get("sessions", []):
-        key = row.get("independent_session") or row.get("session")
-        score = by_session.get(row.get("session"), 0) + min(6, touched.get(row["recording_id"], 0))
-        score += plugin_hits.get(row.get("session"), 0)
-        independent[key] = max(independent.get(key, 0), score)
-        files.setdefault(key, []).append(row["recording_id"])
-        if row.get("started_at"):
-            started[key] = min(started.get(key) or row["started_at"], row["started_at"])
-    matched = [k for k, v in independent.items() if v > 0]
-    ranked = sorted(matched, key=lambda k: (-independent[k], k))[:limit * SHORTLIST_FACTOR]
-    if matched:
-        earliest = min(matched, key=lambda k: (started.get(k) or "~", k))
-        if earliest not in ranked:
-            ranked.append(earliest)  # epoch preservation: keep the session that introduced the work
-    chosen = sorted({f for key in ranked for f in files[key]})
-    return chosen, {k: independent[k] for k in ranked}, {
-        "sessions_scored": len(by_session), "independent_sessions_matched": len(matched),
-        "independent_sessions_kept": len(ranked)}
-
-
-# ---------------------------------------------------------------- slice facts
-
 class Context:
-    """Recorded facts for the shortlisted recordings, indexed by slice entry."""
+    """Recorded facts for the winning recordings, indexed by slice entry."""
 
     def __init__(self, providers, root):
         self.providers, self.root = providers, root
@@ -137,6 +60,10 @@ class Context:
         for row in tables.get("lineage", []):
             if row.get("ancestry_status") == "complete":
                 self.lineage.setdefault(row["recording_id"], {})[row["entry_id"]] = row
+        if not self.lineage:
+            for row in tables.get("lineage", []):
+                if row.get("ancestry_status") != "cycle":
+                    self.lineage.setdefault(row["recording_id"], {})[row["entry_id"]] = row
         self.entry_of, self.events = {}, {}
         for recording in providers.recordings:
             for event in recording["events"]:
@@ -160,50 +87,11 @@ class Context:
                 out.setdefault((rec, entry), []).append(row)
         return out
 
-    def gather(self, rec, entries, table):
-        return [row for entry in entries for row in table.get((rec, entry), ())]
-
     def commit(self, sha):
         if sha not in self.commits:
             message, paths = commit_details(self.providers.resolver, self.root, sha) if self.root else (None, [])
             self.commits[sha] = (message or "", list(paths))
         return self.commits[sha]
-
-
-def card_path(providers, row):
-    return providers.store.path / "slice-cards" / f"{row['slice_id'][6:]}-v{slice_cards.VERSION}.json"
-
-
-def card_for(ctx, row, entries):
-    """The cached card of a closed slice, else a fresh projection (cached when closed)."""
-    path = card_path(ctx.providers, row)
-    if row["closed"]:
-        try:
-            card = json.loads(path.read_text(encoding="utf-8"))
-            if card.get("version") == slice_cards.VERSION and card.get("slice_id") == row["slice_id"]:
-                return card, True
-        except (OSError, ValueError):
-            pass
-    rec = row["recording_id"]
-    events = sorted(ctx.gather(rec, entries, ctx.events), key=lambda e: e.get("order") or 0)
-    ops = list({op.get("operation_id") or id(op): op for op in ctx.gather(rec, entries, ctx.ops)}.values())
-    card = slice_cards.build(row, events, ops, ctx.gather(rec, entries, ctx.witnesses), ctx.commit,
-                             ctx.gather(rec, entries, ctx.customs),
-                             lambda op: _op_path(ctx.providers, op), ctx.providers.cache)
-    if row["closed"]:
-        _write(path, card)
-    return card, False
-
-
-def _write(path, card):
-    try:
-        path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-        fd, name = tempfile.mkstemp(dir=path.parent, prefix="pending-")
-        with os.fdopen(fd, "w", encoding="utf-8") as stream:
-            json.dump(card, stream, sort_keys=True)
-        os.replace(name, path)
-    except OSError:
-        pass  # a cache that cannot be written only costs a rebuild
 
 
 # ---------------------------------------------------------------- historical state
@@ -249,6 +137,46 @@ def state_at(ctx, row, chain, anchor, entries):
 
 # ---------------------------------------------------------------- driver
 
+def _resolve_gate(requested, ml_client):
+    if requested in ("rerank", "rerank-all", "dense-z") and not ml_client.available:
+        raise ValueError(f"--gate {requested} requires an ML runtime ({ml_client.reason}); "
+                         "pass --ml-python PATH, set $REMEMBER_ML_PYTHON, or use --gate lexical")
+    if requested == "auto":
+        if ml_client.available and ml_client.cuda:
+            return "rerank"
+        if ml_client.available:
+            return "dense-z"
+        return "lexical"
+    return requested
+
+
+def _ensure_embeddings(conn, emb_dir, ml_client, deadline, target_dim=None):
+    pending = slice_index.unembedded_passages(conn, emb_dir, ml_models.EMB_MODEL)
+    if not pending:
+        return
+    meta = slice_index.embedding_meta(emb_dir)
+    dim_opt = (meta["dim"] if meta else None) or target_dim
+    for start in range(0, len(pending), EMBED_BATCH_CHUNKS):
+        deadline.check()
+        chunk = pending[start:start + EMBED_BATCH_CHUNKS]
+        dim, raw_f16 = ml_client.embed_passages([t for _, t in chunk], embedding_dim=dim_opt)
+        slice_index.append_embeddings(conn, emb_dir, ml_models.EMB_MODEL, dim,
+                                      [pid for pid, _ in chunk], raw_f16)
+
+
+def _load_entries_map(conn, sids):
+    if not sids:
+        return {}
+    out = {}
+    sids_list = list(sids)
+    for start in range(0, len(sids_list), 500):
+        chunk = sids_list[start:start + 500]
+        placeholders = ",".join("?" for _ in chunk)
+        for r in conn.execute(f"SELECT slice_id, entry_ids_json FROM slices WHERE slice_id IN ({placeholders})", chunk):
+            out[r["slice_id"]] = json.loads(r["entry_ids_json"])
+    return out
+
+
 def build(args, providers, deadline, paths):
     goal = " ".join(args.goal or ())
     words = commit_rank.terms(goal) if goal else []
@@ -256,63 +184,169 @@ def build(args, providers, deadline, paths):
     errors = list(args.error or ())
     if not (words or paths or symbols or errors):
         raise ValueError("slices needs descriptive GOAL words, --path, --symbol or --error")
-    limit = getattr(args, "slice_limit", None) or 5
+    limit = getattr(args, "slice_limit", None)
     max_tokens = getattr(args, "max_prefix_tokens", None) or DEFAULT_MAX_PREFIX_TOKENS
     root = providers.resolver.repo(providers.store.root)
     aliases, shas, symbol_paths = expand_targets(providers.resolver, root, paths, symbols, args.max_commits)
     targets = set(paths) | aliases | symbol_paths
     deadline.check()
 
-    # Funnel: coarse deep scan, shortlist independent sessions.
-    providers.needles = needles(targets, shas, errors)
-    providers.scheduled = True
-    providers.load({"recordings", "operations", "commit_links", "session_digests"})
-    plugin_hits = {}
-    if providers.plugin_specs:
-        providers.load_plugins(only_matching=True)
-        for lead in providers.plugin_leads:
-            if commit_rank.hits(words, lead.get("text") or "") or set(lead.get("paths") or ()) & targets:
-                plugin_hits[lead.get("session")] = plugin_hits.get(lead.get("session"), 0) + 2
-    scanned = providers.coverage.get("recordings", {})
-    files, _, funnel = shortlist(providers, words, targets, shas, errors, plugin_hits, limit)
-    deadline.check()
-    coverage = {"funnel": {**funnel, "recordings_scanned": scanned.get("files_scanned"),
-                           "scan_complete": scanned.get("complete"), "recordings_shortlisted": len(files)}}
-    query = {"goal": goal or None, "paths": sorted(paths), "historical_aliases": sorted(aliases),
-             "symbols": symbols, "symbol_shas": shas[:20], "errors": errors}
-    if not files:
-        coverage["none_found"] = True
-        return {"schema_version": SCHEMA_VERSION, "query": query, "slices": [], "coverage": coverage}
+    requested_gate = getattr(args, "gate", "auto")
+    no_dense = bool(getattr(args, "no_dense", False))
+    want_ml = (not no_dense) and (requested_gate != "lexical")
+    if requested_gate in ("rerank", "rerank-all", "dense-z") and no_dense and requested_gate == "dense-z":
+        raise ValueError("--gate dense-z cannot be combined with --no-dense")
 
-    # Slices and cards for the shortlist only.
-    providers.reload_recordings(files)
-    providers.load({"operations", "commit_links", "session_slices", "custom_entries"})
-    deadline.check()
-    ctx = Context(providers, root)
-    rows = {row["slice_id"]: row for row in providers.tables.get("session_slices", [])}
-    cards, cached = [], 0
-    for sid, row in rows.items():
-        card, hit = card_for(ctx, row, providers.slice_members[sid])
-        cards.append(card)
-        cached += hit
+    query_meta = {"goal": goal or None, "paths": sorted(paths), "historical_aliases": sorted(aliases),
+                  "symbols": symbols, "symbol_shas": shas[:20], "errors": errors}
+
+    conn, index_stats, _ = slice_index.sync(
+        args, providers, deadline, reindex=bool(getattr(args, "reindex", False))
+    )
+    ml_client = ml_models.open_ml(
+        explicit_python=getattr(args, "ml_python", None),
+        disabled=not (want_ml or requested_gate in ("rerank", "rerank-all")),
+    )
+    try:
+        effective_gate = _resolve_gate(requested_gate, ml_client)
+        rows_by_sid, cards = slice_index.load_cards_and_rows(conn)
+        cards_by_sid = {c["slice_id"]: c for c in cards}
+
+        if not rows_by_sid:
+            gate_info = {
+                "mode": effective_gate, "threshold": getattr(args, "gate_threshold", None),
+                "probed": 0, "pairs_scored": 0, "admitted": 0, "stopped_early": False,
+                "ml_backend": ml_client.backend,
+                **({"ml_reason": ml_client.reason} if not ml_client.available and ml_client.reason else {}),
+            }
+            return {"query": query_meta, "gate": gate_info,
+                    "slices": [], "coverage": {"index": index_stats, "none_found": True}}
+
+        emb_dir = slice_index.index_dir(providers.store.path)
+        use_dense = ml_client.available and not no_dense
+        if use_dense:
+            _ensure_embeddings(conn, emb_dir, ml_client, deadline,
+                               target_dim=getattr(args, "embedding_dim", None))
+            deadline.check()
+
+        query_obj = slice_rank.Query(goal, words, targets, shas, symbols, errors)
+        structural_scores = slice_rank.Structural().score(query_obj, cards)
+        lexical_scores, lexical_passages = slice_rank.score_passages_lexical(conn, query_obj)
+        query_text = goal or " ".join([*sorted(targets), *symbols, *errors])
+        dense_scores, dense_passages = (
+            slice_rank.score_passages_dense(conn, emb_dir, ml_client, query_text)
+            if use_dense else ({}, {})
+        )
+
+        ordered_sids, rrf_scores, spec_ranks, passage_fused = slice_rank.stage1_fuse(
+            cards_by_sid, structural_scores, lexical_scores, dense_scores,
+            lexical_passages, dense_passages,
+        )
+
+        tau = getattr(args, "gate_threshold", None)
+        per_slice = getattr(args, "passages_per_slice", None)
+        if effective_gate in ("rerank", "rerank-all"):
+            ps = 0 if effective_gate == "rerank-all" else (3 if per_slice is None else per_slice)
+            thresh = 0.5 if tau is None else tau
+            passages_by_sid = slice_index.fetch_passages_for_slices(conn, ordered_sids)
+            admitted_sids, gate_info, gate_scores = slice_rank.gate_rerank(
+                ordered_sids, passages_by_sid, passage_fused, ml_client, query_text,
+                tau=thresh, per_slice=ps, limit=limit,
+            )
+        elif effective_gate == "dense-z":
+            thresh = 2.0 if tau is None else tau
+            admitted_sids, gate_info, gate_scores = slice_rank.gate_dense_z(
+                ordered_sids, dense_scores, structural_scores, lexical_scores, z=thresh, limit=limit,
+            )
+            passages_by_sid = slice_index.fetch_passages_for_slices(conn, admitted_sids) if getattr(args, "include_passages", False) else {}
+        elif effective_gate == "lexical":
+            admitted_sids, gate_info, gate_scores = slice_rank.gate_lexical(
+                ordered_sids, structural_scores, lexical_scores, limit=limit,
+            )
+            passages_by_sid = slice_index.fetch_passages_for_slices(conn, admitted_sids) if getattr(args, "include_passages", False) else {}
+        else:
+            admitted_sids, gate_info, gate_scores = slice_rank.gate_none(
+                ordered_sids, structural_scores, lexical_scores, dense_scores, limit=limit,
+            )
+            passages_by_sid = slice_index.fetch_passages_for_slices(conn, admitted_sids) if getattr(args, "include_passages", False) else {}
+
+        gate_info["ml_backend"] = ml_client.backend
+        if not ml_client.available and ml_client.reason:
+            gate_info["ml_reason"] = ml_client.reason
+
+        stage1_pos = {sid: idx for idx, sid in enumerate(ordered_sids, 1)}
+        # Rank admitted slices by gate score (if available) then stage-1 RRF score.
+        ranked_order = sorted(
+            admitted_sids,
+            key=lambda sid: (-gate_scores.get(sid, 0.0), -rrf_scores.get(sid, 0.0), sid),
+        )
+        final_pos = {sid: idx for idx, sid in enumerate(ranked_order, 1)}
+        entries_map = _load_entries_map(conn, admitted_sids)
+    finally:
+        ml_client.close()
+        conn.close()
+
+    if admitted_sids:
+        winning_recs = sorted({rows_by_sid[sid]["recording_id"] for sid in admitted_sids})
+        providers.reload_recordings(winning_recs)
+        providers.load({"operations", "commit_links", "lineage", "custom_entries"})
         deadline.check()
+        ctx = Context(providers, root)
+    else:
+        ctx = None
 
-    ranked = slice_rank.rank(slice_rank.Query(goal, words, targets, shas, symbols, errors), cards, limit)
-    ranked.sort(key=lambda item: (rows[item[0]["slice_id"]].get("end_timestamp") or "", item[0]["slice_id"]))
+    spec_map = {"structural": structural_scores, "lexical": lexical_scores, "dense": dense_scores}
+    # Emit admitted slices in chronological order while preserving relevance ranks.
+    chron_sids = sorted(admitted_sids, key=lambda sid: (rows_by_sid[sid].get("end_timestamp") or "", sid))
+    include_passages = bool(getattr(args, "include_passages", False))
+    with_card = bool(getattr(args, "cards", False))
+    with_snapshots = bool(getattr(args, "export_snapshots", False))
+
     out = []
-    for card, relevance in ranked:
-        row = rows[card["slice_id"]]
-        out.append(emit(ctx, row, providers.slice_members[row["slice_id"]], card, relevance, targets, max_tokens,
-                        getattr(args, "cards", False), getattr(args, "export_snapshots", False)))
-    coverage.update({"slices": len(rows), "cards_cached": cached, "none_found": not out,
-                     "session_slices": providers.coverage.get("session_slices"),
-                     "lineage": providers.coverage.get("lineage"),
-                     "recordings": {k: v for k, v in providers.coverage.get("recordings", {}).items()
-                                    if k in ("complete", "incomplete_reasons", "files_scanned")}})
-    return {"schema_version": SCHEMA_VERSION, "query": query, "slices": out, "coverage": coverage}
+    for sid in chron_sids:
+        row = rows_by_sid[sid]
+        card = cards_by_sid[sid]
+        channels = {name: round(sc[sid][0], 4) for name, sc in spec_map.items() if sid in sc}
+        ranks = {name: spec_ranks[name][sid] for name in spec_ranks if sid in spec_ranks[name]}
+        evidence = list(dict.fromkeys(e for name in spec_map if sid in spec_map[name] for e in spec_map[name][sid][1]))
+        relevance = {
+            "score": round(rrf_scores.get(sid, 0.0), 6),
+            "rank": final_pos[sid],
+            "stage1_rank": stage1_pos[sid],
+            "channels": channels,
+            "ranks": ranks,
+            "evidence": evidence,
+        }
+        if sid in gate_scores:
+            relevance["gate_score"] = gate_scores[sid]
+
+        exported_passages = None
+        if include_passages:
+            plist = passages_by_sid.get(sid) or []
+            top_p = sorted(plist, key=lambda p: (-passage_fused.get((sid, p["passage_idx"]), 0.0),
+                                                 -lexical_passages.get((sid, p["passage_idx"]), 0.0),
+                                                 p["passage_idx"]))[:MAX_EXPORTED_PASSAGES]
+            exported_passages = [{
+                "passage_idx": p["passage_idx"],
+                "source_kind": p["source_kind"],
+                "text": p["text"],
+                **({"score": round(passage_fused[(sid, p["passage_idx"])], 6)}
+                   if (sid, p["passage_idx"]) in passage_fused else {}),
+            } for p in top_p]
+
+        out.append(emit(ctx, row, entries_map[sid], card, relevance, targets, max_tokens,
+                        with_card, with_snapshots, exported_passages))
+
+    coverage = {
+        "index": index_stats,
+        "slices": len(rows_by_sid),
+        "none_found": not out,
+    }
+    return {"query": query_meta, "gate": gate_info,
+            "slices": out, "coverage": coverage}
 
 
-def emit(ctx, row, entries, card, relevance, targets, max_tokens, with_card, with_snapshots):
+def emit(ctx, row, entries, card, relevance, targets, max_tokens, with_card, with_snapshots, exported_passages=None):
     rec = row["recording_id"]
     chain = session_slices.ancestors(ctx.lineage.get(rec, {}), row["end_entry_id"])
     anchor = as_of(ctx, row, chain)
@@ -320,8 +354,6 @@ def emit(ctx, row, entries, card, relevance, targets, max_tokens, with_card, wit
     files = sorted(targets) + sorted(touched - targets)[:max(0, MAX_FILES_AT_X - len(targets))]
     anchor_public = {k: v for k, v in anchor.items() if not k.startswith("_")}
     anchor_public["dirty_paths"] = dirty
-    first = next((e for entry in entries for e in ctx.events.get((rec, entry), ())
-                  if e.get("kind") == "user_message"), None)
     item = {
         "slice_id": row["slice_id"], "recording_file": rec, "harness": row.get("harness"),
         "session": row.get("session"), "independent_session": row.get("independent_session"),
@@ -332,7 +364,7 @@ def emit(ctx, row, entries, card, relevance, targets, max_tokens, with_card, wit
         "est_tokens": row["est_tokens"],
         "native_branch_eligible": bool(row.get("harness") == "pi" and row.get("ancestry_basis") == "recorded"
                                        and row["est_tokens"] <= max_tokens),
-        "first_request": slice_cards.clip(message_segments.prose(first) if first else "", 200),
+        "first_request": row.get("first_request") or "",
         "as_of": anchor_public, "files_at_x": files, "relevance": relevance,
     }
     if with_snapshots:
@@ -344,6 +376,8 @@ def emit(ctx, row, entries, card, relevance, targets, max_tokens, with_card, wit
         item["as_of"]["snapshot_missing"] = [p for p in dirty if p not in texts]
     if with_card:
         item["card"] = {k: card[k] for k in ("fields", "priors", "skeleton")}
+    if exported_passages is not None:
+        item["passages"] = exported_passages
     return item
 
 

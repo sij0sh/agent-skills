@@ -44,7 +44,7 @@ The active session is excluded automatically (pass `--include-current` only if y
 | `trace REF --format table` | Show the sequence of events around a request, failure, checkpoint or commit, including assistant findings/conclusions, commands, and failure reasons. |
 | `show REF --format table` | Show full source, session message, or commit evidence. Run a returned `next[].ref` continuation if needed. |
 | `checkpoint GOAL [--path P] [--write-path P] [--thinking low]` | Emit retcon `CuratedCheckpoint` v2 JSON to stdout (goal-ranked files, symbol slices for large files, `repo_map`): `remember.py checkpoint ... \| retcon compile --cwd . --stdout`. |
-| `slices GOAL [--path P] [--symbol S] [--export-snapshots] [--cards]` | Emit `HistoricSliceSet` v2 JSON: compaction-bounded session slices ranked by relevance (structural + FTS5), with Git `as_of` and dirty files, for frozen-history Q&A via retcon. |
+| `slices GOAL [--path P] [--symbol S] [--export-snapshots] [--cards]` | Emit `HistoricSliceSet` JSON: compaction-bounded session slices ranked by hybrid passage retrieval, with Git `as_of` and dirty files, for frozen-history Q&A via retcon. |
 | `query 'SELECT ...' --format table` | Run SQLite on the built-in tables (`--preset` for `untested_hotspots`, `orphan_tests`, `vision_drift_tests`, `test_weakening_sessions`). `describe TABLE` shows the columns. `session_digests`: one row per session (prompts, commit messages, files modified) to pick a session before `trace`. |
 
 ## Rules

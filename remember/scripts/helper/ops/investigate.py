@@ -9,7 +9,7 @@ import os
 import re
 
 from ..ingest import cite
-from ..facts import commit_links, episode_links, error_signatures, message_segments, operation_facts, reconciliation
+from ..facts import commit_links, episode_links, error_signatures, message_segments, operation_facts, reconciliation, slice_index
 from . import commit_rank, evidence_candidates
 from ..core.budget import check
 from ..core.util import canonical_path, digest
@@ -913,6 +913,20 @@ def collect(args, providers, deadline, goal, paths, errors, sessions=True, graph
     packet.seeds, packet.seed_coverage = seeds(providers, goal, paths, errors, packet.prior, active,
                                                graph if graph is not None else _graph(providers, goal))
     providers.needles = evidence_candidates.needles(packet.seeds)
+    if getattr(args, "max_scan_bytes", 64 * 1024 * 1024) >= 10_000:
+        try:
+            goal_words = commit_rank.terms(goal) if goal else []
+            seed_paths = [s["value"] for s in packet.seeds if s["kind"] == "path"]
+            seed_shas = [s["value"] for s in packet.seeds if s["kind"] == "sha"]
+            seed_errs = [s["value"] for s in packet.seeds if s["kind"] == "error_exact"]
+            hits, _ = slice_index.recordings_for_investigate(
+                args, providers, deadline, goal_words, seed_paths, seed_shas, seed_errs,
+                exclude_files=providers.exclude_files,
+            )
+            if hits:
+                providers.scheduled_hits = hits
+        except (OSError, ValueError):
+            pass
     providers.scheduled = True
     providers.load({"recordings", "operations", "checkpoints", "commit_links", "summaries"})
     deadline.check()

@@ -1,4 +1,4 @@
-"""remember slices: compaction-bounded slices ranked by Slice Cards; anchors, aliases, snapshots, cache."""
+"""remember slices: compaction-bounded slices ranked by hybrid passage index; anchors, aliases, snapshots, cache."""
 import json
 import subprocess
 import sys
@@ -13,7 +13,7 @@ from support import invoke
 
 ENV_DROP = ("PI_SESSION_FILE", "PI_SESSION_ID", "CODEX_THREAD_ID", "CLAUDE_SESSION_ID", "CLAUDE_CODE_SESSION_ID",
             "DSH_SESSION_ID", "ANTIGRAVITY_CONVERSATION_ID")
-SCHEMA = json.loads((SCHEMAS / "historic-slice-set.v2.json").read_text(encoding="utf-8"))
+SCHEMA = json.loads((SCHEMAS / "historic-slice-set.json").read_text(encoding="utf-8"))
 
 
 class Clock:
@@ -112,7 +112,7 @@ class SlicesTests(unittest.TestCase):
 
     def slices(self, *args):
         env = {"TRACE_SESSIONS_SETTINGS": str(self.settings), **{name: None for name in ENV_DROP}}
-        out = invoke(["slices", *args, "--repo", self.repo, "--cache", self.cache], env=env)
+        out = invoke(["slices", *args, "--no-dense", "--repo", self.repo, "--cache", self.cache], env=env)
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         doc = out.json()
         self.assertEqual(validate(doc, SCHEMA), [])
@@ -182,7 +182,7 @@ class SlicesTests(unittest.TestCase):
         doc = self.slices("mutex", "queue")
         self.assertEqual([(s["start_kind"], s["end_entry_id"]) for s in doc["slices"]], [("compaction", "a3")])
         self.assertEqual(doc["slices"][0]["relevance"]["channels"].keys(), {"lexical"})
-        self.assertIn("fts:rationale:mutex", doc["slices"][0]["relevance"]["evidence"])
+        self.assertIn("kind:summary", doc["slices"][0]["relevance"]["evidence"])
 
     def test_structural_edit_outranks_a_prose_mention(self):
         sha = self.commit_fix()
@@ -201,7 +201,7 @@ class SlicesTests(unittest.TestCase):
         self.assertEqual(doc["slices"], [])
         self.assertTrue(doc["coverage"]["none_found"])
 
-    def test_card_collapses_reads_and_closed_cards_are_cached(self):
+    def test_card_collapses_reads_and_sidecar_index_is_reused(self):
         sha = self.commit_fix()
         at = Clock()
         noise = "\n".join(f"line {i}: widget filler text" for i in range(400))
@@ -209,14 +209,31 @@ class SlicesTests(unittest.TestCase):
         entries = [*entries[:5], *tool("r1", "b1r", "read", {"path": "app.py"}, noise, at),
                    stop("a2", "r1r", CLOSING, at), *entries[6:]]
         self.session("s7", entries)
-        first = self.slices("widget", "deadlock", "--path", "app.py", "--cards")
+        first = self.slices("widget", "deadlock", "--path", "app.py", "--cards", "--include-passages")
         pre = next(s for s in first["slices"] if s["start_kind"] == "root")
         self.assertIn("[read app.py: 399 lines]", pre["card"]["skeleton"])
         self.assertNotIn("filler", pre["card"]["skeleton"])
-        self.assertEqual(first["coverage"]["cards_cached"], 0)
-        self.assertEqual(len(list(self.cache.rglob("slice-cards/*.json"))), 1)  # only the closed slice
+        self.assertTrue(pre["passages"])
+        self.assertEqual(first["coverage"]["index"]["recordings_indexed"], 1)
+        self.assertEqual(first["coverage"]["index"]["recordings_reused"], 0)
+        self.assertTrue(list(self.cache.rglob("slice-index/index.sqlite")))
         second = self.slices("widget", "deadlock", "--path", "app.py")
-        self.assertEqual(second["coverage"]["cards_cached"], 1)
+        self.assertEqual(second["coverage"]["index"]["recordings_indexed"], 0)
+        self.assertEqual(second["coverage"]["index"]["recordings_reused"], 1)
+
+    def test_read_content_alone_surfaces_reading_session(self):
+        at = Clock("2026-11-24")
+        self.session("s8", [
+            user("u1", None, "Read notes/lore.md", at),
+            *tool("r1", "u1", "read", {"path": "notes/lore.md"},
+                  "Asmodean was killed in a dark pantry by Graendal after opening the door.", at),
+            stop("a1", "r1r", "Done reading.", at),
+        ])
+        doc = self.slices("Asmodean", "pantry", "--include-passages")
+        self.assertEqual(len(doc["slices"]), 1)
+        self.assertIn("kind:read_content", doc["slices"][0]["relevance"]["evidence"])
+        self.assertTrue(any(p["source_kind"] == "read_content" and "Asmodean" in p["text"]
+                            for p in doc["slices"][0]["passages"]))
 
     def test_token_cap_only_clears_native_eligibility(self):
         sha = self.commit_fix()

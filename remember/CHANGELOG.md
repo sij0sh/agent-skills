@@ -2,6 +2,18 @@
 
 One entry per release. A release bumps `VERSION` and adds one entry here.
 
+## [0.5.43] - unreleased
+
+`slices` ranks by hybrid passage retrieval instead of whole-slice cards; Slice Cards become optional output. **Breaking:** schema renamed to `HistoricSliceSet` (`tests/schemas/historic-slice-set.json`), `gate` added, `coverage.cards_cached` replaced by `coverage.index`.
+
+- Sidecar slice index (`facts/slice_index.py`) under `<cache>/<workspace>/slice-index/`: closed recordings indexed once per `(size, mtime_ns, inode)` into SQLite + passage FTS5, plus append-only float16 embeddings (`embeddings.f16`). Replaces the `slice-cards/` cache; `--reindex` rebuilds.
+- `facts/slice_passages.py`: deterministic tagged, paragraph-packed passages (reads/outputs included) for lexical and neural scorers without context blowup.
+- `ops/slice_rank.py`: RRF fusion over structural hits, passage FTS5 BM25, and optional dense embeddings, then floating-depth yield gating (`--gate` `auto`/`rerank`/`rerank-all`/`dense-z`/`lexical`/`none`, `--gate-threshold`, `--passages-per-slice`). `relevance` carries `score`, `rank`, `stage1_rank`, `gate_score`, per-specialist `channels`/`ranks`, `evidence`.
+- `ops/ml_models.py`: optional ML runtime (`Qwen3-Embedding-0.6B`, `Qwen3-Reranker-0.6B`) via persistent JSON-RPC worker on `--ml-python` / `$REMEMBER_ML_PYTHON` / `settings.json` `ml.python`, in-process import fallback, else CPU BM25. Core stays stdlib-only (`requirements-ml.txt`, `Makefile`). New `--no-dense`, `--embedding-dim`, `--include-passages`, `--seconds`.
+- `ingest/recording_scan.py` `precomputed_hits`: `investigate`, `inspect`, and target history pre-filter candidate recordings through the index (path/rename aliases, goal terms, SHAs, errors) instead of a byte probe, reporting `scan_limit` when truncated.
+- `facts/lineage.py`: compaction detection covers Codex `compacted`, DSH `compaction/summary`, and `purpose` hints.
+- `facts/session_slices.py`: truncated/crashed recordings recover chains from non-cycle entries; a cut whose successor is unreachable ends `end_kind` `aborted`; new `is_closed` gate for indexing.
+
 ## [0.5.42] - unreleased
 
 `slices` rewritten: fixed session slices + card-based relevance (`.agents/artifacts/session-slices.md`). **Breaking:** `HistoricSliceSet` v2; retcon must consume v2.

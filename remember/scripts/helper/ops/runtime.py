@@ -15,7 +15,8 @@ from pathlib import Path
 from . import (activity, audit_presets, checkpoint, commit_rank, graph_cli, investigate, session_show, signals, slices,
                target_history, trace)
 from ..query import catalog
-from ..facts import episode_links, plugins, repo_files
+from ..facts import episode_links, plugins, repo_files, slice_index
+from ..git import file_history as git_file_history
 from ..graph import queries as graph_queries, manifest_refs
 from ..core import continuations, delivery
 from ..query.bindings import parse_params, parse_types, types_for
@@ -638,8 +639,32 @@ class Runtime:
         else:
             path = target_history.relative(target)
         providers = Providers(args, self.store, deadline)
+        if getattr(args, "max_scan_bytes", 64 * 1024 * 1024) >= 10_000:
+            try:
+                target_aliases = {path}
+                git_root = providers.resolver.repo(self.store.root)
+                if git_root:
+                    _, changes, _ = git_file_history.history(providers.resolver, git_root, args.max_commits, follow=path)
+                    for ch in changes:
+                        for name in (ch.get("old_path"), ch.get("new_path"), ch.get("path")):
+                            if name:
+                                target_aliases.add(name)
+                matched_recs, _ = slice_index.recordings_for_target(args, providers, deadline, sorted(target_aliases))
+                if matched_recs:
+                    if scheduled:
+                        providers.scheduled_hits = {rec: 10 for rec in matched_recs}
+                    else:
+                        providers.recording_files = matched_recs[:args.max_recordings]
+                        providers._target_omitted = max(0, len(matched_recs) - args.max_recordings)
+            except (OSError, ValueError):
+                pass
         providers.scheduled = scheduled
         providers.load({"operations", "commit_links"})
+        if getattr(providers, "_target_omitted", 0) > 0:
+            rec_cov = providers.coverage.get("recordings", {})
+            rec_cov["complete"] = False
+            rec_cov.setdefault("incomplete_reasons", []).append("scan_limit")
+            rec_cov["files_omitted_limit"] = providers._target_omitted
         operations = providers.tables.get("operations", [])
         witnesses = providers.tables.get("commit_links", [])
         symbol_events = None
@@ -942,7 +967,7 @@ def run_checkpoint(args, argv, expected):
 
 
 def run_slices(args, argv, expected):
-    """Raw HistoricSliceSet v2 on stdout (no envelope, no paging) so it pipes into retcon; table is a summary."""
+    """Raw HistoricSliceSet on stdout (no envelope, no paging) so it pipes into retcon; table is a summary."""
     explicit = any(token == "--limit" or token.startswith("--limit=") for token in argv)
     args.slice_limit = args.limit if explicit else None
     runtime = Runtime(Request(args, tuple(argv)))

@@ -23,7 +23,7 @@ COLUMNS = {
     "ancestry_status": "TEXT", "ancestry_basis": "TEXT", "timestamp": "TEXT",
 }
 CLEAN_STOPS = {"stop", "end_turn", "stop_sequence"}
-COMPACTION_TYPES = {"compaction", "compact_boundary"}
+COMPACTION_TYPES = {"compaction", "compact_boundary", "compacted", "ContextCompaction", "compaction/summary"}
 
 
 def ancestry(recording):
@@ -97,9 +97,10 @@ def _linear(recording):
 
 
 def is_compaction(info, events):
-    """The entry is a compaction (Pi `compaction`, Claude Code `compact_boundary`)."""
+    """The entry is a compaction (Pi `compaction`, Claude Code `compact_boundary`, Codex `compacted`, DSH `compaction/summary`)."""
     return bool(info.get("entry_type") in COMPACTION_TYPES or info.get("entry_subtype") in COMPACTION_TYPES
                 or any(e.get("native_subtype") in COMPACTION_TYPES or e.get("native_type") in COMPACTION_TYPES
+                       or e.get("purpose") in ("compaction", "compaction_summary")
                        for e in events))
 
 

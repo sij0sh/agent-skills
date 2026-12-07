@@ -54,7 +54,9 @@ def chain(by_id, leaf):
     return out
 
 
-def _end_kind(row):
+def _end_kind(row, aborted_after=()):
+    if row["entry_id"] in aborted_after:
+        return "aborted"
     if row.get("cut_kind") in ("clean_stop", "tool_turn_end"):
         return row["cut_kind"]
     return "aborted"
@@ -67,9 +69,25 @@ def _idle(recording_id, now):
         return True  # not a file (or gone): nothing more will be appended
 
 
+def is_closed(recording_id, last_slice, now=None):
+    """True when a slice span is immutable (compaction-ended, or recording idle/missing)."""
+    if not last_slice:
+        return True
+    return _idle(recording_id, time.time() if now is None else now)
+
+
 def spans(rows):
-    """([(leaf, [[entry ids of one slice], ...])], rows by entry) for one recording's lineage rows."""
+    """([(leaf, [[entry ids of one slice], ...])], rows by entry, aborted_after) for one recording."""
     by_id = {row["entry_id"]: row for row in rows if row.get("ancestry_status") == "complete"}
+    if not by_id and rows:
+        # Recover truncated/crashed recordings whose root parent is missing by walking non-cycle entries.
+        by_id = {row["entry_id"]: row for row in rows if row.get("ancestry_status") != "cycle"}
+    aborted_after = set()
+    for row in rows:
+        if row["entry_id"] not in by_id:
+            parent = row.get("parent_id") or row.get("logical_parent_id")
+            if parent in by_id:
+                aborted_after.add(parent)
     children = {}
     for entry in by_id:
         parent = _up(by_id, entry)
@@ -86,7 +104,7 @@ def spans(rows):
         bounds = [0, *cuts, len(entries)]
         parts = [_trim(by_id, entries[a:b]) for a, b in zip(bounds, bounds[1:])]
         out.append((leaf, [part for part in parts if part]))
-    return out, by_id
+    return out, by_id, aborted_after
 
 
 def _side_record(by_id, children, leaf):
@@ -126,7 +144,7 @@ def build(lineage_rows, sessions, now=None):
         info = meta.get(rec) or {}
         independent = info.get("independent_session") or info.get("session") or rec
         idle = _idle(rec, now)
-        leaves, by_id = spans(by_recording[rec])
+        leaves, by_id, aborted_after = spans(by_recording[rec])
         for leaf, parts in leaves:
             for index, entries in enumerate(parts):
                 start, end = by_id[entries[0]], by_id[entries[-1]]
@@ -142,7 +160,7 @@ def build(lineage_rows, sessions, now=None):
                     "leaf_entry_id": leaf, "index": index,
                     "start_entry_id": entries[0], "end_entry_id": entries[-1],
                     "start_kind": "compaction" if start.get("is_compaction") else "root",
-                    "end_kind": _end_kind(end) if last else "compaction",
+                    "end_kind": _end_kind(end, aborted_after) if last else "compaction",
                     "start_order": start.get("order"), "end_order": end.get("order"),
                     "start_timestamp": start.get("timestamp"), "end_timestamp": end.get("timestamp"),
                     "lane": end.get("lane"), "entries": len(entries), "bytes": size,

@@ -125,13 +125,12 @@ python3 "$S/remember.py" checkpoint fix rounding --path src/money.js | retcon co
 
 ### Historic slices
 
-`slices GOAL` writes an unpaged `HistoricSliceSet` v2 to stdout (schema: `tests/schemas/historic-slice-set.v2.json`): the session slices most relevant to a goal, ready to fork for frozen-history Q&A. Flags: `--path` (renames followed), `--symbol` (Git pickaxe), `--error`, `--limit K` (5), `--max-prefix-tokens N` (48000; native eligibility only), `--export-snapshots`, `--cards`, `--format table`. Deep budget by default.
+`slices GOAL` writes an unpaged `HistoricSliceSet` to stdout (schema: `tests/schemas/historic-slice-set.json`): the session slices most relevant to a goal, ready to fork for frozen-history Q&A. Flags: `--path` (renames followed), `--symbol` (Git pickaxe), `--error`, `--limit K`, `--max-prefix-tokens N` (48000; native eligibility only), `--gate`, `--gate-threshold`, `--passages-per-slice`, `--include-passages`, `--no-dense`, `--ml-python`, `--embedding-dim`, `--export-snapshots`, `--cards`, `--reindex`, `--seconds`, `--format table`. Deep budget by default.
 
 - Slice = fixed span, no scoring of cut points: no compaction → root..end; compactions → root..pre-compaction, then each compaction summary..next compaction or end. End = last recorded turn (`end_kind` `clean_stop`/`tool_turn_end`/`aborted`/`compaction`).
 - Per leaf chain (Pi `/tree` branches each get one); shared spans and fork copies emitted once; Claude Code parallel tool-result siblings are not branches.
-- Funnel: `session_digests` + compaction summaries, IDF + path/SHA hits → top sessions (+ earliest match) → full facts for those only.
-- Slice Card per slice (`facts/slice_cards.py`): `code` (edits, reads, commands, commits, error families), `intent` (user prose, corrections), `rationale` (assistant prose, thinking, choices, compaction summary, custom entries), priors, `skeleton` (reads/tests collapsed to stubs). Closed slices cached under `<cache>/<workspace>/slice-cards/`.
-- Rank (`ops/slice_rank.py`): structural (target edits/reads, commits, errors) + FTS5 BM25F (code ×3, intent ×2, rationale ×1); RRF with Best-of-N union (RRF top 15 ∪ top 5 per specialist); no match → `coverage.none_found`. `relevance` carries per-specialist scores, ranks, evidence.
+- Sidecar index (`facts/slice_index.py` under `$XDG_CACHE_HOME/remember/<workspace>/slice-index/`): incrementally indexes closed recordings once into SQLite + passage FTS5 + optional float16 passage embeddings (`embeddings.f16`).
+- Hybrid ranking & gating (`ops/slice_rank.py`): RRF fusion over structural hits + passage FTS5 BM25 + optional dense embeddings (`Qwen3-Embedding-0.6B`), followed by floating-depth yield gating (`rerank`, `rerank-all`, `dense-z`, `lexical`, `none`; defaults to `rerank` with GPU else `lexical`). No match → `coverage.none_found`. `relevance` carries `score`, `rank`, `stage1_rank`, optional `gate_score`, per-specialist `channels`/`ranks`, and `evidence`.
 - `as_of`: witnessed commit on root..end, else `git rev-list --before`; `dirty_paths` edited since; `--export-snapshots` inlines their recorded text.
 - `native_branch_eligible`: Pi, recorded chain, `est_tokens` under cap.
 
