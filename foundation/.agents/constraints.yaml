@@ -1,0 +1,28 @@
+# Non-code constraints invisible to static analysis.
+# Every entry needs review_by (YYYY-MM-DD) or permanent: true + justification.
+
+CON-OP-001:
+  category: operational
+  owner: operator
+  applies_to: [scripts/*.py, scripts/**/*.py]
+  rule: Foundation scripts must remain Python 3.9+ standard-library-only with zero third-party runtime dependencies
+  verify: mise run validate
+  permanent: true
+  justification: Downstream repositories run foundation scripts directly via system Python without package installation
+
+CON-SEC-001:
+  category: security
+  owner: operator
+  applies_to: [scripts/audit.py, scripts/validate.py, scripts/validate_topology.py, scripts/ci_read.py]
+  rule: Read-only inspection and CI-read scripts must never execute target project code or mutate repository state
+  verify: mise run test
+  permanent: true
+  justification: Audit, validation, and CI polling are security-sensitive read-only gates
+
+CON-OP-002:
+  category: operational
+  owner: operator
+  applies_to: [SKILL.md, assets/**]
+  rule: Preserve SKILL.md frontmatter/interface, stateless workflow.py CLI contract, and assets/ template compatibility
+  verify: mise run validate
+  review_by: 2027-06-01

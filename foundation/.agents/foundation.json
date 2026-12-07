@@ -1,13 +1,15 @@
 {
   "kind": "brownfield",
-  "maturity": "prototype",
+  "maturity": "mvp",
   "maturity_target": "production-ready release quality",
   "decisions": {
     "project": "A reusable foundation agent skill: SKILL.md plus stdlib Python workflow/audit/validate scripts, references, and templates.",
-    "distribution": "Local-only for now; no remote host, so CI and dependency-update services have no validation target yet.",
+    "distribution": "GitHub origin git@github.com:sij0sh/foundation.git with active CI (.github/workflows/ci.yml) and Renovate (renovate.json).",
     "maintenance": "Solo maintainer.",
     "must_not_change": "Preserve the SKILL.md frontmatter/interface, the stateless scripts/workflow.py CLI, Python 3.9+ stdlib-only scripts, read-only audit.py and validate.py, and the assets/ templates.",
-    "runtime": "Python 3.14 pinned with mise; the scripts keep their Python 3.9+ floor."
+    "runtime": "Python 3.14 pinned with mise; the scripts keep their Python 3.9+ floor.",
+    "agents_dir_tracking": "Track .agents/ metadata (foundation.json, credentials.yaml, system-context.yaml, constraints.yaml, maps/) in git; ignore only ephemeral .agents/artifacts/.",
+    "topology_and_context": "External dependencies and non-code constraints are declared in .agents/system-context.yaml and .agents/constraints.yaml; B-Tree topology maps in .agents/maps/ are compiled by repo-topo and validated by scripts/validate_topology.py."
   },
   "accepted": [
     "runtime-versions",
@@ -18,17 +20,42 @@
     "adrs",
     "secrets-excluded",
     "decisions-record",
-    "guardrails"
+    "guardrails",
+    "ci-checks",
+    "dependency-updates",
+    "external-context",
+    "topology-bounded",
+    "credentials-managed",
+    "lockfiles"
   ],
   "declined": [
     "external-adapters",
     "profiles"
   ],
-  "deferred": [
-    "ci-checks",
-    "dependency-updates"
-  ],
-  "updated": "2026-11-24",
+  "deferred": [],
+  "updated": "2026-12-06",
+  "levels": {
+    "secrets-excluded": {
+      "level": "established",
+      "evidence": ".gitignore ignores .env, .env.*, and .agents/artifacts/ without hiding tracked .agents/ metadata"
+    },
+    "dependency-updates": {
+      "level": "established",
+      "evidence": "renovate.json configures Renovate for Python, mise, and GitHub Actions"
+    },
+    "external-context": {
+      "level": "established",
+      "evidence": ".agents/system-context.yaml and .agents/constraints.yaml pass scripts/validate_topology.py"
+    },
+    "topology-bounded": {
+      "level": "established",
+      "evidence": ".agents/maps/root.map.json and index files compiled by repo-topo and validated by scripts/validate_topology.py"
+    },
+    "decisions-record": {
+      "level": "established",
+      "evidence": ".agents/foundation.json updated with brownfield/mvp classification, decisions, accepted/declined/deferred lists, and capability levels"
+    }
+  },
   "guard": {
     "pin": null,
     "source": null,

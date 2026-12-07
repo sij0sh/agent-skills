@@ -1,0 +1,14 @@
+# External systems, APIs, databases, and hosts this codebase depends on.
+# Closed schema; validated whole-tree by scripts/validate_topology.py.
+
+github-actions:
+  kind: saas
+  purpose: Read workflow runs, job logs, and PR annotations for CI verification
+  owner: operator
+  protocol: https-rest
+  failure_mode: fail-closed
+  blast_radius: Read-only CI status polling (mise run ci-read); cannot verify remote CI runs when unavailable
+  hosts: [api.github.com]
+  env_vars: [ACTION_TOKEN, GITHUB_TOKEN, GH_TOKEN]
+  credentials: [ACTION_TOKEN]
+  reviewed: 2026-12-06

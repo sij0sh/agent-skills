@@ -1,0 +1,18 @@
+{
+  "schema": "repo.map/1",
+  "kind": "root",
+  "id": "app-root",
+  "path": ".",
+  "budgets": {
+    "max_children": 15,
+    "max_loc": 10000,
+    "max_tokens": 60000
+  },
+  "metrics": {
+    "files": 42,
+    "loc": 3821,
+    "tokens": 82517,
+    "child_count": 0
+  },
+  "children": []
+}
