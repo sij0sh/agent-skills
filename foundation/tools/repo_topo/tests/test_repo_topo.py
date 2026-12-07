@@ -70,7 +70,7 @@ class RepoTopoTests(unittest.TestCase):
     def test_end_to_end_repo_topo_with_foundation_validate_and_audit(self):
         foundation_scripts = Path(__file__).resolve().parents[3] / 'scripts'
         sys.path.insert(0, str(foundation_scripts))
-        import validate_topology as vt  # noqa: E402
+        import validate_topology  # noqa: E402
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -88,7 +88,7 @@ class RepoTopoTests(unittest.TestCase):
                 encoding='utf-8',
             )
             self.assertEqual(topo_main(['build-maps', '--root', str(root), '--write']), 0)
-            checks, failed = vt.run_checks(root)
+            checks, failed = validate_topology.run_checks(root)
             self.assertEqual(failed, [])
             by_name = {c['name']: c['status'] for c in checks}
             self.assertEqual(by_name['btree topology budgets hold'], 'pass')

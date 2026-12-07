@@ -12,27 +12,28 @@ def _load(root):
     return storage.read_json(_path(root))
 
 
-def show(phase, launcher):
-    stage = f' --stage {phase}' if steps.MODE == 'stateless' else ''
-    return (f'STEP: {phase.upper()}\n{steps.PROMPTS[phase]}\n\n'
-            f'Then run: {launcher} done{stage}  (pipe a JSON payload on stdin when the step asks for one)')
+def show(stage, cmd_prefix):
+    stage_flag = f' --stage {stage}' if steps.MODE == 'stateless' else ''
+    return (f'STEP: {stage.upper()}\n{steps.PROMPTS[stage]}\n\n'
+            f'Then run: {cmd_prefix} done{stage_flag}  (pipe a JSON payload on stdin when the step asks for one)')
 
 
-def start(root, launcher):
+def start(root, cmd_prefix):
     if steps.MODE == 'stateless':
-        return show(steps.ORDER[0], launcher)
+        return show(steps.ORDER[0], cmd_prefix)
     with storage.lock(storage.base_dir(root)):
         if _path(root).exists():
             raise ValueError('A run is unfinished; run `status` to resume or `abandon` to discard it.')
+        # Persisted key stays 'phase' for compatibility with in-flight stateful runs (CLI flag is already --stage).
         state = {'phase': steps.ORDER[0]}
         storage.write_json(_path(root), state)
-    return show(state['phase'], launcher)
+    return show(state['phase'], cmd_prefix)
 
 
-def status(root, launcher):
+def status(root, cmd_prefix):
     if steps.MODE == 'stateless':
         raise ValueError('Stateless: nothing saved; run `start`, or `done --stage S` for the step you finished.')
-    return show(_load(root)['phase'], launcher)
+    return show(_load(root)['phase'], cmd_prefix)
 
 
 def _step(state, payload, root):
@@ -45,12 +46,12 @@ def _step(state, payload, root):
     return steps.advance(state, payload)
 
 
-def done(root, payload, launcher, stage=None):
+def done(root, payload, cmd_prefix, stage=None):
     if steps.MODE == 'stateless':
         if stage not in steps.ORDER:
             raise ValueError(f'Stateless: pass `--stage S`, S one of {", ".join(steps.ORDER)}.')
         nxt = _step({'phase': stage}, payload, root)
-        return steps.DONE_MSG if nxt is None else show(nxt, launcher)
+        return steps.DONE_MSG if nxt is None else show(nxt, cmd_prefix)
     if stage:
         raise ValueError('Stateful: omit `--stage`; the script tracks the step.')
     with storage.lock(storage.base_dir(root)):
@@ -61,7 +62,7 @@ def done(root, payload, launcher, stage=None):
             return steps.DONE_MSG
         state['phase'] = nxt
         storage.write_json(_path(root), state)
-    return show(nxt, launcher)
+    return show(nxt, cmd_prefix)
 
 
 def abandon(root):

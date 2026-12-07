@@ -152,7 +152,7 @@ class Api:
         return ApiError(reason or 'http-%d' % error.code, detail[:200])
 
 
-def envelope():
+def new_envelope():
     return {
         'schema': SCHEMA,
         'available': False,
@@ -169,7 +169,7 @@ def envelope():
     }
 
 
-def clip(text, limit):
+def truncate(text, limit):
     """Bound one text field so no single value can flood an agent's context."""
     text = '' if text is None else str(text)
     return text[:limit] + ('...' if len(text) > limit else '')
@@ -262,8 +262,8 @@ def read_annotations(api, repo, failed, gaps, max_text):
             continue
         for item in (data if isinstance(data, list) else [])[:MAX_ANNOTATIONS]:
             notes.append({'level': item.get('annotation_level'), 'path': item.get('path'),
-                          'line': item.get('start_line'), 'title': clip(item.get('title'), max_text),
-                          'message': clip(item.get('message'), max_text)})
+                          'line': item.get('start_line'), 'title': truncate(item.get('title'), max_text),
+                          'message': truncate(item.get('message'), max_text)})
     if len(notes) > MAX_ANNOTATIONS:
         del notes[MAX_ANNOTATIONS:]
         gaps.append('annotations truncated at %d' % MAX_ANNOTATIONS)
@@ -291,7 +291,7 @@ def read_archive(blob, name, max_text, gaps):
         return None
     return {'name': name, 'file': entry.filename, 'entries': len(entries), 'bytes': entry.file_size,
             'truncated': len(raw) > MAX_UNZIPPED,
-            'text': clip(raw[:MAX_UNZIPPED].decode('utf-8', 'replace'), max_text)}
+            'text': truncate(raw[:MAX_UNZIPPED].decode('utf-8', 'replace'), max_text)}
 
 
 def read_artifact(api, repo, run_id, name, max_text, gaps):
@@ -337,7 +337,7 @@ def classify(found):
         if hits:
             reasons = []
             for kind, label, _ in hits:
-                reason = clip('%s:%s' % (kind, label), 120)
+                reason = truncate('%s:%s' % (kind, label), 120)
                 if reason not in reasons:
                     reasons.append(reason)
             return route, capability, reasons[:MAX_REASONS], list(actions)
@@ -352,7 +352,7 @@ def read_back(api, args, report, token):
         report['reason'] = 'no-run'
         suffix = ' in workflow ~ %s' % args.workflow if args.workflow else ''
         report['gaps'].append('no run for %s%s' % (commit, suffix))
-        return emit(report, 2, token)
+        return print_envelope(report, 2, token)
 
     report['workflow'] = chosen.get('name') or args.workflow
     run = summarise_run(chosen)
@@ -366,7 +366,7 @@ def read_back(api, args, report, token):
     if run['status'] != 'completed':
         report['reason'] = 'incomplete'
         report['gaps'].append('run %s is %s after %gs' % (run['id'], run['status'], args.timeout))
-        return emit(report, 2, token)
+        return print_envelope(report, 2, token)
 
     jobs, failed = read_jobs(api, repo, run['id'], report['gaps'])
     report['jobs'] = jobs
@@ -376,20 +376,20 @@ def read_back(api, args, report, token):
     if run['conclusion'] == 'success':
         report['correction'] = {'route': 'none', 'capability': None, 'reasons': [], 'next_actions': []}
         report.update(available=True, reason='success')
-        return emit(report, 0, token)
+        return print_envelope(report, 0, token)
 
     found = signals(jobs, report['annotations'])
     route, capability, reasons, actions = classify(found)
     if route == 'review_required':
         hint = '%s:%s' % (found[0][0], found[0][1]) if found else 'no failing job, step or annotation'
-        report['gaps'].append('unrouted: ' + clip(hint, 120))
+        report['gaps'].append('unrouted: ' + truncate(hint, 120))
     report['correction'] = {'route': route, 'capability': capability, 'reasons': reasons,
                             'next_actions': actions}
     report.update(available=True, reason=run['conclusion'] or 'unknown')
-    return emit(report, 1, token)
+    return print_envelope(report, 1, token)
 
 
-def emit(report, code, token=None):
+def print_envelope(report, code, token=None):
     """Print the envelope once. The token is scrubbed from the whole payload as a last guard."""
     text = json.dumps(report, indent=2)
     if token:
@@ -418,7 +418,7 @@ def parse_args(argv):
 def main(argv=None):
     args = parse_args(argv)
     root = Path(args.root)
-    report = envelope()
+    report = new_envelope()
     report['repo'] = args.repo or repo_from_url(git(root, 'remote', 'get-url', 'origin'))
     # A short or named --commit would match nothing in the runs list, so resolve it locally first.
     commit = resolve_commit(root, args.commit) if args.commit else git(root, 'rev-parse', 'HEAD')
@@ -428,22 +428,22 @@ def main(argv=None):
     if not report['repo']:
         report['reason'] = 'no-repo'
         report['gaps'].append('pass --repo owner/name or set an origin remote')
-        return emit(report, 2, token)
+        return print_envelope(report, 2, token)
     if not report['commit']:
         report['reason'] = 'no-commit'
         report['gaps'].append('pass --commit <sha> or commit a change first')
-        return emit(report, 2, token)
+        return print_envelope(report, 2, token)
     if not token:
         report['reason'] = 'no-token'
         report['gaps'].append('export ACTION_TOKEN (Actions: read-only, Metadata: read-only)')
-        return emit(report, 2)
+        return print_envelope(report, 2)
     try:
         return read_back(Api(args.api_url, token), args, report, token)
     except ApiError as error:
         report['reason'] = error.reason
         if error.detail:
-            report['gaps'].append(clip(error.detail, args.max_text))
-        return emit(report, 2, token)
+            report['gaps'].append(truncate(error.detail, args.max_text))
+        return print_envelope(report, 2, token)
 
 
 if __name__ == '__main__':

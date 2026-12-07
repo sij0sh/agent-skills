@@ -105,16 +105,16 @@ def load_waivers(root, today):
         if not isinstance(item, dict):
             problems.append('waiver entry must be an object')
             continue
-        wid = item.get('id') or '<unnamed>'
+        waiver_id = item.get('id') or '<unnamed>'
         for req in WAIVER_REQUIRED:
             val = item.get(req)
             if not isinstance(val, str) or not val.strip():
-                problems.append(f'waiver {wid} is missing required field {req}')
-        exp = str(item.get('expires_at') or '')
-        if not ISO_DATE.match(exp):
-            problems.append(f'waiver {wid} has invalid expires_at {exp!r}')
-        elif exp < today.isoformat():
-            problems.append(f'waiver {wid} ({item.get("target")}) expired on {exp}')
+                problems.append(f'waiver {waiver_id} is missing required field {req}')
+        expires = str(item.get('expires_at') or '')
+        if not ISO_DATE.match(expires):
+            problems.append(f'waiver {waiver_id} has invalid expires_at {expires!r}')
+        elif expires < today.isoformat():
+            problems.append(f'waiver {waiver_id} ({item.get("target")}) expired on {expires}')
         else:
             active.add((item.get('kind'), item.get('target')))
     return active, problems
@@ -261,29 +261,29 @@ def check_constraints(root, files, today):
     if entries is None:
         return ['unreadable constraints.yaml']
     problems = [] if entries else ['constraints.yaml lists no rules']
-    for cid, fields in entries.items():
+    for rule_id, fields in entries.items():
         unknown = sorted(set(fields) - CON_KEYS)
         if unknown:
-            problems.append(f'{cid}: unknown keys {", ".join(unknown)}')
+            problems.append(f'{rule_id}: unknown keys {", ".join(unknown)}')
         for key in CON_REQUIRED:
             val = first_val(fields, key)
             if not val or UNANSWERED.match(val):
-                problems.append(f'{cid}: missing or placeholder {key}')
+                problems.append(f'{rule_id}: missing or placeholder {key}')
         cat = first_val(fields, 'category')
         if cat and cat not in CON_CATEGORIES:
-            problems.append(f'{cid}: invalid category {cat}')
+            problems.append(f'{rule_id}: invalid category {cat}')
         permanent = first_val(fields, 'permanent').lower() == 'true'
         review_by = first_val(fields, 'review_by')
         if permanent:
             if not first_val(fields, 'justification'):
-                problems.append(f'{cid}: permanent constraint requires justification')
+                problems.append(f'{rule_id}: permanent constraint requires justification')
         elif not ISO_DATE.match(review_by):
-            problems.append(f'{cid}: review_by {review_by!r} must be YYYY-MM-DD (or set permanent: true)')
+            problems.append(f'{rule_id}: review_by {review_by!r} must be YYYY-MM-DD (or set permanent: true)')
         elif review_by < today.isoformat():
-            problems.append(f'{cid}: review_by expired on {review_by}')
+            problems.append(f'{rule_id}: review_by expired on {review_by}')
         globs = parse_list(first_val(fields, 'applies_to'))
         if globs and not any(match_glob(files, g) for g in globs):
-            problems.append(f'{cid}: applies_to globs match no repo files')
+            problems.append(f'{rule_id}: applies_to globs match no repo files')
     return problems
 
 
@@ -326,21 +326,21 @@ def check_migration_ledger(root, today):
         if live_loc > max_loc:
             problems.append(f'legacy LoC ratchet breached: {live_loc} > {max_loc} in {legacy_root}')
     for cell in data.get('cells') or []:
-        cid, state = cell.get('id') or '<unnamed>', cell.get('state')
+        cell_id, state = cell.get('id') or '<unnamed>', cell.get('state')
         if state not in MIG_STATES:
-            problems.append(f'{cid}: invalid state {state!r}')
+            problems.append(f'{cell_id}: invalid state {state!r}')
         for adapter in cell.get('adapters') or []:
-            exp = str(adapter.get('expires_at') or '')
-            if not ISO_DATE.match(exp) or exp < today.isoformat():
-                problems.append(f'{cid}: adapter {adapter.get("path")} expired or invalid ({exp})')
+            expires = str(adapter.get('expires_at') or '')
+            if not ISO_DATE.match(expires) or expires < today.isoformat():
+                problems.append(f'{cell_id}: adapter {adapter.get("path")} expired or invalid ({expires})')
         if state == 'hardened':
             if cell.get('cut_set'):
-                problems.append(f'{cid}: hardened cell still has non-empty cut_set')
+                problems.append(f'{cell_id}: hardened cell still has non-empty cut_set')
             if cell.get('adapters'):
-                problems.append(f'{cid}: hardened cell still has active legacy adapters')
+                problems.append(f'{cell_id}: hardened cell still has active legacy adapters')
             cell_map = root / str(cell.get('target_path') or '') / 'cell.map.json'
             if not cell_map.is_file():
-                problems.append(f'{cid}: hardened cell missing {cell_map.relative_to(root).as_posix()}')
+                problems.append(f'{cell_id}: hardened cell missing {cell_map.relative_to(root).as_posix()}')
     return problems
 
 

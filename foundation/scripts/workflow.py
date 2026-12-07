@@ -29,11 +29,11 @@ def main():
     done.add_argument('--stage', help='stateless only: the step just finished')
     args = parser.parse_args()
     root = storage.project_root(args.root)
-    launch = cli.launcher(__file__, root)
-    actions = {'start': lambda: flow.start(root, launch), 'status': lambda: flow.status(root, launch),
+    cmd_prefix = cli.launcher(__file__, root)
+    actions = {'start': lambda: flow.start(root, cmd_prefix), 'status': lambda: flow.status(root, cmd_prefix),
                'abandon': lambda: flow.abandon(root),
-               'done': lambda: flow.done(root, cli.read_payload(), launch, args.stage)}
-    return cli.run(actions[args.command])
+               'done': lambda: flow.done(root, cli.read_payload(), cmd_prefix, args.stage)}
+    return cli.run_action(actions[args.command])
 
 
 if __name__ == '__main__':

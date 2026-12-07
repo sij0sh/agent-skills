@@ -89,12 +89,12 @@ def run_payload(run_id=RUN_ID, conclusion='success', status='completed', sha=SHA
             'name': name, 'path': '.github/workflows/ci.yml'}
 
 
-def step(number, name, conclusion):
+def make_step(number, name, conclusion):
     return {'number': number, 'name': name, 'status': 'completed', 'conclusion': conclusion}
 
 
-def job(job_id, name, conclusion, *steps):
-    return {'id': job_id, 'name': name, 'status': 'completed', 'conclusion': conclusion, 'steps': list(steps)}
+def make_job(job_id, name, conclusion, *parts):
+    return {'id': job_id, 'name': name, 'status': 'completed', 'conclusion': conclusion, 'steps': list(parts)}
 
 
 def jobs_payload(*items):
@@ -166,7 +166,7 @@ def head(root):
 class CiReadTests(unittest.TestCase):
     def test_success_exits_zero(self):
         run = run_payload()
-        jobs = jobs_payload(job(11, 'python-guardrails', 'success', step(1, 'ruff', 'success')))
+        jobs = jobs_payload(make_job(11, 'python-guardrails', 'success', make_step(1, 'ruff', 'success')))
         with FakeApi() as api:
             api.routes.update(api_routes(run, jobs))
             result = run_ci(api.url)
@@ -182,9 +182,9 @@ class CiReadTests(unittest.TestCase):
 
     def test_failed_lint_step_and_annotation_route_to_the_worker(self):
         run = run_payload(conclusion='failure')
-        jobs = jobs_payload(job(11, 'python-guardrails', 'failure',
-                                step(1, 'Install ruff and tach', 'success'),
-                                step(2, 'ruff', 'failure')))
+        jobs = jobs_payload(make_job(11, 'python-guardrails', 'failure',
+                                make_step(1, 'Install ruff and tach', 'success'),
+                                make_step(2, 'ruff', 'failure')))
         notes = {11: [annotation('failure', 'tests/test_guard.py', 12, 'ruff', 'F401 unused import')]}
         with FakeApi() as api:
             api.routes.update(api_routes(run, jobs, notes))
@@ -206,7 +206,7 @@ class CiReadTests(unittest.TestCase):
 
     def test_tampering_escalates(self):
         run = run_payload(conclusion='failure')
-        jobs = jobs_payload(job(12, 'protected-suite', 'failure', step(1, 'Run protected suite', 'failure')))
+        jobs = jobs_payload(make_job(12, 'protected-suite', 'failure', make_step(1, 'Run protected suite', 'failure')))
         with FakeApi() as api:
             api.routes.update(api_routes(run, jobs))
             result = run_ci(api.url)
@@ -220,8 +220,8 @@ class CiReadTests(unittest.TestCase):
 
     def test_flags_route_is_a_user_decision(self):
         run = run_payload(conclusion='failure')
-        jobs = jobs_payload(job(13, 'Feature-Flag TTL Check', 'failure',
-                                step(1, 'Validate feature-flag manifest', 'failure')))
+        jobs = jobs_payload(make_job(13, 'Feature-Flag TTL Check', 'failure',
+                                make_step(1, 'Validate feature-flag manifest', 'failure')))
         with FakeApi() as api:
             api.routes.update(api_routes(run, jobs, {13: []}))
             result = run_ci(api.url)
@@ -234,7 +234,7 @@ class CiReadTests(unittest.TestCase):
 
     def test_unknown_failure_needs_review(self):
         run = run_payload(conclusion='failure')
-        jobs = jobs_payload(job(14, 'mystery', 'failure', step(1, 'do a thing', 'failure')))
+        jobs = jobs_payload(make_job(14, 'mystery', 'failure', make_step(1, 'do a thing', 'failure')))
         with FakeApi() as api:
             api.routes.update(api_routes(run, jobs, {14: []}))
             result = run_ci(api.url)
@@ -252,8 +252,8 @@ class CiReadTests(unittest.TestCase):
         routes = {
             '/repos/o/r/actions/runs': reply({'total_count': 2, 'workflow_runs': [other, guard]}),
             '/repos/o/r/actions/runs/9': reply(guard),
-            '/repos/o/r/actions/runs/9/jobs': reply(jobs_payload(job(11, 'ruff', 'failure',
-                                                                    step(1, 'ruff', 'failure')))),
+            '/repos/o/r/actions/runs/9/jobs': reply(jobs_payload(make_job(11, 'ruff', 'failure',
+                                                                    make_step(1, 'ruff', 'failure')))),
             '/repos/o/r/check-runs/11/annotations': reply([]),
         }
         with FakeApi() as api:
@@ -313,7 +313,7 @@ class CiReadTests(unittest.TestCase):
             full = head(root)
             short = full[:7]
             run = run_payload(sha=full)
-            jobs = jobs_payload(job(11, 'python-guardrails', 'success', step(1, 'ruff', 'success')))
+            jobs = jobs_payload(make_job(11, 'python-guardrails', 'success', make_step(1, 'ruff', 'success')))
             with FakeApi() as api:
                 api.routes.update(api_routes(run, jobs))
                 result = run_at(root, api.url, '--commit', short)
@@ -370,7 +370,7 @@ class CiReadTests(unittest.TestCase):
 
     def test_artifact_reports_one_bounded_file(self):
         run = run_payload(conclusion='failure')
-        jobs = jobs_payload(job(11, 'ruff', 'failure', step(1, 'ruff', 'failure')))
+        jobs = jobs_payload(make_job(11, 'ruff', 'failure', make_step(1, 'ruff', 'failure')))
         report_json = json.dumps({'status': 'fail', 'violations': ['INV_UNCOVERED'] * 20})
         with FakeApi() as api:
             api.routes.update(api_routes(run, jobs, {11: []}))
@@ -395,7 +395,7 @@ class CiReadTests(unittest.TestCase):
 
     def test_token_is_never_printed(self):
         run = run_payload(conclusion='failure')
-        jobs = jobs_payload(job(11, 'ruff', 'failure', step(1, 'ruff', 'failure')))
+        jobs = jobs_payload(make_job(11, 'ruff', 'failure', make_step(1, 'ruff', 'failure')))
         notes = {11: [annotation('failure', '.github/workflows/ci.yml', 4, 'auth', 'token ' + TOKEN + ' rejected')]}
         with FakeApi() as api:
             api.routes.update(api_routes(run, jobs, notes))

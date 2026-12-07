@@ -34,8 +34,8 @@ ROUTE_RE = re.compile(r'path:\s*["\'](/[a-zA-Z0-9_/:.-]*)["\']')
 
 
 def is_test_path(rel_path):
-    low = rel_path.lower()
-    return any(m in low for m in TEST_MARKERS)
+    lowered = rel_path.lower()
+    return any(match in lowered for match in TEST_MARKERS)
 
 
 def walk_source_files(root):
@@ -82,8 +82,8 @@ def resolve_ts_import(src_rel, spec, known_files, base_url='', ts_paths=None):
             prefix = pat.split('*', 1)[0]
             if spec.startswith(prefix) and isinstance(targets, list):
                 rest = spec[len(prefix):]
-                for t in targets:
-                    mapped = t.replace('*', rest)
+                for target in targets:
+                    mapped = target.replace('*', rest)
                     if base_url:
                         mapped = posixpath.join(base_url, mapped)
                     candidates.append(posixpath.normpath(mapped))
@@ -105,8 +105,8 @@ def resolve_py_import(src_rel, module_name, level, known_files):
     """Resolve a Python import to a repo-relative file if local, else None."""
     if level > 0:
         parts = posixpath.dirname(src_rel).split('/') if posixpath.dirname(src_rel) else []
-        up = level - 1
-        base_parts = parts[:max(0, len(parts) - up)]
+        levels_up = level - 1
+        base_parts = parts[:max(0, len(parts) - levels_up)]
         if module_name:
             base_parts.extend(module_name.split('.'))
         cand = '/'.join(base_parts)
@@ -156,21 +156,21 @@ def extract_file_fact(root, rel_path, text, known_files, base_url='', ts_paths=N
         except SyntaxError:
             pass
     else:
-        for m in TS_IMPORT_RE.finditer(text):
-            spec = m.group(1) or m.group(2)
+        for match in TS_IMPORT_RE.finditer(text):
+            spec = match.group(1) or match.group(2)
             resolved = resolve_ts_import(rel_path, spec, known_files, base_url, ts_paths)
             if resolved:
                 imports.append(resolved)
-        for m in TS_EXPORT_DECL_RE.finditer(text):
-            exports.append(m.group(1))
-        for m in TS_EXPORT_BLOCK_RE.finditer(text):
-            for part in m.group(1).split(','):
+        for match in TS_EXPORT_DECL_RE.finditer(text):
+            exports.append(match.group(1))
+        for match in TS_EXPORT_BLOCK_RE.finditer(text):
+            for part in match.group(1).split(','):
                 cleaned = re.sub(r'^\s*type\s+', '', part).strip()
                 alias = cleaned.split(' as ')[-1].strip()
                 if alias:
                     exports.append(alias)
 
-    env_refs = sorted({m.group(1) or m.group(2) for m in ENV_RE.finditer(text)})
+    env_refs = sorted({match.group(1) or match.group(2) for match in ENV_RE.finditer(text)})
     host_refs = sorted({h.lower() for h in URL_HOST_RE.findall(text)})
     invs = sorted(set(INV_RE.findall(text)))
     emits = sorted(set(EMIT_RE.findall(text)))

@@ -12,11 +12,11 @@ TASK_REPORTED = ('dev', 'check', 'guard', 'arch', 'verify', 'validate', 'release
 # Task names whose real commands are the capability itself, not just its wiring.
 TASK_CAPS = {'one-command-setup': ('setup',), 'tests-lint': ('test', 'lint')}
 # A command wires architecture enforcement only when it names the declared tool or config.
-BOUNDARY_WIRING = ('importlinter', 'import-linter', 'lint-imports', 'dependency-cruiser', 'depcruise',
+BOUNDARY_TOKENS = ('importlinter', 'import-linter', 'lint-imports', 'dependency-cruiser', 'depcruise',
                    'archunit', 'arch-test', 'boundar', 'openapi', 'schema',
                    'repo-topo', 'validate_topology.py', 'check-budgets.mjs', 'ls-lint', 'semgrep')
 # A command wires credential handling only when it scans for secrets or reads the inventory.
-SECRET_WIRING = ('gitleaks', 'detect-secrets', 'detect_secrets', 'trufflehog', 'git-secrets', 'gitsecret',
+SECRET_TOKENS = ('gitleaks', 'detect-secrets', 'detect_secrets', 'trufflehog', 'git-secrets', 'gitsecret',
                  'sops', 'secretlint', 'credentials.yaml', 'validate.py', 'validate_topology.py')
 
 REGISTRY = {

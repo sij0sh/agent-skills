@@ -20,7 +20,7 @@ NEXT = {stage: (ORDER[index + 1] if index + 1 < len(ORDER) else None) for index,
 
 SCRIPTS = Path(__file__).resolve().parents[1]
 DECISIONS = '.agents/foundation.json'
-RECORD = 'decisions-record'
+RECORD_ID = 'decisions-record'
 # Capability ids added after 0.0.8 that a payload written against 0.0.8 may omit: the audit still
 # derives their level. One minor version of back-fill only, removed at 0.2.0.
 BACKFILL_IDS = ('guardrails',)
@@ -53,7 +53,7 @@ PROMPTS = {
         'more than a better tool. Answer its own question: which foreseeable failure is not prevented, detected or '
         'recoverable. Order gaps by the failure each leaves open and what closing it costs, using the project\'s '
         'existing tooling and ecosystem-native checks before anything the skill would add. Then ask the user which '
-        f'items to apply, whether to record the decisions (`{RECORD}`, writes only `{DECISIONS}`), and which of '
+        f'items to apply, whether to record the decisions (`{RECORD_ID}`, writes only `{DECISIONS}`), and which of '
         'their commands `validate` may run. Send `{"mode": "audit|plan", "capabilities": {"<id>": {"level": "...", '
         '"evidence": "..."}, ...}, "approved": ["<id>", ...], "run": ["command", ...]}`.'
     ),
@@ -97,7 +97,7 @@ def _enum(payload, key, allowed):
         raise ValueError(f'`{key}` must be one of: {", ".join(allowed)}.')
 
 
-def _run(script, root):
+def _run_argv(script, root):
     out = subprocess.run([sys.executable, str(SCRIPTS / script), '--root', str(root)],
                          capture_output=True, text=True)
     try:
@@ -107,7 +107,7 @@ def _run(script, root):
 
 
 def _audit(root):
-    code, report = _run('audit.py', root)
+    code, report = _run_argv('audit.py', root)
     if code != 0:
         raise ValueError(f'audit.py failed for {root}: {report.get("error", "no report")}')
     return report
@@ -129,8 +129,8 @@ def check_discover(state, payload, root):
 
 
 def check_interview(state, payload, root):
-    n = payload.get('questions_asked')
-    if not isinstance(n, int) or not 0 <= n <= 5:
+    questions_asked = payload.get('questions_asked')
+    if not isinstance(questions_asked, int) or not 0 <= questions_asked <= 5:
         raise ValueError('`questions_asked` must be an integer from 0 to 5.')
     if not isinstance(payload.get('decisions'), dict):
         raise ValueError('`decisions` must be an object.')
@@ -144,24 +144,24 @@ INVARIANT_CHARS = set('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-')
 VERBOTEN = ('--amend', '--no-verify', 'push')
 
 
-def _text(value):
+def is_nonempty(value):
     return isinstance(value, str) and bool(value.strip())
 
 
 def _kebab(value):
-    return _text(value) and all(part and set(part) <= KEBAB_CHARS for part in value.split('-'))
+    return is_nonempty(value) and all(part and set(part) <= KEBAB_CHARS for part in value.split('-'))
 
 
 def _invariant(value):
-    return (_text(value) and value.startswith('INV-') and bool(value[4:])
+    return (is_nonempty(value) and value.startswith('INV-') and bool(value[4:])
             and set(value[4:]) <= INVARIANT_CHARS)
 
 
 def _argv(value):
-    return isinstance(value, list) and bool(value) and all(_text(token) for token in value)
+    return isinstance(value, list) and bool(value) and all(is_nonempty(token) for token in value)
 
 
-def _verboten(argv):
+def _forbidden_token(argv):
     """The token a bounded commit may not hold; `-a` counts only as its own token."""
     for token in argv:
         if token == '-a' or any(bad in token for bad in VERBOTEN):
@@ -169,7 +169,7 @@ def _verboten(argv):
     return None
 
 
-def _covered(path, glob):
+def is_covered(path, glob):
     """`glob` covers `path`: `**` spans directories, `*` and `?` stay inside one name."""
     names, pattern = path.split('/'), glob.rstrip('/').split('/')
 
@@ -189,7 +189,7 @@ def _approves(entry, argv):
     return entry == argv or entry == ' '.join(argv)
 
 
-def _anchored(glob, files):
+def is_anchored(glob, files):
     """The glob's literal leading directory is one a plan item already writes in."""
     literal = []
     for part in glob.rstrip('/').split('/'):
@@ -232,10 +232,10 @@ def _plan_items(payload, approved, root):
         if capability not in approved:
             raise ValueError(f'`plan` item `{key}` needs `{capability}` in `approved`; '
                              'the user did not approve it.')
-        if not _text(item['outcome']):
+        if not is_nonempty(item['outcome']):
             raise ValueError(f'`plan` item `{key}` needs a non-empty `outcome`.')
         files = item['files']
-        if not isinstance(files, list) or not files or not all(_text(f) for f in files):
+        if not isinstance(files, list) or not files or not all(is_nonempty(f) for f in files):
             raise ValueError(f'`plan` item `{key}` `files` must be a non-empty list of repo-relative paths.')
         outside = _outside(root, files)
         if outside:
@@ -246,7 +246,7 @@ def _plan_items(payload, approved, root):
         if item['check'] is not None and not _argv(item['check']):
             raise ValueError(f'`plan` item `{key}` `check` must be an argv list of non-empty strings, or null.')
         evidence = item['evidence']
-        if not isinstance(evidence, list) or not all(_text(e) for e in evidence):
+        if not isinstance(evidence, list) or not all(is_nonempty(e) for e in evidence):
             raise ValueError(f'`plan` item `{key}` `evidence` must be a list of repo-relative paths.')
         outside = _outside(root, evidence)
         if outside:
@@ -282,25 +282,25 @@ def _autonomy(payload, run, items, root):
     if not isinstance(prefix, str):
         raise ValueError('`autonomy` `commit` `message_prefix` must be a string.')
     write_allow = block.get('write_allow', [])
-    if not isinstance(write_allow, list) or not all(_text(g) for g in write_allow):
+    if not isinstance(write_allow, list) or not all(is_nonempty(g) for g in write_allow):
         raise ValueError('`autonomy` `write_allow` must be a list of repo-relative globs.')
     outside = _outside(root, write_allow)
     if outside:
         raise ValueError(f'`autonomy` `write_allow` outside the project root: {", ".join(outside)}.')
     files = [f for item in items for f in item['files']]
-    uncovered = [f for f in files if not any(_covered(f, g) for g in write_allow)]
+    uncovered = [f for f in files if not any(is_covered(f, g) for g in write_allow)]
     if uncovered:
         raise ValueError(f'`autonomy` `write_allow` does not cover plan `files`: {", ".join(uncovered)}.')
-    # The record is approved by id (`RECORD`) and written at `DECISIONS`: both spellings may stand
+    # The record is approved by id (`RECORD_ID`) and written at `DECISIONS`: both spellings may stand
     # beyond the plan files, and nothing else may.
-    extra = [g for g in write_allow if g.rstrip('/') not in (RECORD, DECISIONS)
-             and not any(_covered(f, g) for f in files)]
+    extra = [g for g in write_allow if g.rstrip('/') not in (RECORD_ID, DECISIONS)
+             and not any(is_covered(f, g) for f in files)]
     if extra:
         raise ValueError(f'`autonomy` `write_allow` may add only the record: {", ".join(extra)}.')
     # A glob starting at the root (`**`, `*`) covers every plan file and so passes the check above
     # while unlocking the whole tree; every glob must name a directory a plan item writes in.
-    loose = [g for g in write_allow if g.rstrip('/') not in (RECORD, DECISIONS)
-             and not _anchored(g, files)]
+    loose = [g for g in write_allow if g.rstrip('/') not in (RECORD_ID, DECISIONS)
+             and not is_anchored(g, files)]
     if loose:
         raise ValueError(f'`autonomy` `write_allow` glob is unanchored, so it unlocks paths the plan '
                          f'never names: {", ".join(loose)}.')
@@ -310,7 +310,7 @@ def _autonomy(payload, run, items, root):
     for argv in commands:
         if not _argv(argv):
             raise ValueError('`autonomy` `command_allow` entries must be argv lists of non-empty strings.')
-        bad = _verboten(argv)
+        bad = _forbidden_token(argv)
         if bad:
             raise ValueError(f'`autonomy` `command_allow` entry holds `{bad}`; commits stay local and '
                              'never skip a hook.')
@@ -336,11 +336,11 @@ def check_assess(state, payload, root):
     if missing:
         raise ValueError(f'Classify every capability; missing: {", ".join(missing)}.')
     approved = payload.get('approved')
-    if not isinstance(approved, list) or any(a not in REGISTRY and a != RECORD for a in approved):
-        raise ValueError(f'`approved` must be a list of capability ids or `{RECORD}`.')
+    if not isinstance(approved, list) or any(a not in REGISTRY and a != RECORD_ID for a in approved):
+        raise ValueError(f'`approved` must be a list of capability ids or `{RECORD_ID}`.')
     if payload['mode'] == 'audit':
-        if set(approved) - {RECORD}:
-            raise ValueError(f'Audit mode writes only the record; `approved` may hold only `{RECORD}`.')
+        if set(approved) - {RECORD_ID}:
+            raise ValueError(f'Audit mode writes only the record; `approved` may hold only `{RECORD_ID}`.')
         for key in ('plan', 'autonomy'):
             if payload.get(key) is not None:
                 raise ValueError(f'`{key}` is only legal in plan mode; audit mode writes only the record.')
@@ -419,7 +419,7 @@ def _git(root, argv):
 
 
 def _hex(value):
-    return _text(value) and set(value.lower()) <= HEX_CHARS
+    return is_nonempty(value) and set(value.lower()) <= HEX_CHARS
 
 
 def _blocked_by(root, payload, head):
@@ -464,14 +464,14 @@ def _verdict(payload):
     for one in violations:
         if not isinstance(one, dict):
             raise ValueError('`violations` entries must be objects.')
-        missing = [key for key in ('rule_id', 'route', 'file') if not _text(one.get(key))]
+        missing = [key for key in ('rule_id', 'route', 'file') if not is_nonempty(one.get(key))]
         if missing:
             raise ValueError(f'`violations` entry is missing: {", ".join(missing)}.')
         if one['route'] not in GUARD_ROUTES:
             raise ValueError(f'`route` must be one of: {", ".join(GUARD_ROUTES)}.')
     history = payload.get('history')
     if not isinstance(history, list) or not all(
-            isinstance(entry, list) and all(_text(rule) for rule in entry) for entry in history):
+            isinstance(entry, list) and all(is_nonempty(rule) for rule in entry) for entry in history):
         raise ValueError('`history` must be a list of rounds, each a list of rule ids.')
     if not isinstance(payload.get('flags'), dict):
         raise ValueError('`flags` must be an object.')
@@ -492,7 +492,7 @@ def _verdict(payload):
         raise ValueError('`exit_code` 0 means `status` `pass` and no `violations`.')
     if exit_code == 3 and not violations:
         raise ValueError('`exit_code` 3 means at least one violation.')
-    if status == 'blocked' and not _text(reason):
+    if status == 'blocked' and not is_nonempty(reason):
         raise ValueError('`status` `blocked` needs a `reason`.')
 
 
@@ -533,7 +533,7 @@ def check_guard(state, payload, root):
         return None
     topo_cfg = topology.config(root)
     if topo_cfg.get('strict') and (Path(root) / '.agents' / 'maps' / 'root.map.json').is_file():
-        if not topology.available(root):
+        if not topology.is_available(root):
             if payload.get('status') != 'blocked' or payload.get('reason') != 'topo-unavailable':
                 raise ValueError('`status` must be `blocked` with `reason` `topo-unavailable`: strict topology '
                                  'is configured but `repo-topo` is unavailable on PATH.')
@@ -551,11 +551,11 @@ def check_validate(state, payload, root):
         raise ValueError('`outcome` must be `complete` or `failed`.')
     if outcome == 'complete':
         _accepted(root)
-    _, result = _run('validate.py', root)
+    _, result = _run_argv('validate.py', root)
     failed = result.get('failed') or []
     if failed and outcome == 'complete':
         raise ValueError(f'validate.py reports failures ({", ".join(failed)}); `outcome` must be `failed`.')
-    _, topo_result = _run('validate_topology.py', root)
+    _, topo_result = _run_argv('validate_topology.py', root)
     topo_failed = topo_result.get('failed') or []
     if topo_failed and outcome == 'complete':
         raise ValueError(
@@ -589,9 +589,9 @@ def advance(state, payload):
     Every stage follows `NEXT`; only assess and guard read the payload, because only their edge depends on
     it: assess ends the run unless the user approved items, and guard accepts, repairs once or ends the run.
     """
-    phase = state['phase']
-    if phase == 'assess':
+    stage = state['phase']
+    if stage == 'assess':
         return 'apply' if payload['approved'] else None
-    if phase == 'guard':
+    if stage == 'guard':
         return _guard_edge(payload)
-    return NEXT[phase]
+    return NEXT[stage]

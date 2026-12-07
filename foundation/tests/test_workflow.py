@@ -210,7 +210,7 @@ class WorkflowTests(unittest.TestCase):
                 seen['call'] = (script, where)
                 return 0, {'root': str(root.resolve()), 'capabilities': {}}
 
-            with mock.patch.object(steps, '_run', fake_run):
+            with mock.patch.object(steps, '_run_argv', fake_run):
                 steps.check_discover({}, dict(DISCOVER), root)
 
             self.assertEqual(seen['call'], ('audit.py', root))
@@ -222,7 +222,7 @@ class WorkflowTests(unittest.TestCase):
             (root / '.env').write_text('SECRET=1\n', encoding='utf-8')
             subprocess.run(['git', 'add', '-f', '.env'], cwd=root, capture_output=True, check=True)
             seen = {}
-            real = steps._run
+            real = steps._run_argv
 
             def spy(script, where):
                 code, report = real(script, where)
@@ -232,7 +232,7 @@ class WorkflowTests(unittest.TestCase):
             cwd = Path.cwd()
             try:
                 os.chdir(cwd_tmp)
-                with mock.patch.object(steps, '_run', spy):
+                with mock.patch.object(steps, '_run_argv', spy):
                     steps.check_discover({}, dict(DISCOVER), root)
             finally:
                 os.chdir(cwd)
@@ -243,7 +243,7 @@ class WorkflowTests(unittest.TestCase):
     def test_discover_rejects_a_report_for_another_root(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            with mock.patch.object(steps, '_run', lambda script, where: (0, {'root': '/elsewhere',
+            with mock.patch.object(steps, '_run_argv', lambda script, where: (0, {'root': '/elsewhere',
                                                                             'capabilities': {}})):
                 with self.assertRaises(ValueError):
                     steps.check_discover({}, dict(DISCOVER), root)
@@ -634,9 +634,9 @@ class WorkflowTests(unittest.TestCase):
             payload = guard_payload(root, status='blocked', reason='gate-unavailable', exit_code=None)
 
             with mock.patch.dict(os.environ, {'PATH': '/usr/bin:/bin'}):
-                if shutil.which(guard.TOOL):
+                if shutil.which(guard.GATE_TOOL):
                     self.skipTest('a gate is installed in /usr/bin or /bin; absence cannot be faked')
-                self.assertFalse(guard.available(root))
+                self.assertFalse(guard.is_available(root))
                 result = run_workflow(root, 'done', '--stage', 'guard', payload=payload)
 
             self.assertEqual(result.returncode, 0, result.stderr)

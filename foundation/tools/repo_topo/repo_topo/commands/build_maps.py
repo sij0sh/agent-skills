@@ -5,7 +5,7 @@ from pathlib import Path
 from ..graph.btree import compile_maps
 
 
-def run_build_maps(root, facts, write=False):
+def run_build_maps(root, facts, should_write=False):
     root_path = Path(root)
     files_to_sync, violations, summary = compile_maps(root, facts)
     written_files = []
@@ -16,7 +16,7 @@ def run_build_maps(root, facts, write=False):
         serialized = json.dumps(payload, indent=2, sort_keys=False) + '\n'
         existing = target.read_text(encoding='utf-8') if target.is_file() else ''
         if existing != serialized:
-            if write:
+            if should_write:
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_text(serialized, encoding='utf-8')
                 written_files.append(rel)

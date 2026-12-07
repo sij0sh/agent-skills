@@ -65,8 +65,8 @@ def propose_clusters(facts, prefix='src/legacy'):
     norm_prefix = prefix.rstrip('/') + '/'
     for rel in sorted(facts):
         if rel.startswith(norm_prefix):
-            rest = rel[len(norm_prefix):]
-            group = rest.split('/', 1)[0] if '/' in rest else 'core'
+            remainder = rel[len(norm_prefix):]
+            group = remainder.split('/', 1)[0] if '/' in remainder else 'core'
             buckets[group].append(rel)
 
     proposals = []

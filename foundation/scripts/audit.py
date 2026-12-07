@@ -18,7 +18,7 @@ _HERE = str(Path(__file__).resolve().parent)
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
-from workflowlib.registry import BOUNDARY_WIRING, REGISTRY, SECRET_WIRING, TASK_CAPS, TASK_REQUIRED  # noqa: E402
+from workflowlib.registry import BOUNDARY_TOKENS, REGISTRY, SECRET_TOKENS, TASK_CAPS, TASK_REQUIRED  # noqa: E402
 
 SKIP = {'.git', 'node_modules', '.venv', 'venv', 'vendor', 'target', 'dist', 'build', '__pycache__', '.terraform'}
 MANIFESTS = {
@@ -201,7 +201,7 @@ def read_tasks(root, required):
     return blocks, missing
 
 
-def runs_task(cap, name, blocks, files):
+def runs_task(capability, name, blocks, files):
     """A task named `name` that actually does the job: non-placeholder, and for a capability whose wiring
     is a specific tool, a command that names that tool or its config."""
     wiring = {
@@ -210,7 +210,7 @@ def runs_task(cap, name, blocks, files):
         'topology-bounded': names_boundary,
         'external-context': names_credentials,
         'migration-ratchet': names_boundary,
-    }.get(cap)
+    }.get(capability)
     for block in blocks:
         for task in block['found']:
             if task['name'] != name or task['placeholder']:
@@ -223,14 +223,14 @@ def runs_task(cap, name, blocks, files):
 def names_credentials(command, files):
     """A command that scans for secrets or reads the inventory: naming it is the only signal a scan can give."""
     text = (command or '').lower()
-    if any(token in text for token in SECRET_WIRING):
+    if any(token in text for token in SECRET_TOKENS):
         return True
     return any(Path(name).name.lower() in text for name in files)
 
 
 def names_boundary(command, files):
     text = (command or '').lower()
-    if any(token in text for token in BOUNDARY_WIRING):
+    if any(token in text for token in BOUNDARY_TOKENS):
         return True
     return any(Path(name).name.lower() in text for name in files)
 
@@ -250,19 +250,19 @@ def latest_pin(root, files):
     return False
 
 
-def derive(cap, entry, root, files, blocks, tracked_env):
+def derive(capability, entry, root, files, blocks, tracked_env):
     """The level a capability reaches from file and task evidence alone, with a note naming the evidence."""
     if not entry['evidence']:
         return 'unavailable', 'no file signal; inspect the source'
-    if cap == 'secrets-excluded' and tracked_env:
+    if capability == 'secrets-excluded' and tracked_env:
         return 'detected', f'tracked env file: {tracked_env[0]}'
-    if cap == 'secrets-excluded' and files and not any(Path(n).name in SECRETS_DOCUMENTED for n in files):
+    if capability == 'secrets-excluded' and files and not any(Path(n).name in SECRETS_DOCUMENTED for n in files):
         return 'detected', 'ignored env files are not a documented variable list'
-    if cap == 'runtime-versions' and latest_pin(root, files):
+    if capability == 'runtime-versions' and latest_pin(root, files):
         return 'detected', 'a tool version is pinned to latest'
-    required = TASK_CAPS.get(cap)
+    required = TASK_CAPS.get(capability)
     if required:
-        real = [name for name in required if runs_task(cap, name, blocks, files)]
+        real = [name for name in required if runs_task(capability, name, blocks, files)]
         if len(real) == len(required):
             if entry['enforced_by']:
                 return 'enforced', f'tasks: {", ".join(required)}'
@@ -270,7 +270,7 @@ def derive(cap, entry, root, files, blocks, tracked_env):
         if files or any_task(blocks):
             return 'detected', f'missing or placeholder: {", ".join(n for n in required if n not in real)}'
         return 'none', 'no matching file or task'
-    wired = [name for name in entry['enforced_by'] or () if runs_task(cap, name, blocks, files)]
+    wired = [name for name in entry['enforced_by'] or () if runs_task(capability, name, blocks, files)]
     if files and wired:
         return 'enforced', f'evidence: {", ".join(files[:3])}; wired by: {", ".join(wired)}'
     if files:
@@ -282,10 +282,10 @@ def derive(cap, entry, root, files, blocks, tracked_env):
 
 def capabilities(root, paths, blocks, tracked_env):
     report = {}
-    for cap, entry in REGISTRY.items():
+    for capability, entry in REGISTRY.items():
         files = sorted({found for pattern in entry['evidence'] for found in matches(paths, pattern)})[:LIMIT]
-        level, note = derive(cap, entry, root, files, blocks, tracked_env)
-        report[cap] = {'outcome': entry['outcome'], 'level': level, 'evidence': files, 'note': note}
+        level, note = derive(capability, entry, root, files, blocks, tracked_env)
+        report[capability] = {'outcome': entry['outcome'], 'level': level, 'evidence': files, 'note': note}
     return report
 
 

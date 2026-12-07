@@ -128,14 +128,14 @@ def compile_maps(root, facts):
             all_cells.append(cnode)
             cmap_rel = f'{cpath}/cell.map.json'
             files_to_sync[cmap_rel] = cnode
-            m = cnode['metrics']
-            dom_files += m['files']
-            dom_loc += m['loc']
-            dom_tokens += m['tokens']
+            metrics = cnode['metrics']
+            dom_files += metrics['files']
+            dom_loc += metrics['loc']
+            dom_tokens += metrics['tokens']
             dom_exports += len(cnode['surface']['exports'])
             dom_children.append({
                 'id': cid, 'kind': 'cell', 'path': cpath, 'map_path': cmap_rel,
-                'loc': m['loc'], 'tokens': m['tokens'], 'exports_count': len(cnode['surface']['exports']),
+                'loc': metrics['loc'], 'tokens': metrics['tokens'], 'exports_count': len(cnode['surface']['exports']),
             })
 
         dmap_rel = f"{dom_info['path']}/domain.map.json"
@@ -160,10 +160,10 @@ def compile_maps(root, facts):
         all_cells.append(cnode)
         cmap_rel = f'{cpath}/cell.map.json'
         files_to_sync[cmap_rel] = cnode
-        m = cnode['metrics']
+        metrics = cnode['metrics']
         root_children.append({
             'id': cid, 'kind': 'cell', 'path': cpath, 'map_path': cmap_rel,
-            'loc': m['loc'], 'tokens': m['tokens'], 'exports_count': len(cnode['surface']['exports']),
+            'loc': metrics['loc'], 'tokens': metrics['tokens'], 'exports_count': len(cnode['surface']['exports']),
         })
 
     total_files = sum(f.files if hasattr(f, 'files') else 1 for f in facts.values())
@@ -198,15 +198,15 @@ def compile_maps(root, facts):
         for env in surf['env_refs']:
             ext_idx[env].append(cid)
 
-        m = cnode['metrics']
-        if m['tokens'] > budgets['max_tokens'] or m['loc'] > budgets['max_loc']:
+        metrics = cnode['metrics']
+        if metrics['tokens'] > budgets['max_tokens'] or metrics['loc'] > budgets['max_loc']:
             violations.append({
                 'stage': 'budgets',
                 'rule_id': 'TOPO_CELL_TOKEN_BUDGET',
                 'severity': 'error',
                 'file': f"{cnode['path']}/cell.map.json",
                 'line': 1,
-                'message': f"Cell '{cid}' is at {m['loc']} LoC / {m['tokens']} tokens (limit {budgets['max_loc']} / {budgets['max_tokens']}).",
+                'message': f"Cell '{cid}' is at {metrics['loc']} LoC / {metrics['tokens']} tokens (limit {budgets['max_loc']} / {budgets['max_tokens']}).",
                 'route': 'prune_or_migrate',
             })
 
