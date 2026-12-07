@@ -1,7 +1,7 @@
 """Declarative public table catalog. Dependencies drive execution and schema help."""
 from dataclasses import dataclass
 from ..facts import (commit_links, custom_entries, edit_hunks, episode_links, file_observations, lineage, message_segments,
-                     operation_facts, repo_files, session_digests, summaries)
+                     operation_facts, repo_files, session_digests, session_slices, summaries)
 from ..git import file_history as git_file_history
 from ..graph.queries import TABLES
 from ..ingest.projection import FIELDS
@@ -64,6 +64,8 @@ CATALOG = {
     "custom_entries": Table(custom_entries.COLUMNS, "custom_entries", custom_entries.GRAIN,
                             ("recording_id", "entry_id"), "transient"),
     "lineage": Table(lineage.COLUMNS, "lineage", lineage.GRAIN, ("recording_id", "entry_id"), "transient"),
+    "session_slices": Table(session_slices.COLUMNS, "session_slices", session_slices.GRAIN, ("slice_id",),
+                            "transient"),
 }
 DEPENDENCIES = {"graph": (), "recordings": (), "git": (), "links": ("recordings",),
                 "edits": ("recordings", "graph"), "operations": ("recordings",),
@@ -71,7 +73,8 @@ DEPENDENCIES = {"graph": (), "recordings": (), "git": (), "links": ("recordings"
                 "episodes": ("recordings", "operations", "links"),
                 "observations": ("recordings", "operations"), "status": (),
                 "digests": ("recordings", "operations", "links"),
-                "custom_entries": ("recordings",), "lineage": ("recordings",)}
+                "custom_entries": ("recordings",), "lineage": ("recordings",),
+                "session_slices": ("lineage",)}
 
 
 def providers_for(names):

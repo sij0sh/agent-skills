@@ -38,6 +38,12 @@
       "entry_type": [
         "/type"
       ],
+      "entry_subtype": [
+        "/subtype"
+      ],
+      "logical_parent": [
+        "/logicalParentUuid"
+      ],
       "role": [
         "/message/role"
       ],

@@ -15,8 +15,8 @@
 
 ## slices
 
-- Unpaged `HistoricSliceSet` v1 on stdout (`--format table`: summary); `--budget deep` default.
-- Needs GOAL words, `--path`, `--symbol` or `--error`. One slice per independent session.
+- Unpaged `HistoricSliceSet` v2 on stdout (`--format table`: summary); `--budget deep` default.
+- Needs GOAL words, `--path`, `--symbol` or `--error`. Split at compactions; no match → `none_found`.
 
 ## inspect
 

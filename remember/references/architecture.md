@@ -14,7 +14,7 @@ it. The only persisted state is one graph snapshot per repository and graph prov
 4. `core/envelope.py` adds coverage and clipping; `core/delivery.py` pages and byte-fits output.
 5. `core/continuations.py` encodes a re-run descriptor. Nothing is written to the analyzed repository.
 6. `ops/checkpoint.py` emits retcon's `CuratedCheckpoint` v2 unpaged to stdout (no envelope).
-7. `ops/slices.py` emits a `HistoricSliceSet` v1 (cut points X per session) over `facts/lineage.py` chains.
+7. `ops/slices.py` emits a `HistoricSliceSet` v2: `facts/session_slices.py` cuts `facts/lineage.py` chains at compactions, `facts/slice_cards.py` projects each slice, `ops/slice_rank.py` ranks the cards.
 
 ## Packages (`scripts/helper/`)
 

@@ -942,7 +942,7 @@ def run_checkpoint(args, argv, expected):
 
 
 def run_slices(args, argv, expected):
-    """Raw HistoricSliceSet v1 on stdout (no envelope, no paging) so it pipes into retcon; table is a summary."""
+    """Raw HistoricSliceSet v2 on stdout (no envelope, no paging) so it pipes into retcon; table is a summary."""
     explicit = any(token == "--limit" or token.startswith("--limit=") for token in argv)
     args.slice_limit = args.limit if explicit else None
     runtime = Runtime(Request(args, tuple(argv)))

@@ -4,7 +4,7 @@ from types import SimpleNamespace
 from . import catalog
 from ..ingest import cite
 from ..facts import (commit_links, custom_entries, edit_hunks, episode_links, file_observations, lineage, message_segments,
-                     operation_facts, plugins, repo_files, session_digests, summaries)
+                     operation_facts, plugins, repo_files, session_digests, session_slices, summaries)
 from ..git import file_history as git_file_history
 from ..graph import queries as graph_queries
 from .engine import Input
@@ -54,6 +54,7 @@ class Providers:
         self.recording_files = None
         # Scheduled scans (investigate, inspect): invocation-wide totals, active file excluded.
         self.scheduled, self.exclude_files, self.allocation = False, (), None
+        self.slice_members = {}  # slice_id -> entry ids once session_slices loads
         self.episodes = None  # episode lookup {by_id, by_request} once the episodes provider loads
         # Exact seed needles (paths, errors, SHAs) for the scheduled scan's probe.
         self.needles = ()
@@ -146,13 +147,13 @@ class Providers:
         self.recording_files = list(files)
         self.recordings = []
         keep = {"recordings", "operations", "checkpoints", "links", "episodes", "segments",
-                "observations", "digests", "custom_entries", "lineage"}
+                "observations", "digests", "custom_entries", "lineage", "session_slices"}
         self.loaded = [name for name in self.loaded if name not in keep and not name.startswith("plugin:")]
         self.episodes = None
         for key in ("events", "rows", "sessions", "operations", "checkpoints", "summaries", "summary_items",
                     "summary_refs", "commit_links", "episodes", "episode_links", "message_segments",
                     "file_observations", "change_observations", "session_digests", "custom_entries",
-                    "lineage", *self.plugin_tables):
+                    "lineage", "session_slices", *self.plugin_tables):
             self.tables.pop(key, None)
         self.plugin_outputs.clear()
         self.plugin_tables.clear()
@@ -329,6 +330,12 @@ class Providers:
         self.tables["lineage"] = rows
         coverage["complete"] = coverage["complete"] and self.coverage["recordings"].get("complete", False)
         self.coverage["lineage"] = coverage
+
+    def load_session_slices(self):
+        rows, self.slice_members, coverage = session_slices.build(self.tables["lineage"], self.tables["sessions"])
+        self.tables["session_slices"] = rows
+        coverage["complete"] = self.coverage["lineage"].get("complete", False)
+        self.coverage["session_slices"] = coverage
 
     def _repo_meta(self):
         root = self.resolver.repo(self.store.root)
