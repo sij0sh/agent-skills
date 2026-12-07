@@ -36,8 +36,12 @@
   "updated": "2026-12-06",
   "levels": {
     "secrets-excluded": {
-      "level": "established",
-      "evidence": ".gitignore ignores .env, .env.*, and .agents/artifacts/ without hiding tracked .agents/ metadata"
+      "level": "configured",
+      "evidence": ".gitignore ignores .env, .env.*, and .agents/artifacts/; .env.example documents ACTION_TOKEN"
+    },
+    "guardrails": {
+      "level": "detected",
+      "evidence": "mise.toml [tasks.guard] runs ci-guard gate"
     },
     "dependency-updates": {
       "level": "established",

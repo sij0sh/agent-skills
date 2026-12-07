@@ -22,5 +22,7 @@ jobs:
         run: mise run test
       - name: validate
         run: mise run validate
+      - name: build
+        run: mise run build
       - name: audit
         run: mise run audit

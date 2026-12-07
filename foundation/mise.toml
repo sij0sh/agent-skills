@@ -27,5 +27,8 @@ run = "ruff check ."
 [tasks.build]
 run = "python -m compileall -q scripts tests"
 
+[tasks.guard]
+run = 'ci-guard gate --base "${BASE:-HEAD~1}" --head "${HEAD:-HEAD}"'
+
 [tasks.check]
 depends = ["lint", "test"]
