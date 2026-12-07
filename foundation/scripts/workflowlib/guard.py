@@ -14,8 +14,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
-TOOL = 'ci-guard'  # the default binary name; any implementation of the contract is a drop-in
-RECORD = '.agents/foundation.json'
+GATE_TOOL = 'ci-guard'  # the default binary name; any implementation of the contract is a drop-in
+RECORD_PATH = '.agents/foundation.json'
 PROBE_TIMEOUT = 10.0
 GATE_TIMEOUT = 300.0
 FLAGS = 'flags.json'
@@ -51,7 +51,7 @@ def config(root):
     """
     base = {'pin': None, 'source': None, 'strict': False, 'error': None}
     try:
-        text = (Path(root) / RECORD).read_text(encoding='utf-8')
+        text = (Path(root) / RECORD_PATH).read_text(encoding='utf-8')
     except FileNotFoundError:
         return base
     except (OSError, UnicodeDecodeError):
@@ -83,7 +83,7 @@ def _dist_version():
     stays available with `version: None` instead of reading as a mismatch.
     """
     try:
-        return importlib.metadata.version(TOOL)
+        return importlib.metadata.version(GATE_TOOL)
     except (importlib.metadata.PackageNotFoundError, ValueError, OSError):
         return None
 
@@ -104,7 +104,7 @@ def probe(root):
     ('not-found', 'probe-failed', 'probe-timeout'). `match` is None when either side is unknown.
     """
     settings = config(root)
-    path = shutil.which(TOOL)
+    path = shutil.which(GATE_TOOL)
     version = _dist_version()
     result = {'available': False, 'path': path, 'version': version, 'pin': settings['pin'],
               'match': None, 'error': 'not-found'}
@@ -123,7 +123,7 @@ def probe(root):
             'match': _same_version(settings['pin'], version), 'error': None}
 
 
-def available(root):
+def is_available(root):
     """Whether a gate can run for this root. Unavailable is never a pass."""
     return probe(root)['available']
 
@@ -134,12 +134,12 @@ def gate_argv(base, head, path=None):
     `--base` and `--head` are the reference implementation's documented flags; the optional report
     flags are confirmed against the installed binary in Phase 4, so nothing extra is invented now.
     """
-    return [path or TOOL, 'gate', '--base', str(base), '--head', str(head)]
+    return [path or GATE_TOOL, 'gate', '--base', str(base), '--head', str(head)]
 
 
 def check_flags_argv(flags_path, path=None):
     """argv for the flags check. The gate reads the file; this module never rewrites it."""
-    return [path or TOOL, 'check-flags', str(flags_path)]
+    return [path or GATE_TOOL, 'check-flags', str(flags_path)]
 
 
 def _quote(value):
@@ -156,7 +156,7 @@ def _quote(value):
     return mark + text + mark
 
 
-def _test_path(path):
+def is_test_path(path):
     """Whether one path is a test file: inside a test directory, or named like a test."""
     parts = Path(str(path)).parts
     name = parts[-1] if parts else ''
@@ -242,25 +242,25 @@ def render_task_manifest(item):
     command = ' '.join(shlex.quote(str(one)) for one in check) if check else None
     return {
         'type': 'feature',
-        'allow_test_edit': bool(files) and all(_test_path(one) for one in files),
+        'allow_test_edit': bool(files) and all(is_test_path(one) for one in files),
         'test_command': command,
         'protected_globs': list(SUITE_GLOBS),
         'runner_config_globs': list(RUNNER_GLOBS),
     }
 
 
-def _run_gate(run_argv, root):
+def _run_gate_argv(run_argv, root):
     """One invocation: `(exit code, verdict or None, whether the process ran at all)`."""
     try:
-        run = subprocess.run(run_argv, cwd=str(root), capture_output=True, text=True,
+        proc = subprocess.run(run_argv, cwd=str(root), capture_output=True, text=True,
                              stdin=subprocess.DEVNULL, timeout=GATE_TIMEOUT, shell=False)
     except (OSError, subprocess.SubprocessError):
         return 2, None, False
     try:
-        verdict = json.loads(run.stdout)
+        verdict = json.loads(proc.stdout)
     except ValueError:
         verdict = None
-    return run.returncode, (verdict if isinstance(verdict, dict) else None), True
+    return proc.returncode, (verdict if isinstance(verdict, dict) else None), True
 
 
 def gate(root, base, head, argv=None):
@@ -273,9 +273,9 @@ def gate(root, base, head, argv=None):
     an error, never as a pass.
     """
     run_argv = list(argv) if argv is not None else gate_argv(base, head)
-    code, verdict, ran = _run_gate(run_argv, root)
+    code, verdict, ran = _run_gate_argv(run_argv, root)
     if ran and code == 2 and verdict is None:
-        code, verdict, ran = _run_gate(run_argv, root)
+        code, verdict, ran = _run_gate_argv(run_argv, root)
     return (code, verdict) if verdict is not None else (2, None)
 
 
@@ -289,15 +289,15 @@ def check_flags(root, flags_path=FLAGS):
     path = Path(str(flags_path))
     argv = check_flags_argv(path if path.is_absolute() else Path(str(root)) / path)
     try:
-        run = subprocess.run(argv, cwd=str(root), capture_output=True, text=True,
+        proc = subprocess.run(argv, cwd=str(root), capture_output=True, text=True,
                              stdin=subprocess.DEVNULL, timeout=PROBE_TIMEOUT, shell=False)
     except (OSError, subprocess.SubprocessError):
         return 2, None
     try:
-        payload = json.loads(run.stdout)
+        payload = json.loads(proc.stdout)
     except ValueError:
-        payload = {'stdout': run.stdout[-2000:], 'stderr': run.stderr[-2000:]}
-    return run.returncode, payload
+        payload = {'stdout': proc.stdout[-2000:], 'stderr': proc.stderr[-2000:]}
+    return proc.returncode, payload
 
 
 def decision(verdict):

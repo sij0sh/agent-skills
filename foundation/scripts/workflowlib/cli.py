@@ -36,7 +36,7 @@ def read_payload():
         raise ValueError(f'Payload is not valid JSON: {error}') from None
 
 
-def run(action):
+def run_action(action):
     """Print what `action()` returns; print errors to stderr. Returns the exit code."""
     try:
         print(action())

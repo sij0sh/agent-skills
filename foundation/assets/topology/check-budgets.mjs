@@ -39,7 +39,7 @@ const INV_RE = /@inv\s+(INV-[A-Z0-9-]+)/g;
 const BUILTIN_ENVS = new Set(["NODE_ENV", "MODE", "DEV", "PROD", "BASE_URL", "SSR"]);
 const SAFE_HOSTS = new Set(["localhost", "127.0.0.1", "0.0.0.0", "example.com", "www.w3.org"]);
 
-const toPosix = (p) => p.split(path.sep).join("/");
+const toPosix = (filePath) => filePath.split(path.sep).join("/");
 
 function readJson(filePath, errors) {
   if (!fs.existsSync(filePath)) return null;
@@ -91,20 +91,20 @@ function loadWaivers(errors) {
     errors.push(".agents/waivers.json must use schema 'repo.waivers/1' with a 'waivers' array.");
     return active;
   }
-  for (const w of data.waivers) {
-    const id = w?.id || "<unnamed>";
+  for (const waiver of data.waivers) {
+    const id = waiver?.id || "<unnamed>";
     for (const req of ["id", "kind", "target", "owner", "expires_at", "reason"]) {
-      if (!w?.[req] || typeof w[req] !== "string" || !w[req].trim()) {
+      if (!waiver?.[req] || typeof waiver[req] !== "string" || !waiver[req].trim()) {
         errors.push(`Waiver ${id} is missing required field '${req}'.`);
       }
     }
-    if (typeof w?.expires_at === "string") {
-      if (!ISO_DATE_RE.test(w.expires_at)) {
-        errors.push(`Waiver ${id} expires_at '${w.expires_at}' must be YYYY-MM-DD.`);
-      } else if (w.expires_at < TODAY) {
-        errors.push(`Waiver ${id} (${w.kind}:${w.target}) expired on ${w.expires_at}. Prune or migrate.`);
+    if (typeof waiver?.expires_at === "string") {
+      if (!ISO_DATE_RE.test(waiver.expires_at)) {
+        errors.push(`Waiver ${id} expires_at '${waiver.expires_at}' must be YYYY-MM-DD.`);
+      } else if (waiver.expires_at < TODAY) {
+        errors.push(`Waiver ${id} (${waiver.kind}:${waiver.target}) expired on ${waiver.expires_at}. Prune or migrate.`);
       } else {
-        active.add(`${w.kind}:${w.target}`);
+        active.add(`${waiver.kind}:${waiver.target}`);
       }
     }
   }
@@ -115,9 +115,9 @@ function loadExternalDeclarations() {
   const envs = new Set(BUILTIN_ENVS);
   const hosts = new Set(SAFE_HOSTS);
   for (const name of [".env.example", ".env.sample"]) {
-    const p = path.join(ROOT, name);
-    if (!fs.existsSync(p)) continue;
-    for (const line of fs.readFileSync(p, "utf8").split(/\r?\n/)) {
+    const candidate = path.join(ROOT, name);
+    if (!fs.existsSync(candidate)) continue;
+    for (const line of fs.readFileSync(candidate, "utf8").split(/\r?\n/)) {
       if (!line.trim() || line.trimStart().startsWith("#") || !line.includes("=")) continue;
       envs.add(line.split("=", 1)[0].trim());
     }
@@ -158,20 +158,20 @@ function measureFile(filePath) {
 }
 
 function parseBarrel(featureDir) {
-  const barrel = ["index.ts", "index.tsx"].map((f) => path.join(featureDir, f)).find((p) => fs.existsSync(p));
+  const barrel = ["index.ts", "index.tsx"].map((f) => path.join(featureDir, f)).find((candidate) => fs.existsSync(candidate));
   if (!barrel) return { entry: null, exports: [] };
   const raw = fs.readFileSync(barrel, "utf8");
   const symbols = new Set();
-  const declRe = /^\s*export\s+(?:declare\s+)?(?:async\s+)?(?:const|let|function|class|type|interface|enum)\s+([A-Za-z0-9_$]+)/gm;
-  for (const m of raw.matchAll(declRe)) symbols.add(m[1]);
-  for (const m of raw.matchAll(/export\s+(?:type\s+)?\{([^}]+)\}/g)) {
-    for (const part of m[1].split(",")) {
+  const declarationRe = /^\s*export\s+(?:declare\s+)?(?:async\s+)?(?:const|let|function|class|type|interface|enum)\s+([A-Za-z0-9_$]+)/gm;
+  for (const match of raw.matchAll(declarationRe)) symbols.add(match[1]);
+  for (const match of raw.matchAll(/export\s+(?:type\s+)?\{([^}]+)\}/g)) {
+    for (const part of match[1].split(",")) {
       const cleaned = part.replace(/^\s*type\s+/, "").trim();
       const alias = cleaned.split(/\s+as\s+/i).pop()?.trim();
       if (alias) symbols.add(alias);
     }
   }
-  for (const m of raw.matchAll(/export\s+\*\s+from\s+["']([^"']+)["']/g)) symbols.add(`* from ${m[1]}`);
+  for (const match of raw.matchAll(/export\s+\*\s+from\s+["']([^"']+)["']/g)) symbols.add(`* from ${match[1]}`);
   return { entry: toPosix(path.relative(ROOT, barrel)), exports: [...symbols].sort() };
 }
 
@@ -185,16 +185,16 @@ function measureUnit(name, dirPath, maxFileLoc) {
     const isTest = TEST_RE.test(rel);
     const stats = measureFile(file);
     tokens += stats.tokens;
-    for (const m of stats.raw.matchAll(INV_RE)) invariants.add(m[1]);
+    for (const match of stats.raw.matchAll(INV_RE)) invariants.add(match[1]);
     if (isTest) {
       testLoc += stats.loc;
       continue;
     }
     loc += stats.loc;
     if (stats.loc > maxFileLoc) oversizedFiles.push({ file: rel, loc: stats.loc });
-    for (const m of stats.raw.matchAll(/from\s+["']([^"']*contracts[^"']*)["']/g)) contractRefs.add(m[1]);
-    for (const m of stats.raw.matchAll(ENV_RE)) envRefs.add(m[1]);
-    for (const m of stats.raw.matchAll(URL_HOST_RE)) hostRefs.add(m[1].toLowerCase());
+    for (const match of stats.raw.matchAll(/from\s+["']([^"']*contracts[^"']*)["']/g)) contractRefs.add(match[1]);
+    for (const match of stats.raw.matchAll(ENV_RE)) envRefs.add(match[1]);
+    for (const match of stats.raw.matchAll(URL_HOST_RE)) hostRefs.add(match[1].toLowerCase());
   }
   return {
     name, path: toPosix(path.relative(ROOT, dirPath)), files: files.length,
@@ -225,8 +225,8 @@ function main() {
   const waivers = loadWaivers(errors);
   const externals = loadExternalDeclarations();
 
-  const layers = ["shell", "kernel", "contracts", "flows"].map((l) =>
-    measureUnit(l, path.join(SRC_DIR, l), budgets.max_file_loc)
+  const layers = ["shell", "kernel", "contracts", "flows"].map((layer) =>
+    measureUnit(layer, path.join(SRC_DIR, layer), budgets.max_file_loc)
   );
   const featuresDir = path.join(SRC_DIR, "features");
   const featureNames = fs.existsSync(featuresDir)
@@ -247,9 +247,9 @@ function main() {
         errors.push(`File ceiling exceeded: ${item.file} has ${item.loc} LoC (max ${budgets.max_file_loc}).`);
       }
     }
-    for (const v of unit.envRefs) {
-      if (!externals.envs.has(v) && !waivers.has(`env-closure:${v}`)) {
-        errors.push(`Undeclared env var '${v}' in ${unit.path}. Declare in .env.example and .agents/credentials.yaml.`);
+    for (const envVar of unit.envRefs) {
+      if (!externals.envs.has(envVar) && !waivers.has(`env-closure:${envVar}`)) {
+        errors.push(`Undeclared env var '${envVar}' in ${unit.path}. Declare in .env.example and .agents/credentials.yaml.`);
       }
     }
     for (const host of unit.hostRefs) {
@@ -269,31 +269,31 @@ function main() {
     warnings.push(`Root has ${features.length} features (warn_children ${budgets.warn_children}). Plan domain grouping.`);
   }
 
-  for (const f of features) {
-    const cellMapPath = path.join(ROOT, f.path, "cell.map.json");
+  for (const feature of features) {
+    const cellMapPath = path.join(ROOT, feature.path, "cell.map.json");
     syncJsonFile(cellMapPath, {
       schema: "repo.map/1",
       kind: "cell",
-      id: f.name,
-      path: f.path,
+      id: feature.name,
+      path: feature.path,
       budgets: { max_children: 0, max_loc: budgets.max_cell_loc, max_tokens: budgets.max_cell_tokens },
-      metrics: { files: f.files, loc: f.loc, test_loc: f.testLoc, tokens: f.tokens, child_count: 0 },
-      surface: { entry: f.entry, exports: f.exports, contract_refs: f.contractRefs, invariants: f.invariants, env_refs: f.envRefs },
+      metrics: { files: feature.files, loc: feature.loc, test_loc: feature.testLoc, tokens: feature.tokens, child_count: 0 },
+      surface: { entry: feature.entry, exports: feature.exports, contract_refs: feature.contractRefs, invariants: feature.invariants, env_refs: feature.envRefs },
     }, errors);
 
-    if (f.loc > budgets.max_cell_loc || f.tokens > budgets.max_cell_tokens) {
-      const msg = `Cell '${f.name}' exceeds cap (${f.loc} LoC / ${f.tokens} tokens). Split into domains/<name>/cells/*.`;
-      if (budgets.enforce_cell_budgets && !waivers.has(`cell-budget:${f.name}`)) errors.push(msg);
+    if (feature.loc > budgets.max_cell_loc || feature.tokens > budgets.max_cell_tokens) {
+      const msg = `Cell '${feature.name}' exceeds cap (${feature.loc} LoC / ${feature.tokens} tokens). Split into domains/<name>/cells/*.`;
+      if (budgets.enforce_cell_budgets && !waivers.has(`cell-budget:${feature.name}`)) errors.push(msg);
       else warnings.push(msg);
-    } else if (f.loc > budgets.warn_cell_loc || f.tokens > budgets.warn_cell_tokens) {
-      warnings.push(`Cell '${f.name}' crossed Stage-1 tripwire (${f.loc} LoC / ${f.tokens} tokens). Plan workspace extraction.`);
+    } else if (feature.loc > budgets.warn_cell_loc || feature.tokens > budgets.warn_cell_tokens) {
+      warnings.push(`Cell '${feature.name}' crossed Stage-1 tripwire (${feature.loc} LoC / ${feature.tokens} tokens). Plan workspace extraction.`);
     }
   }
 
   const allUnits = [...layers, ...features];
-  const totalFiles = allUnits.reduce((s, u) => s + u.files, 0);
-  const totalLoc = allUnits.reduce((s, u) => s + u.loc, 0);
-  const totalTokens = allUnits.reduce((s, u) => s + u.tokens, 0);
+  const totalFiles = allUnits.reduce((total, unit) => total + unit.files, 0);
+  const totalLoc = allUnits.reduce((total, unit) => total + unit.loc, 0);
+  const totalTokens = allUnits.reduce((total, unit) => total + unit.tokens, 0);
 
   if (totalLoc > budgets.warn_app_loc) {
     warnings.push(`App reached ${totalLoc} LoC (tripwire ${budgets.warn_app_loc}). Consider workspace cells and repo-topo.`);
@@ -306,14 +306,14 @@ function main() {
     path: ".",
     budgets: { max_children: budgets.max_children, max_loc: budgets.max_cell_loc, max_tokens: budgets.max_cell_tokens },
     metrics: { files: totalFiles, loc: totalLoc, tokens: totalTokens, child_count: features.length },
-    layers: Object.fromEntries(layers.map((l) => [l.name, { path: l.path, files: l.files, loc: l.loc, test_loc: l.testLoc, tokens: l.tokens }])),
-    children: features.map((f) => ({
-      id: f.name, kind: "cell", path: f.path, map_path: `${f.path}/cell.map.json`,
-      loc: f.loc, tokens: f.tokens, exports_count: f.exports.length,
+    layers: Object.fromEntries(layers.map((layer) => [layer.name, { path: layer.path, files: layer.files, loc: layer.loc, test_loc: layer.testLoc, tokens: layer.tokens }])),
+    children: features.map((feature) => ({
+      id: feature.name, kind: "cell", path: feature.path, map_path: `${feature.path}/cell.map.json`,
+      loc: feature.loc, tokens: feature.tokens, exports_count: feature.exports.length,
     })),
   }, errors);
 
-  for (const w of warnings) console.warn(`WARN: ${w}`);
+  for (const warning of warnings) console.warn(`WARN: ${warning}`);
   for (const e of errors) console.error(`FAIL: ${e}`);
   if (errors.length > 0) process.exitCode = 1;
 }

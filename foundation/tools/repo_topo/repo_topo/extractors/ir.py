@@ -33,11 +33,14 @@ class FileFact:
     consumes: list = field(default_factory=list)
     env_refs: list = field(default_factory=list)
     host_refs: list = field(default_factory=list)
-    invs: list = field(default_factory=list)
+    invariants: list = field(default_factory=list)
 
     def to_dict(self):
         return asdict(self)
 
     @classmethod
     def from_dict(cls, data):
-        return cls(**data)
+        cleaned = dict(data)
+        if "invs" in cleaned and "invariants" not in cleaned:
+            cleaned["invariants"] = cleaned.pop("invs")
+        return cls(**cleaned)

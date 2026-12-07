@@ -27,7 +27,7 @@ CRED_NAME = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*$')
 CRED_UNANSWERED = re.compile(r'^<.*>$')
 
 
-def git(root, *args):
+def _git(root, *args):
     out = subprocess.run(['git', '-c', 'core.fsmonitor=false', '-C', str(root), *args],
                          capture_output=True, text=True, timeout=30)
     return out.stdout.splitlines() if out.returncode == 0 else []
@@ -197,9 +197,9 @@ def main():
         checks.append({'name': name, 'status': status, 'detail': detail})
 
     try:
-        changed = sorted(set(git(root, 'diff', '--name-only', 'HEAD') or git(root, 'diff', '--name-only', '--cached'))
-                         | set(git(root, 'ls-files', '--others', '--exclude-standard')))
-        tracked = git(root, 'ls-files')
+        changed = sorted(set(_git(root, 'diff', '--name-only', 'HEAD') or _git(root, 'diff', '--name-only', '--cached'))
+                         | set(_git(root, 'ls-files', '--others', '--exclude-standard')))
+        tracked = _git(root, 'ls-files')
     except (OSError, subprocess.TimeoutExpired):
         changed, tracked = [], []
         record('git', 'skipped', 'git unavailable')

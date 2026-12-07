@@ -8,15 +8,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
-import validate_topology as vt  # noqa: E402
+import validate_topology  # noqa: E402
 
 
 class ValidateTopologyTests(unittest.TestCase):
     def test_empty_repo_skips_all_checks(self):
         with tempfile.TemporaryDirectory() as tmp:
-            checks, failed = vt.run_checks(Path(tmp), today=date(2026, 12, 1))
+            checks, failed = validate_topology.run_checks(Path(tmp), today=date(2026, 12, 1))
             self.assertEqual(failed, [])
-            self.assertTrue(all(c['status'] == 'skipped' for c in checks))
+            self.assertTrue(all(check['status'] == 'skipped' for check in checks))
 
     def test_expired_waiver_fails_immediately(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -33,7 +33,7 @@ class ValidateTopologyTests(unittest.TestCase):
                     'reason': 'old debt',
                 }],
             }), encoding='utf-8')
-            _, failed = vt.run_checks(root, today=date(2026, 12, 1))
+            _, failed = validate_topology.run_checks(root, today=date(2026, 12, 1))
             self.assertIn('waivers are valid and unexpired', failed)
 
     def test_valid_btree_and_cell_map_pass(self):
@@ -60,9 +60,9 @@ class ValidateTopologyTests(unittest.TestCase):
                 'metrics': {'files': 1, 'loc': 1, 'tokens': 5, 'child_count': 1},
                 'children': [{'id': 'auth', 'kind': 'cell', 'map_path': 'src/features/auth/cell.map.json'}],
             }), encoding='utf-8')
-            checks, failed = vt.run_checks(root, today=date(2026, 12, 1))
+            checks, failed = validate_topology.run_checks(root, today=date(2026, 12, 1))
             self.assertEqual(failed, [])
-            by_name = {c['name']: c['status'] for c in checks}
+            by_name = {check['name']: check['status'] for check in checks}
             self.assertEqual(by_name['btree topology budgets hold'], 'pass')
 
     def test_oversized_cell_without_waiver_fails(self):
@@ -87,7 +87,7 @@ class ValidateTopologyTests(unittest.TestCase):
                 'path': '.',
                 'children': [{'id': 'billing', 'kind': 'cell', 'map_path': 'src/features/billing/cell.map.json'}],
             }), encoding='utf-8')
-            _, failed = vt.run_checks(root, today=date(2026, 12, 1))
+            _, failed = validate_topology.run_checks(root, today=date(2026, 12, 1))
             self.assertIn('btree topology budgets hold', failed)
 
     def test_external_closure_catches_undeclared_env_and_host(self):
@@ -112,7 +112,7 @@ class ValidateTopologyTests(unittest.TestCase):
                 'const u = "https://undeclared.example.org/v1";\n',
                 encoding='utf-8',
             )
-            _, failed = vt.run_checks(root, today=date(2026, 12, 1))
+            _, failed = validate_topology.run_checks(root, today=date(2026, 12, 1))
             self.assertIn('external references are closed', failed)
 
     def test_constraints_and_migration_ledger_checks(self):
@@ -137,8 +137,8 @@ class ValidateTopologyTests(unittest.TestCase):
                 'ratchet': {'legacy_root': 'src/legacy', 'max_legacy_loc': 1},
                 'cells': [{'id': 'old', 'state': 'queued'}],
             }), encoding='utf-8')
-            checks, failed = vt.run_checks(root, today=date(2026, 12, 1))
-            by_name = {c['name']: c['status'] for c in checks}
+            checks, failed = validate_topology.run_checks(root, today=date(2026, 12, 1))
+            by_name = {check['name']: check['status'] for check in checks}
             self.assertEqual(by_name['non-code constraints are valid'], 'pass')
             self.assertIn('migration ledger ratchet holds', failed)
 

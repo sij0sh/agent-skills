@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-from ..graph.btree import compile_maps
+from ..graph.cell_maps import compile_maps
 from ..graph.dag import blast_radius_one_hop, build_adjacency
 
 
@@ -45,16 +45,16 @@ def run_scope_pack(root, facts, targets, intent='intra-cell', max_tokens=60000):
     target_files = []
     tokens_total = 0
 
-    for tid in targets:
-        node = cell_nodes[tid]
-        m = node['metrics']
-        tokens_total += m['tokens']
+    for cell_id in targets:
+        node = cell_nodes[cell_id]
+        metrics = node['metrics']
+        tokens_total += metrics['tokens']
         target_records.append({
-            'id': tid,
+            'id': cell_id,
             'path': node['path'],
-            'loc': m['loc'],
-            'tokens': m['tokens'],
-            'token_headroom': max(0, max_tokens - m['tokens']),
+            'loc': metrics['loc'],
+            'tokens': metrics['tokens'],
+            'token_headroom': max(0, max_tokens - metrics['tokens']),
         })
         write_allow.append(f"{node['path']}/**")
         read_maps.append(f"{node['path']}/cell.map.json")
@@ -65,7 +65,7 @@ def run_scope_pack(root, facts, targets, intent='intra-cell', max_tokens=60000):
     if intent == 'cross-boundary':
         write_allow.append('src/contracts/**')
 
-    leaks = blast_radius_one_hop(target_files, outbound, inbound)
+    neighbors = blast_radius_one_hop(target_files, outbound, inbound)
     contracts = sorted(p for p in facts if p.startswith('src/contracts/') or p.startswith('contracts/'))
 
     return 0, {
@@ -85,7 +85,7 @@ def run_scope_pack(root, facts, targets, intent='intra-cell', max_tokens=60000):
         'read_only_context': {
             'maps': sorted(read_maps),
             'contracts': contracts[:20],
-            'blast_radius_leaks': leaks[:30],
+            'blast_radius_leaks': neighbors[:30],
         },
         'context_tokens_total': tokens_total,
         'violations': [],

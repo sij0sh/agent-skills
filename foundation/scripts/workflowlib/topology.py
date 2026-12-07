@@ -9,8 +9,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
-TOOL = 'repo-topo'
-RECORD = '.agents/foundation.json'
+TOPO_TOOL = 'repo-topo'
+RECORD_PATH = '.agents/foundation.json'
 PROBE_TIMEOUT = 10.0
 RUN_TIMEOUT = 300.0
 ARTIFACT_DIR = '.agents/artifacts/topo'
@@ -25,7 +25,7 @@ def config(root):
     """The repo's optional `topology` block as `{pin, source, strict, error}`."""
     base = {'pin': None, 'source': None, 'strict': False, 'error': None}
     try:
-        text = (Path(root) / RECORD).read_text(encoding='utf-8')
+        text = (Path(root) / RECORD_PATH).read_text(encoding='utf-8')
     except FileNotFoundError:
         return base
     except (OSError, UnicodeDecodeError):
@@ -61,7 +61,7 @@ def _same_version(pin, version):
 def probe(root):
     """Locate `repo-topo` and prove it runs: `{available, path, version, pin, match, error}`."""
     settings = config(root)
-    path = shutil.which(TOOL)
+    path = shutil.which(TOPO_TOOL)
     result = {'available': False, 'path': path, 'version': None, 'pin': settings['pin'],
               'match': None, 'error': 'not-found'}
     if path is None:
@@ -85,20 +85,20 @@ def probe(root):
             'match': _same_version(settings['pin'], version), 'error': None}
 
 
-def available(root):
+def is_available(root):
     """Whether `repo-topo` can run for this root."""
     return probe(root)['available']
 
 
-def build_maps_argv(root, write=False, path=None):
+def build_maps_argv(root, should_write=False, path=None):
     """argv for `repo-topo build-maps`."""
-    flag = '--write' if write else '--check'
-    return [path or TOOL, 'build-maps', '--root', str(root), flag]
+    flag = '--write' if should_write else '--check'
+    return [path or TOPO_TOOL, 'build-maps', '--root', str(root), flag]
 
 
 def scope_pack_argv(root, targets, intent='intra-cell', path=None):
     """argv for `repo-topo scope-pack`."""
-    argv = [path or TOOL, 'scope-pack', '--root', str(root), '--intent', str(intent)]
+    argv = [path or TOPO_TOOL, 'scope-pack', '--root', str(root), '--intent', str(intent)]
     for target in targets:
         argv.extend(['--target', str(target)])
     return argv
@@ -106,12 +106,12 @@ def scope_pack_argv(root, targets, intent='intra-cell', path=None):
 
 def mri_argv(root, path=None):
     """argv for `repo-topo mri`."""
-    return [path or TOOL, 'mri', '--root', str(root)]
+    return [path or TOPO_TOOL, 'mri', '--root', str(root)]
 
 
 def migration_next_argv(root, verify_advance=False, path=None):
     """argv for `repo-topo migration next`."""
-    argv = [path or TOOL, 'migration', 'next', '--root', str(root)]
+    argv = [path or TOPO_TOOL, 'migration', 'next', '--root', str(root)]
     if verify_advance:
         argv.append('--verify-advance')
     return argv
@@ -125,7 +125,7 @@ def _parse_json(stdout):
         return None
 
 
-def run(root, argv, timeout=RUN_TIMEOUT):
+def run_argv(root, argv, timeout=RUN_TIMEOUT):
     """Execute one `repo-topo` argv list; retry once on exit 2 when no JSON verdict was produced."""
     for attempt in range(2):
         try:

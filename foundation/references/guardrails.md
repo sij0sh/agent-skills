@@ -119,5 +119,5 @@ restates no version on purpose.
 
 The contract is the interface: an argv shape (`gate --base --head`, `check-flags <path>`), the JSON
 result above and exit `0`/`2`/`3`. `ci-guard` is the reference implementation; another binary that
-honours the same shape is a drop-in, chosen by `TOOL` or the `path` argument. The route vocabulary is
+honours the same shape is a drop-in, chosen by `GATE_TOOL` or the `path` argument. The route vocabulary is
 shared with `references/ci-readback.md`, so one decoder reads a local result and a read-back.

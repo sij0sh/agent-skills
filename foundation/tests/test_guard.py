@@ -20,7 +20,7 @@ from workflowlib import guard  # noqa: E402
 def no_version():
     """Patch the distribution lookup to behave like an installed binary with no metadata."""
     return mock.patch('importlib.metadata.version',
-                      side_effect=importlib.metadata.PackageNotFoundError(guard.TOOL))
+                      side_effect=importlib.metadata.PackageNotFoundError(guard.GATE_TOOL))
 
 
 def known_version(version):
@@ -44,7 +44,7 @@ class GuardTests(unittest.TestCase):
             os.environ['PATH'] = self._path
         self._tmp.cleanup()
 
-    def fake(self, body='exit 0\n', name=guard.TOOL):
+    def fake(self, body='exit 0\n', name=guard.GATE_TOOL):
         """Install a fake gate in a bin directory that becomes the whole PATH."""
         path = self.bin / name
         path.write_text('#!/bin/sh\n' + body, encoding='utf-8')
@@ -53,7 +53,7 @@ class GuardTests(unittest.TestCase):
         return path
 
     def record(self, block):
-        path = self.root / guard.RECORD
+        path = self.root / guard.RECORD_PATH
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps({'kind': 'brownfield', 'guard': block}), encoding='utf-8')
         return path
@@ -119,7 +119,7 @@ class GuardTests(unittest.TestCase):
         self.assertIs(found['available'], False)
         self.assertIsNone(found['path'])
         self.assertEqual(found['error'], 'not-found')
-        self.assertIs(guard.available(self.root), False)
+        self.assertIs(guard.is_available(self.root), False)
 
     def test_probe_exits_clean_without_a_binary(self):
         script = 'import json, sys\nsys.path.insert(0, sys.argv[1])\n'
@@ -169,7 +169,7 @@ class GuardTests(unittest.TestCase):
                          {'pin': None, 'source': None, 'strict': False, 'error': None})
 
     def test_config_tolerates_malformed_json(self):
-        path = self.root / guard.RECORD
+        path = self.root / guard.RECORD_PATH
         path.parent.mkdir(parents=True)
         path.write_text('{', encoding='utf-8')
 
@@ -393,7 +393,7 @@ class GuardTests(unittest.TestCase):
                 for found in re.findall(r'https?://([\w.-]*\.[\w.-]+)', text):
                     self.assertIn(found, hosts, '%s names a host' % path.name)
                 for line in text.splitlines():
-                    if guard.TOOL in line:
+                    if guard.GATE_TOOL in line:
                         self.assertIsNone(semver.search(line), '%s pins a gate version' % path.name)
 
     def test_check_flags_argv_is_a_list_of_strings(self):
@@ -407,7 +407,7 @@ class GuardTests(unittest.TestCase):
 
 def real_binary():
     """The gate on PATH, or None: the ledger round trip is proven against it when it exists."""
-    return shutil.which(guard.TOOL)
+    return shutil.which(guard.GATE_TOOL)
 
 
 @unittest.skipUnless(real_binary(), 'no gate binary on PATH: the rendered-ledger round trip is unproven')
