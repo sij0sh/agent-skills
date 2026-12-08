@@ -1,73 +1,74 @@
-"""Architecture checks: import edges, standard library only, and syntax."""
+"""Enforce stdlib-only imports, module boundaries, and portability in scripts/."""
+from __future__ import annotations
+
 import ast
-import sys
+import re
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / 'scripts'
-PACKAGE = SCRIPTS / 'workflowlib'
-LOCAL = {'cli', 'flow', 'guard', 'registry', 'steps', 'storage', 'topology'}
 
-FALLBACK_STDLIB = {
-    'argparse', 'contextlib', 'datetime', 'fnmatch', 'hashlib', 'importlib', 'json', 'os',
-    'pathlib', 're', 'shlex', 'shutil', 'subprocess', 'sys', 'time',
+ALLOWED_SCRIPTS = {'topology', 'check_convictions'}
+LOCAL_EDGES = {
+    'topology': set(),
+    'check_convictions': {'topology'},
 }
-STDLIB = set(getattr(sys, 'stdlib_module_names', ())) or FALLBACK_STDLIB
+STDLIB_ALLOWLIST = {
+    '__future__', 'argparse', 'ast', 'json', 'math', 'os',
+    'pathlib', 're', 'subprocess', 'sys', 'typing',
+}
+OPERATOR_PATTERNS = (
+    re.compile(r'/home/[A-Za-z0-9._-]+/'),
+    re.compile(r'/Users/[A-Za-z0-9._-]+/'),
+    re.compile(r'[A-Z]:\\Users\\'),
+)
 
 
-def source_files():
-    return [SCRIPTS / 'audit.py', SCRIPTS / 'validate.py', SCRIPTS / 'validate_topology.py',
-            SCRIPTS / 'workflow.py', *PACKAGE.glob('*.py')]
-
-
-def parse(path):
-    return ast.parse(path.read_text(encoding='utf-8'), filename=str(path))
-
-
-def local_imports(path):
-    """Modules of this package that `path` imports (relative, or absolute `workflowlib`)."""
-    found = set()
-    for node in ast.walk(parse(path)):
-        if not isinstance(node, ast.ImportFrom):
-            continue
-        if node.level and node.module:
-            found.add(node.module.split('.')[0])
-        elif node.level or (node.module or '').startswith('workflowlib'):
-            found.update(alias.name for alias in node.names)
-    return found
-
-
-def top_level_imports(path):
-    names = set()
-    for node in parse(path).body:
+def imported_roots(path: Path) -> set[str]:
+    tree = ast.parse(path.read_text(encoding='utf-8'), filename=str(path))
+    names: set[str] = set()
+    for node in ast.walk(tree):
         if isinstance(node, ast.Import):
-            names.update(alias.name.split('.')[0] for alias in node.names)
-        elif isinstance(node, ast.ImportFrom) and node.level == 0:
-            names.add((node.module or '').split('.')[0])
+            for alias in node.names:
+                names.add(alias.name.split('.', 1)[0])
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            names.add(node.module.split('.', 1)[0])
     return names
 
 
-class ImportTests(unittest.TestCase):
-    def test_flow_only_imports_steps_and_storage(self):
-        self.assertEqual(local_imports(PACKAGE / 'flow.py'), {'steps', 'storage'})
+class TestImports(unittest.TestCase):
+    def test_expected_script_surface(self) -> None:
+        found = {p.stem for p in SCRIPTS.glob('*.py')}
+        self.assertEqual(found, ALLOWED_SCRIPTS)
 
-    def test_steps_imports_only_the_registry_and_the_gate(self):
-        self.assertEqual(local_imports(PACKAGE / 'steps.py'), {'guard', 'registry', 'topology'})
+    def test_stdlib_only_and_allowed_edges(self) -> None:
+        for mod, allowed_local in LOCAL_EDGES.items():
+            imports = imported_roots(SCRIPTS / f'{mod}.py')
+            allowed = STDLIB_ALLOWLIST | allowed_local
+            unexpected = imports - allowed
+            self.assertEqual(unexpected, set(), f'{mod}.py has disallowed imports: {sorted(unexpected)}')
 
-    def test_other_modules_have_no_local_imports(self):
-        for name in ('cli', 'guard', 'registry', 'storage', 'topology'):
-            self.assertEqual(local_imports(PACKAGE / f'{name}.py'), set(), name)
+    def test_topology_never_spawns_subprocesses(self) -> None:
+        self.assertNotIn('subprocess', imported_roots(SCRIPTS / 'topology.py'))
 
-    def test_scripts_import_only_the_standard_library(self):
-        local = LOCAL | {'workflowlib'}
-        for path in source_files():
-            self.assertLessEqual(top_level_imports(path) - local, STDLIB, path.name)
+    def test_no_shell_true_in_scripts(self) -> None:
+        for py_file in sorted(SCRIPTS.glob('*.py')):
+            tree = ast.parse(py_file.read_text(encoding='utf-8'), filename=str(py_file))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Call):
+                    for kw in node.keywords:
+                        if kw.arg == 'shell' and isinstance(kw.value, ast.Constant) and kw.value.value is True:
+                            self.fail(f'{py_file.name} invokes subprocess with shell=True')
 
-    def test_every_script_compiles(self):
-        for path in source_files():
-            with self.subTest(path=path.name):
-                compile(path.read_text(encoding='utf-8'), str(path), 'exec')
+    def test_no_operator_specific_paths(self) -> None:
+        targets = [*sorted(SCRIPTS.glob('*.py')), ROOT / 'SKILL.md']
+        for path in targets:
+            if not path.is_file():
+                continue
+            text = path.read_text(encoding='utf-8')
+            for pat in OPERATOR_PATTERNS:
+                self.assertIsNone(pat.search(text), f'{path.name} matches operator path pattern {pat.pattern}')
 
 
 if __name__ == '__main__':

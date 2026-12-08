@@ -1,28 +1,30 @@
-# Pin exact runtimes; never "latest" for project tools. Commit mise.lock.
+# Pin exact runtimes; never "latest". Commit mise.lock. Local overrides go in mise.local.toml.
 [tools]
 # node = "24"
-# python = "3.13"
+# "npm:pnpm" = "10"
+python = "3.14"
+gitleaks = "8.24"
 
 [settings]
 lockfile = true
 
 [tasks.setup]
-run = "echo 'install dependencies here'"
+run = "mise install"
 
-[tasks.dev]
-run = "echo 'start the app here'"
-
-[tasks.test]
-run = "echo 'run tests here'"
+[tasks.arch]
+run = "python3 scripts/topology.py --root ."
 
 [tasks.lint]
-run = "echo 'run linters here'"
+run = "ruff check ."
 
-[tasks.build]
-run = "echo 'build here'"
+[tasks.test]
+run = "python3 -m unittest discover -s tests -v"
 
-# The guardrail gate. Fill in <your-gate> and keep the rest: BASE and HEAD let a local run and CI pass
-# the same range, and an unresolved placeholder here is not evidence, so this task does not make a repo
-# look enforced before the binary exists.
-[tasks.guard]
-run = "<your-gate> gate --base \"${BASE:-origin/main}\" --head \"${HEAD:-HEAD}\""
+[tasks."maps:write"]
+run = "python3 scripts/topology.py --root . --write"
+
+[tasks.secrets]
+run = "gitleaks detect --no-banner --redact"
+
+[tasks.check]
+depends = ["arch", "lint", "test", "secrets"]

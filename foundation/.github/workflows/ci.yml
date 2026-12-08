@@ -1,5 +1,3 @@
-# Foundation's own CI: the same four commands a contributor runs locally, in the same order.
-# No secrets, no network beyond the actions: every step here runs on a pulled request.
 name: ci
 on:
   pull_request:
@@ -15,14 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: jdx/mise-action@v3
-      - name: lint
-        run: mise run lint
-      - name: test
-        run: mise run test
-      - name: validate
-        run: mise run validate
-      - name: build
-        run: mise run build
-      - name: audit
-        run: mise run audit
+      - run: mise run check

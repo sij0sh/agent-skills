@@ -1,0 +1,5 @@
+mise.toml @sij0sh
+ruff.toml @sij0sh
+scripts/topology.py @sij0sh
+scripts/check_convictions.py @sij0sh
+.github/workflows/ci.yml @sij0sh
