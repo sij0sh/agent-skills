@@ -1,51 +1,81 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 471" width="100%" role="img" aria-labelledby="t d">
 <title id="t">Key terms</title>
 <desc id="d">- What is a "skill"? A folder with a SKILL.md that an agent harness (Pi, Claude Code) loads on demand. This one is invoked by name; model invocation is disabled.
-- What is "the brief"? .agents/readme/brief.json in the target project. The agent writes its findings and the explainer content there; the scripts only read it.
+- What is "the brief"? A temporary brief.json in the OS temp directory for the project. The agent writes its findings and explainer content there; the scripts only read it.
 - What is a "card"? One README section rendered as a standalone SVG. GitHub strips CSS from README HTML but keeps it inside a linked SVG, so the design survives.
-- What is the "md twin"? The same section as plain markdown, inside a &lt;details toggle under each card. Text that can be copied, searched and read by screen readers.
-- What is "body.md"? .agents/readme/body.md: every card plus its md twin, generated from the brief. The agent pastes it into the README unchanged.
+- What is "body.md"? A temporary markdown file of every SVG card and the nav line, generated from the brief. The agent pastes it into the README unchanged.
 - What is a "step check"? Code that runs on done and either advances the workflow or prints what is still missing. The agent cannot skip it.</desc>
 <style>
-svg{--bg:#f6f7f9;--surface:#ffffff;--inset:#f0f2f6;--border:#e5e7eb;--ink:#111827;--muted:#4b5563;--accent:#1d4ed8;--accent-soft:#eff6ff;--accent-border:#dbe7fe;--teal:#0f766e;--teal-soft:#f0fdfa;--teal-border:#ccfbf1;--amber:#b45309;--amber-soft:#fffbeb;--amber-border:#fde68a;--on-accent:#ffffff}
-@media (prefers-color-scheme: dark){svg{--bg:#0d1117;--surface:#161b22;--inset:#1f2630;--border:#30363d;--ink:#e6edf3;--muted:#9ba5b1;--accent:#6ea8fe;--accent-soft:#152238;--accent-border:#1f3a68;--teal:#2dd4bf;--teal-soft:#0f2a28;--teal-border:#134e48;--amber:#f0b45a;--amber-soft:#2b2112;--amber-border:#5c4214;--on-accent:#0d1117}}
-.canvas{fill:var(--bg);stroke:var(--border)}
-.card{fill:var(--surface);stroke:var(--border)}
-.inset{fill:var(--inset)}
+.canvas{fill:#f6f7f9;stroke:#e5e7eb}
+.card{fill:#ffffff;stroke:#e5e7eb}
+.inset{fill:#f0f2f6}
 .t,.th,.kicker,.label-accent,.num-t{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
-.t{fill:var(--ink)}
-.m{fill:var(--muted)}
+.t{fill:#111827}
+.m{fill:#4b5563}
 .h1{letter-spacing:-0.02em}
-.b{font-weight:700;fill:var(--ink)}
+.b{font-weight:700;fill:#111827}
 .c,.mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
-.c{font-size:0.92em;fill:var(--accent)}
+.c{font-size:0.92em;fill:#1d4ed8}
 .mid{text-anchor:middle}
 .up{letter-spacing:0.05em;font-weight:700}
-.kicker{font-weight:800;letter-spacing:0.08em;fill:var(--teal)}
-.label-accent{font-weight:800;letter-spacing:0.08em;fill:var(--accent)}
-.th{font-weight:700;letter-spacing:0.06em;fill:var(--muted)}
-.rule{stroke:var(--border);stroke-width:1}
-.dot{fill:var(--accent)}
-.num{fill:var(--accent)}
-.num-t{font-weight:800;fill:var(--on-accent)}
-.pill-accent{fill:var(--accent-soft);stroke:var(--accent-border)}
-.pill-teal{fill:var(--teal-soft);stroke:var(--teal-border)}
-.pill-amber{fill:var(--amber-soft);stroke:var(--amber-border)}
-.pill-neutral{fill:var(--inset);stroke:var(--border)}
-.pt-accent{fill:var(--accent);font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
-.pt-teal{fill:var(--teal);font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
-.pt-amber{fill:var(--amber);font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
-.pt-neutral{fill:var(--ink);font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
-.soft-accent{fill:var(--accent-soft);stroke:var(--accent-border)}
-.soft-teal{fill:var(--teal-soft);stroke:var(--teal-border)}
-.bar-accent{fill:var(--accent)}
-.bar-teal{fill:var(--teal)}
-.chip{fill:var(--surface);stroke:var(--border);stroke-width:1.5;animation:hi 5.6s ease infinite}
-.wire{stroke:var(--border);stroke-width:2;stroke-linecap:round}
-.head{fill:none;stroke:var(--muted);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.signal{stroke:var(--accent);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:10 60;opacity:0;animation:flow 5.6s linear infinite}
-@keyframes hi{0%,100.0%,100%{fill:var(--surface);stroke:var(--border)}15.0%,75.0%{fill:var(--accent-soft);stroke:var(--accent)}}
+.kicker{font-weight:800;letter-spacing:0.08em;fill:#0f766e}
+.label-accent{font-weight:800;letter-spacing:0.08em;fill:#1d4ed8}
+.th{font-weight:700;letter-spacing:0.06em;fill:#4b5563}
+.rule{stroke:#e5e7eb;stroke-width:1}
+.dot{fill:#1d4ed8}
+.num{fill:#1d4ed8}
+.num-t{font-weight:800;fill:#ffffff}
+.pill-accent{fill:#eff6ff;stroke:#dbe7fe}
+.pill-teal{fill:#f0fdfa;stroke:#ccfbf1}
+.pill-amber{fill:#fffbeb;stroke:#fde68a}
+.pill-neutral{fill:#f0f2f6;stroke:#e5e7eb}
+.pt-accent{fill:#1d4ed8;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.pt-teal{fill:#0f766e;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.pt-amber{fill:#b45309;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.pt-neutral{fill:#111827;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.soft-accent{fill:#eff6ff;stroke:#dbe7fe}
+.soft-teal{fill:#f0fdfa;stroke:#ccfbf1}
+.bar-accent{fill:#1d4ed8}
+.bar-teal{fill:#0f766e}
+.chip{fill:#ffffff;stroke:#e5e7eb;stroke-width:1.5;animation:hi 5.6s ease infinite}
+.wire{stroke:#e5e7eb;stroke-width:2;stroke-linecap:round}
+.head{fill:none;stroke:#4b5563;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.signal{stroke:#1d4ed8;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:10 60;opacity:0;animation:flow 5.6s linear infinite}
+@keyframes hi{0%,100.0%,100%{fill:#ffffff;stroke:#e5e7eb}15.0%,75.0%{fill:#eff6ff;stroke:#1d4ed8}}
 @keyframes flow{0%{stroke-dashoffset:10;opacity:1}50.0%{stroke-dashoffset:-60;opacity:1}50.1%,100%{opacity:0}}
+@media (prefers-color-scheme: dark){
+.canvas{fill:#0d1117;stroke:#30363d}
+.card{fill:#161b22;stroke:#30363d}
+.inset{fill:#1f2630}
+.t{fill:#e6edf3}
+.m{fill:#9ba5b1}
+.b{font-weight:700;fill:#e6edf3}
+.c{font-size:0.92em;fill:#6ea8fe}
+.kicker{font-weight:800;letter-spacing:0.08em;fill:#2dd4bf}
+.label-accent{font-weight:800;letter-spacing:0.08em;fill:#6ea8fe}
+.th{font-weight:700;letter-spacing:0.06em;fill:#9ba5b1}
+.rule{stroke:#30363d;stroke-width:1}
+.dot{fill:#6ea8fe}
+.num{fill:#6ea8fe}
+.num-t{font-weight:800;fill:#0d1117}
+.pill-accent{fill:#152238;stroke:#1f3a68}
+.pill-teal{fill:#0f2a28;stroke:#134e48}
+.pill-amber{fill:#2b2112;stroke:#5c4214}
+.pill-neutral{fill:#1f2630;stroke:#30363d}
+.pt-accent{fill:#6ea8fe;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.pt-teal{fill:#2dd4bf;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.pt-amber{fill:#f0b45a;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.pt-neutral{fill:#e6edf3;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.soft-accent{fill:#152238;stroke:#1f3a68}
+.soft-teal{fill:#0f2a28;stroke:#134e48}
+.bar-accent{fill:#6ea8fe}
+.bar-teal{fill:#2dd4bf}
+.chip{fill:#161b22;stroke:#30363d;stroke-width:1.5;animation:hi 5.6s ease infinite}
+.wire{stroke:#30363d;stroke-width:2;stroke-linecap:round}
+.head{fill:none;stroke:#9ba5b1;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.signal{stroke:#6ea8fe;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:10 60;opacity:0;animation:flow 5.6s linear infinite}
+@keyframes hi{0%,100.0%,100%{fill:#161b22;stroke:#30363d}15.0%,75.0%{fill:#152238;stroke:#6ea8fe}}
+}
 @media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}
 </style>
 <rect x="0.5" y="0.5" width="879" height="470" rx="12" class="canvas"/>
@@ -57,27 +87,22 @@ svg{--bg:#f6f7f9;--surface:#ffffff;--inset:#f0f2f6;--border:#e5e7eb;--ink:#11182
 <text x="56.0" y="138.3" class="t m" font-size="13.5">name; model invocation is disabled.</text>
 <rect x="447.0" y="40.0" width="393.0" height="121.1" rx="8" class="inset"/>
 <text x="463.0" y="71.2" class="t" font-size="14.5"><tspan class="b">What is "the brief"?</tspan></text>
-<text x="463.0" y="96.5" class="t m" font-size="13.5"><tspan class="c">.agents/readme/brief.json</tspan> in the target project.</text>
-<text x="463.0" y="117.4" class="t m" font-size="13.5">The agent writes its findings and the explainer content</text>
-<text x="463.0" y="138.3" class="t m" font-size="13.5">there; the scripts only read it.</text>
+<text x="463.0" y="96.5" class="t m" font-size="13.5">A temporary <tspan class="c">brief.json</tspan> in the OS temp directory for</text>
+<text x="463.0" y="117.4" class="t m" font-size="13.5">the project. The agent writes its findings and explainer</text>
+<text x="463.0" y="138.3" class="t m" font-size="13.5">content there; the scripts only read it.</text>
 <rect x="40.0" y="175.1" width="393.0" height="121.1" rx="8" class="inset"/>
 <text x="56.0" y="206.3" class="t" font-size="14.5"><tspan class="b">What is a "card"?</tspan></text>
 <text x="56.0" y="231.6" class="t m" font-size="13.5">One README section rendered as a standalone SVG.</text>
 <text x="56.0" y="252.5" class="t m" font-size="13.5">GitHub strips CSS from README HTML but keeps it</text>
 <text x="56.0" y="273.4" class="t m" font-size="13.5">inside a linked SVG, so the design survives.</text>
 <rect x="447.0" y="175.1" width="393.0" height="121.1" rx="8" class="inset"/>
-<text x="463.0" y="206.3" class="t" font-size="14.5"><tspan class="b">What is the "md twin"?</tspan></text>
-<text x="463.0" y="231.6" class="t m" font-size="13.5">The same section as plain markdown, inside a</text>
-<text x="463.0" y="252.5" class="t m" font-size="13.5"><tspan class="c">&lt;details&gt;</tspan> toggle under each card. Text that can be</text>
-<text x="463.0" y="273.4" class="t m" font-size="13.5">copied, searched and read by screen readers.</text>
+<text x="463.0" y="206.3" class="t" font-size="14.5"><tspan class="b">What is "body.md"?</tspan></text>
+<text x="463.0" y="231.6" class="t m" font-size="13.5">A temporary markdown file of every SVG card and the</text>
+<text x="463.0" y="252.5" class="t m" font-size="13.5">nav line, generated from the brief. The agent pastes it</text>
+<text x="463.0" y="273.4" class="t m" font-size="13.5">into the README unchanged.</text>
 <rect x="40.0" y="310.1" width="393.0" height="121.1" rx="8" class="inset"/>
-<text x="56.0" y="341.4" class="t" font-size="14.5"><tspan class="b">What is "body.md"?</tspan></text>
-<text x="56.0" y="366.6" class="t m" font-size="13.5"><tspan class="c">.agents/readme/body.md</tspan>: every card plus its md</text>
-<text x="56.0" y="387.6" class="t m" font-size="13.5">twin, generated from the brief. The agent pastes it into</text>
-<text x="56.0" y="408.5" class="t m" font-size="13.5">the README unchanged.</text>
-<rect x="447.0" y="310.1" width="393.0" height="121.1" rx="8" class="inset"/>
-<text x="463.0" y="341.4" class="t" font-size="14.5"><tspan class="b">What is a "step check"?</tspan></text>
-<text x="463.0" y="366.6" class="t m" font-size="13.5">Code that runs on <tspan class="c">done</tspan> and either advances the</text>
-<text x="463.0" y="387.6" class="t m" font-size="13.5">workflow or prints what is still missing. The agent</text>
-<text x="463.0" y="408.5" class="t m" font-size="13.5">cannot skip it.</text>
+<text x="56.0" y="341.4" class="t" font-size="14.5"><tspan class="b">What is a "step check"?</tspan></text>
+<text x="56.0" y="366.6" class="t m" font-size="13.5">Code that runs on <tspan class="c">done</tspan> and either advances the</text>
+<text x="56.0" y="387.6" class="t m" font-size="13.5">workflow or prints what is still missing. The agent</text>
+<text x="56.0" y="408.5" class="t m" font-size="13.5">cannot skip it.</text>
 </svg>

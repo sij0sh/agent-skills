@@ -47,6 +47,23 @@ class SvgcardsTest(unittest.TestCase):
                 self.assertIn('prefers-color-scheme: dark', s['svg'])
                 self.assertIn('<title id="t">', s['svg'])
 
+    def test_no_css_custom_properties(self):
+        # Qt SVG (KDE Dolphin/Gwenview) ignores var() and paints everything black.
+        for s in svgcards.sections(spec()):
+            with self.subTest(s['name']):
+                self.assertNotIn('var(', s['svg'])
+                light, dark = s['svg'].split('@media (prefers-color-scheme: dark)', 1)
+                self.assertIn(svgcards.LIGHT['bg'], light)
+                self.assertIn(svgcards.DARK['bg'], dark)
+
+    def test_clip_paths_inside_defs(self):
+        # Qt SVG paints a bare <clipPath> child as a black shape.
+        for s in svgcards.sections(spec()):
+            with self.subTest(s['name']):
+                root = ET.fromstring(s['svg'])
+                ns = '{http://www.w3.org/2000/svg}'
+                self.assertEqual(root.findall(f'{ns}clipPath'), [])
+
     def test_flow_has_motion_guard(self):
         how = next(s for s in svgcards.sections(spec()) if s['name'] == 'how')
         self.assertIn('prefers-reduced-motion', how['svg'])
@@ -76,17 +93,16 @@ class SvgcardsTest(unittest.TestCase):
             self.assertLessEqual(svgcards.text_w(text, 14), 120 + 1e-6 if len(line) > 1 else 1e9)
 
     def test_inline_spacing(self):
-        line = svgcards.wrap('goes to `retcon`, then **20%** idle', 1000, 14)[0]
+        line = svgcards.wrap('runs `render`, then **5** steps', 1000, 14)[0]
         out = svgcards.tspans(line)
-        self.assertIn('goes to <tspan class="c">retcon</tspan>, then <tspan class="b">20%</tspan> idle', out)
+        self.assertIn('runs <tspan class="c">render</tspan>, then <tspan class="b">5</tspan> steps', out)
 
-    def test_md_twin_matches_spec(self):
+    def test_svg_desc_matches_spec(self):
         ex = spec()
-        secs = {s['name']: s['md'] for s in svgcards.sections(ex)}
-        self.assertIn(ex['terms'][0]['a'], secs['terms'])
-        self.assertIn('extract -> record -> compile -> switch', secs['how'])
-        self.assertIn('| Turn | Part | Contents | Why it is there |', secs['output'])
-        self.assertIn(ex['parts']['items'][1]['why'], secs['part-2'])
+        secs = {s['name']: s['svg'] for s in svgcards.sections(ex)}
+        self.assertIn('inspect -&gt; outline -&gt; render -&gt; draft -&gt; verify', secs['how'])
+        self.assertIn('Section', secs['output'])
+        self.assertIn('SVG card renderer', secs['part-2'])
 
     def test_body_paths_and_nav(self):
         brief = {'target': 'docs/README.md', 'assets': 'docs/assets/readme',
@@ -96,7 +112,8 @@ class SvgcardsTest(unittest.TestCase):
         self.assertIn('[Install](#install)', out)
         self.assertIn('[Getting started](#getting-started)', out)
         self.assertNotIn('[Uninstall]', out)
-        self.assertEqual(out.count('<summary>md</summary>'), out.count('.svg)'))
+        self.assertNotIn('<details>', out)
+        self.assertNotIn('<summary>md</summary>', out)
 
 
 if __name__ == '__main__':

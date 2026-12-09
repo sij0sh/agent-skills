@@ -2,15 +2,16 @@
 
 Run from the project root. Python 3.9+; standard library only.
 
-Files (under .agents/readme/):
-  workflow.json  current run; script owns it; removed when finished
-  brief.json     findings + explainer spec; agent owns it; script reads it
-  body.md        README sections rendered by svgcards.py (SVG + md copy)
+Ephemeral run files live in an OS temp dir per project root (removed on verify):
+  workflow.json  current run; script owns it
+  brief.json     findings + explainer spec; agent writes it; script reads it
+  body.md        README sections rendered by svgcards.py (SVG cards + nav)
 """
 import argparse
 import json
 import re
 import shlex
+import shutil
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -18,15 +19,21 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import svgcards  # noqa: E402
 
-NAME = 'readme'
-DIR = Path('.agents') / NAME
-STATE = DIR / 'workflow.json'
-BRIEF = DIR / 'brief.json'
-BODY = DIR / 'body.md'
-
 SKILL_DIR = Path(__file__).resolve().parent.parent
 REFS = SKILL_DIR / 'references'
 SVGCARDS = Path(__file__).resolve().parent / 'svgcards.py'
+
+
+def state_path(root):
+    return svgcards.run_dir(root) / 'workflow.json'
+
+
+def brief_path(root):
+    return svgcards.brief_path(root)
+
+
+def body_path(root):
+    return svgcards.body_path(root)
 
 ORDER = ['inspect', 'outline', 'render', 'draft', 'verify']
 
@@ -115,9 +122,9 @@ PROMPTS = {
 # --- brief ------------------------------------------------------------------
 
 def load_brief(root):
-    path = root / BRIEF
+    path = brief_path(root)
     if not path.exists():
-        raise ValueError(f'{BRIEF} is missing. Run `start`.')
+        raise ValueError(f'{path} is missing. Run `start`.')
     brief = json.loads(path.read_text(encoding='utf-8'))
     text = json.dumps(brief, ensure_ascii=False)
     bad = sorted({c for c in text if ord(c) > 127})
@@ -176,7 +183,10 @@ def check_render(root, state, args):
     stale = []
     for path, content in svgcards.expected(root, brief).items():
         if not path.is_file() or path.read_text(encoding='utf-8') != content:
-            stale.append(str(path.relative_to(root)))
+            try:
+                stale.append(str(path.relative_to(root)))
+            except ValueError:
+                stale.append(path.name)
     if stale:
         raise ValueError('Rendered files missing or stale; run render again:\n  - ' + '\n  - '.join(stale))
     for path in sorted((root / svgcards.assets_dir(brief)).glob('*.svg')):
@@ -237,11 +247,11 @@ def lint(root, brief):
             local = href.split('#')[0]
             if local and not (target.parent / local).exists():
                 errors.append(f'line {no}: missing link target {local}')
-    body = root / BODY
+    body = body_path(root)
     if not body.is_file():
-        errors.append(f'{BODY} missing; go back to render.')
+        errors.append(f'{body} missing; go back to render.')
     elif body.read_text(encoding='utf-8').strip() not in text:
-        errors.append(f'README does not contain {BODY} verbatim; re-render and paste it unchanged.')
+        errors.append(f'README does not contain {body.name} verbatim; re-render and paste it unchanged.')
     heads = headings(text)
     required = ['key terms', 'how it works', 'the parts', 'getting started']
     if not filled((brief.get('install') or {}).get('na')):
@@ -293,7 +303,7 @@ def write_json(path, data):
 
 
 def load_state(root):
-    path = root / STATE
+    path = state_path(root)
     if not path.exists():
         raise ValueError('No workflow in progress. Run `start`.')
     return json.loads(path.read_text(encoding='utf-8'))
@@ -303,7 +313,7 @@ def show(root, state):
     phase = state['phase']
     print(f'STEP: {phase.upper()}')
     print(PROMPTS[phase].format(
-        brief=root / BRIEF, body=root / BODY, root=shlex.quote(str(root)),
+        brief=brief_path(root), body=body_path(root), root=shlex.quote(str(root)),
         python=shlex.quote(sys.executable), svgcards=shlex.quote(str(SVGCARDS)),
         template_md=REFS / 'template.md', style=REFS / 'style.md',
         design=REFS / 'design.md', examples=REFS / 'examples.md'))
@@ -315,9 +325,11 @@ def show(root, state):
 
 
 def start(root):
-    write_json(root / BRIEF, SKELETON)
+    rdir = svgcards.run_dir(root)
+    shutil.rmtree(rdir, ignore_errors=True)
+    write_json(brief_path(root), SKELETON)
     state = {'phase': ORDER[0]}
-    write_json(root / STATE, state)
+    write_json(state_path(root), state)
     return state
 
 
@@ -326,11 +338,11 @@ def complete(root, state, args):
     CHECKS[phase](root, state, args)
     if phase == ORDER[-1]:
         message = done_message(root, state)
-        (root / STATE).unlink()
+        shutil.rmtree(svgcards.run_dir(root), ignore_errors=True)
         print(message)
         return
     state['phase'] = ORDER[ORDER.index(phase) + 1]
-    write_json(root / STATE, state)
+    write_json(state_path(root), state)
     show(root, state)
 
 

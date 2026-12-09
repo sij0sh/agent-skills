@@ -5,7 +5,7 @@
 Source: scripts/svgcards.py
 Touches: render, validate, body.md, docs/assets/readme/
 
-What it does. Turns the brief's explainer into SVG cards (hero, terms, how it works, one per part, tables, principles) and writes body.md with each card, its md twin, and a nav line.
+What it does. Turns the brief's explainer into SVG cards (hero, terms, how it works, one per part, tables, principles) and writes body.md with each card and a nav line.
 
 How it works.
 
@@ -15,47 +15,78 @@ How it works.
 - The pipeline flow animates and stops under prefers-reduced-motion.
 - Cards from an earlier run that no longer exist are deleted.
 
-Why it matters. GitHub strips &lt;style, classes and ids from README HTML, so a styled layout only survives as an image. Generating both views from one source keeps the copyable text honest.</desc>
+Why it matters. GitHub strips &lt;style, classes and ids from README HTML, so a styled layout only survives as an image. Putting &lt;title and &lt;desc inside each SVG keeps screen readers informed.</desc>
 <style>
-svg{--bg:#f6f7f9;--surface:#ffffff;--inset:#f0f2f6;--border:#e5e7eb;--ink:#111827;--muted:#4b5563;--accent:#1d4ed8;--accent-soft:#eff6ff;--accent-border:#dbe7fe;--teal:#0f766e;--teal-soft:#f0fdfa;--teal-border:#ccfbf1;--amber:#b45309;--amber-soft:#fffbeb;--amber-border:#fde68a;--on-accent:#ffffff}
-@media (prefers-color-scheme: dark){svg{--bg:#0d1117;--surface:#161b22;--inset:#1f2630;--border:#30363d;--ink:#e6edf3;--muted:#9ba5b1;--accent:#6ea8fe;--accent-soft:#152238;--accent-border:#1f3a68;--teal:#2dd4bf;--teal-soft:#0f2a28;--teal-border:#134e48;--amber:#f0b45a;--amber-soft:#2b2112;--amber-border:#5c4214;--on-accent:#0d1117}}
-.canvas{fill:var(--bg);stroke:var(--border)}
-.card{fill:var(--surface);stroke:var(--border)}
-.inset{fill:var(--inset)}
+.canvas{fill:#f6f7f9;stroke:#e5e7eb}
+.card{fill:#ffffff;stroke:#e5e7eb}
+.inset{fill:#f0f2f6}
 .t,.th,.kicker,.label-accent,.num-t{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
-.t{fill:var(--ink)}
-.m{fill:var(--muted)}
+.t{fill:#111827}
+.m{fill:#4b5563}
 .h1{letter-spacing:-0.02em}
-.b{font-weight:700;fill:var(--ink)}
+.b{font-weight:700;fill:#111827}
 .c,.mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
-.c{font-size:0.92em;fill:var(--accent)}
+.c{font-size:0.92em;fill:#1d4ed8}
 .mid{text-anchor:middle}
 .up{letter-spacing:0.05em;font-weight:700}
-.kicker{font-weight:800;letter-spacing:0.08em;fill:var(--teal)}
-.label-accent{font-weight:800;letter-spacing:0.08em;fill:var(--accent)}
-.th{font-weight:700;letter-spacing:0.06em;fill:var(--muted)}
-.rule{stroke:var(--border);stroke-width:1}
-.dot{fill:var(--accent)}
-.num{fill:var(--accent)}
-.num-t{font-weight:800;fill:var(--on-accent)}
-.pill-accent{fill:var(--accent-soft);stroke:var(--accent-border)}
-.pill-teal{fill:var(--teal-soft);stroke:var(--teal-border)}
-.pill-amber{fill:var(--amber-soft);stroke:var(--amber-border)}
-.pill-neutral{fill:var(--inset);stroke:var(--border)}
-.pt-accent{fill:var(--accent);font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
-.pt-teal{fill:var(--teal);font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
-.pt-amber{fill:var(--amber);font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
-.pt-neutral{fill:var(--ink);font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
-.soft-accent{fill:var(--accent-soft);stroke:var(--accent-border)}
-.soft-teal{fill:var(--teal-soft);stroke:var(--teal-border)}
-.bar-accent{fill:var(--accent)}
-.bar-teal{fill:var(--teal)}
-.chip{fill:var(--surface);stroke:var(--border);stroke-width:1.5;animation:hi 5.6s ease infinite}
-.wire{stroke:var(--border);stroke-width:2;stroke-linecap:round}
-.head{fill:none;stroke:var(--muted);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.signal{stroke:var(--accent);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:10 60;opacity:0;animation:flow 5.6s linear infinite}
-@keyframes hi{0%,100.0%,100%{fill:var(--surface);stroke:var(--border)}15.0%,75.0%{fill:var(--accent-soft);stroke:var(--accent)}}
+.kicker{font-weight:800;letter-spacing:0.08em;fill:#0f766e}
+.label-accent{font-weight:800;letter-spacing:0.08em;fill:#1d4ed8}
+.th{font-weight:700;letter-spacing:0.06em;fill:#4b5563}
+.rule{stroke:#e5e7eb;stroke-width:1}
+.dot{fill:#1d4ed8}
+.num{fill:#1d4ed8}
+.num-t{font-weight:800;fill:#ffffff}
+.pill-accent{fill:#eff6ff;stroke:#dbe7fe}
+.pill-teal{fill:#f0fdfa;stroke:#ccfbf1}
+.pill-amber{fill:#fffbeb;stroke:#fde68a}
+.pill-neutral{fill:#f0f2f6;stroke:#e5e7eb}
+.pt-accent{fill:#1d4ed8;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.pt-teal{fill:#0f766e;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.pt-amber{fill:#b45309;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.pt-neutral{fill:#111827;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.soft-accent{fill:#eff6ff;stroke:#dbe7fe}
+.soft-teal{fill:#f0fdfa;stroke:#ccfbf1}
+.bar-accent{fill:#1d4ed8}
+.bar-teal{fill:#0f766e}
+.chip{fill:#ffffff;stroke:#e5e7eb;stroke-width:1.5;animation:hi 5.6s ease infinite}
+.wire{stroke:#e5e7eb;stroke-width:2;stroke-linecap:round}
+.head{fill:none;stroke:#4b5563;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.signal{stroke:#1d4ed8;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:10 60;opacity:0;animation:flow 5.6s linear infinite}
+@keyframes hi{0%,100.0%,100%{fill:#ffffff;stroke:#e5e7eb}15.0%,75.0%{fill:#eff6ff;stroke:#1d4ed8}}
 @keyframes flow{0%{stroke-dashoffset:10;opacity:1}50.0%{stroke-dashoffset:-60;opacity:1}50.1%,100%{opacity:0}}
+@media (prefers-color-scheme: dark){
+.canvas{fill:#0d1117;stroke:#30363d}
+.card{fill:#161b22;stroke:#30363d}
+.inset{fill:#1f2630}
+.t{fill:#e6edf3}
+.m{fill:#9ba5b1}
+.b{font-weight:700;fill:#e6edf3}
+.c{font-size:0.92em;fill:#6ea8fe}
+.kicker{font-weight:800;letter-spacing:0.08em;fill:#2dd4bf}
+.label-accent{font-weight:800;letter-spacing:0.08em;fill:#6ea8fe}
+.th{font-weight:700;letter-spacing:0.06em;fill:#9ba5b1}
+.rule{stroke:#30363d;stroke-width:1}
+.dot{fill:#6ea8fe}
+.num{fill:#6ea8fe}
+.num-t{font-weight:800;fill:#0d1117}
+.pill-accent{fill:#152238;stroke:#1f3a68}
+.pill-teal{fill:#0f2a28;stroke:#134e48}
+.pill-amber{fill:#2b2112;stroke:#5c4214}
+.pill-neutral{fill:#1f2630;stroke:#30363d}
+.pt-accent{fill:#6ea8fe;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.pt-teal{fill:#2dd4bf;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.pt-amber{fill:#f0b45a;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.pt-neutral{fill:#e6edf3;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.soft-accent{fill:#152238;stroke:#1f3a68}
+.soft-teal{fill:#0f2a28;stroke:#134e48}
+.bar-accent{fill:#6ea8fe}
+.bar-teal{fill:#2dd4bf}
+.chip{fill:#161b22;stroke:#30363d;stroke-width:1.5;animation:hi 5.6s ease infinite}
+.wire{stroke:#30363d;stroke-width:2;stroke-linecap:round}
+.head{fill:none;stroke:#9ba5b1;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.signal{stroke:#6ea8fe;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:10 60;opacity:0;animation:flow 5.6s linear infinite}
+@keyframes hi{0%,100.0%,100%{fill:#161b22;stroke:#30363d}15.0%,75.0%{fill:#152238;stroke:#6ea8fe}}
+}
 @media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}
 </style>
 <rect x="0.5" y="0.5" width="879" height="490" rx="12" class="canvas"/>
@@ -79,8 +110,7 @@ svg{--bg:#f6f7f9;--surface:#ffffff;--inset:#f0f2f6;--border:#e5e7eb;--ink:#11182
 <text x="56.0" y="190.7" class="t m" font-size="13">SVG cards (hero, terms, how it</text>
 <text x="56.0" y="210.2" class="t m" font-size="13">works, one per part, tables,</text>
 <text x="56.0" y="229.7" class="t m" font-size="13">principles) and writes <tspan class="c">body.md</tspan> with</text>
-<text x="56.0" y="249.2" class="t m" font-size="13">each card, its md twin, and a nav</text>
-<text x="56.0" y="268.6" class="t m" font-size="13">line.</text>
+<text x="56.0" y="249.2" class="t m" font-size="13">each card and a nav line.</text>
 <rect x="311.3" y="125.5" width="257.3" height="323.5" rx="8" class="inset"/>
 <text x="325.3" y="148.5" class="label-accent" font-size="10.5">HOW IT WORKS</text>
 <circle cx="328.3" cy="166.0" r="2.2" class="dot"/>
@@ -106,7 +136,7 @@ svg{--bg:#f6f7f9;--surface:#ffffff;--inset:#f0f2f6;--border:#e5e7eb;--ink:#11182
 <text x="594.7" y="171.2" class="t m" font-size="13">GitHub strips <tspan class="c">&lt;style&gt;</tspan>, classes and</text>
 <text x="594.7" y="190.7" class="t m" font-size="13">ids from README HTML, so a styled</text>
 <text x="594.7" y="210.2" class="t m" font-size="13">layout only survives as an image.</text>
-<text x="594.7" y="229.7" class="t m" font-size="13">Generating both views from one</text>
-<text x="594.7" y="249.2" class="t m" font-size="13">source keeps the copyable text</text>
-<text x="594.7" y="268.6" class="t m" font-size="13">honest.</text>
+<text x="594.7" y="229.7" class="t m" font-size="13">Putting <tspan class="c">&lt;title&gt;</tspan> and <tspan class="c">&lt;desc&gt;</tspan> inside</text>
+<text x="594.7" y="249.2" class="t m" font-size="13">each SVG keeps screen readers</text>
+<text x="594.7" y="268.6" class="t m" font-size="13">informed.</text>
 </svg>

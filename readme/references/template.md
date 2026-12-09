@@ -1,28 +1,29 @@
 # README template
 
-101 explainer. Mirrors the explainer HTML design (hero, key terms, pipeline, parts, output, reference, principles) as SVG cards. Each card has a copyable markdown twin behind an `md` toggle. Only additions: Install, Getting started, Uninstall.
+101 explainer rendered as GitHub-safe SVG cards (hero, key terms, pipeline, parts, output, reference, principles), followed by plain-markdown Install, Getting started, and Uninstall.
 
-`svgcards.py render` writes everything above `## Install` to `.agents/readme/body.md`. Paste it verbatim; never hand-edit it. Change the brief and re-render instead.
+`svgcards.py render` writes everything above `## Install` to a temporary `body.md` (which `readmeflow.py` deletes automatically after `verify` passes). Paste `body.md` verbatim; never hand-edit it. Change the brief and re-render instead.
 
 ````markdown
 ![{title}](docs/assets/readme/hero.svg)
 
-<details><summary>md</summary>
+<p align="center">
 
-{hero as markdown}
+[Key terms](#key-terms) - [How it works](#how-it-works) - [The parts](#the-parts) - [What the README gets](#what-the-readme-gets) - [Quick reference](#quick-reference) - [Design principles](#design-principles) - [Install](#install) - [Getting started](#getting-started) - [Uninstall](#uninstall)
 
-</details>
-
-<p align="center">[Key terms](#key-terms) - [How it works](#how-it-works) - ... - [Getting started](#getting-started)</p>
+</p>
 
 ## Key terms
-![Key terms](docs/assets/readme/terms.svg)   + md toggle
+
+![Key terms](docs/assets/readme/terms.svg)
 
 ## How it works
-![Pipeline: a -> b -> c](docs/assets/readme/how.svg)   + md toggle
+
+![Pipeline: a -> b -> c](docs/assets/readme/how.svg)
 
 ## The parts
-![Part 1: ...](docs/assets/readme/part-1.svg)   + md toggle, one per part
+
+![Part 1: ...](docs/assets/readme/part-1.svg)
 
 ## {output.heading, default "What you get"}     (optional)
 ## Quick reference                               (optional, one svg per table)

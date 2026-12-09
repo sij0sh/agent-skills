@@ -1,37 +1,37 @@
 # 101 examples: weak -> better
 
-Drawn from the pi-graft explainer. Illustrative; verify every name and number against the real project.
+Drawn from the `readme` skill itself. Illustrative; verify every name and number against the real project.
 
 ## Lead
 
-Weak: `"pi-graft is a powerful, seamless context management solution for modern AI workflows."`
+Weak: `"readme is a powerful, seamless documentation solution for modern AI workflows."`
 
 Better:
 ```json
 "lead": [
-  "**pi-graft** keeps long Pi coding sessions going past the context limit. Instead of asking a model to summarize the conversation and then throwing the turns away, it records structured notes while you work and compiles a smaller session that already contains a brief, fresh reads of the files that matter, and your last few exchanges word for word.",
-  "Nothing in the old session is rewritten or deleted."
+  "**readme** is an agent skill that writes a project's `README.md` as a 101 explainer: key terms, how the project works, what each part does and why, plus Install, Getting started and Uninstall. Sections render as SVG cards that keep their design on GitHub.",
+  "The agent never decides when it is finished. A script hands out one step at a time and refuses to advance until that step's check passes."
 ]
 ```
 Says what it does, how, and one guarantee. No adjectives.
 
 ## Key term
 
-Weak: `{"q": "Ledger", "a": "The ledger component."}`
+Weak: `{"q": "Step check", "a": "The check component."}`
 
 Better:
 ```json
-{"q": "What is \"the ledger\"?", "a": "pi-graft's notes, stored as structured session entries rather than chat messages. The model never sees them, so they spend no context."}
+{"q": "What is a \"step check\"?", "a": "Code that runs on `done` and either advances the workflow or prints what is still missing. The agent cannot skip it."}
 ```
 Question form; answer = definition + why it matters.
 
 ## Step
 
-Weak: `{"name": "Processing", "body": "Data is processed efficiently."}`
+Weak: `{"name": "Validation", "body": "Data is validated efficiently."}`
 
 Better:
 ```json
-{"name": "record", "body": "Code merges the delta into the previous notes - earlier statements are copied forward verbatim - and appends one `pi-graft.v1` entry to the parent session."}
+{"name": "outline", "body": "Fill `explainer` in the temp brief: lead, terms, steps, parts with What/How/Why, optional output, reference and principles. Checked against field caps, ASCII, and that each part's file exists."}
 ```
 Short verb name; body names the mechanism and the artifact.
 
@@ -39,32 +39,34 @@ Short verb name; body names the mechanism and the artifact.
 
 Weak:
 ```json
-{"name": "Utils", "file": "src/", "what": "Helper functions.", "how": ["Various helpers."], "why": "Code reuse."}
+{"name": "Flow", "file": "scripts/", "what": "Helper script.", "how": ["Various checks."], "why": "Code quality."}
 ```
 
 Better:
 ```json
 {
-  "name": "Hooks and triggers",
-  "file": "src/index.ts",
-  "tools": ["turn_end", "agent_settled", "session_shutdown"],
-  "what": "pi-graft is not a background daemon. It is a set of Pi event handlers. Each one asks: how full is the window, and is this a safe boundary?",
+  "name": "Workflow state machine",
+  "file": "scripts/readmeflow.py",
+  "tools": ["start", "status", "done", "--root"],
+  "what": "Drives a run step by step. It prints the current step's instructions, and on `done` runs that step's check before moving on. When `verify` passes it deletes the temp run directory and prints what to report.",
   "how": [
-    "Usage decides the work: notes from **10%** when the assistant settles; a fork from **20%** idle.",
-    "No extraction while a tool call is unresolved."
+    "Steps run in fixed order: inspect, outline, render, draft, verify.",
+    "`start` writes a brief skeleton in an OS temp dir and replaces any unfinished run.",
+    "Each check names every missing field at once, e.g. `install` needs exactly one of `command` or `na`.",
+    "The brief must be ASCII; non-ASCII characters are listed and refused."
   ],
-  "why": "The expensive mistakes here are timing mistakes: interrupting a tool call or paying a cold prefill. Thresholds keep the work on safe, cheap boundaries."
+  "why": "An agent left alone declares victory early: it skips reading the project, invents commands, or forgets a section. A script with hard checks turns \"done\" into something that can be tested."
 }
 ```
 What = job. How = thresholds/order/guards from code. Why = failure prevented.
 
 ## Principle
 
-Weak: `{"tag": "quality", "name": "Robust", "body": "The system is reliable."}`
+Weak: `{"tag": "quality", "name": "Reliable", "body": "The system is reliable."}`
 
 Better:
 ```json
-{"tag": "INV-GRAFT-003", "name": "Fail open, never block Pi", "body": "Hooks, config loading and optional tools swallow their own failures. A bad config means skip and carry on, never a blocked turn."}
+{"tag": "verbatim", "name": "Never invent a command", "body": "Install, first use and removal commands come from the repo and must appear in the README word for word. Commands that could not be run are marked untested."}
 ```
 Tag = real invariant id or short label; body = the rule + what happens on failure.
 
@@ -72,7 +74,7 @@ Tag = real invariant id or short label; body = the rule + what happens on failur
 
 Weak: `"**Note:** this is very important."`
 
-Better: `"**The key idea:** the assistant is not told what the files say. It sees itself reading them, with the real results, in the same conversation."`
+Better: `"**The key idea:** the agent fills one temporary JSON brief and a script gates every step; when `verify` passes, the temp files disappear and only the README and SVGs remain."`
 
 One insight the whole design hangs on.
 
@@ -81,7 +83,7 @@ One insight the whole design hangs on.
 Weak:
 ````markdown
 ## Getting started
-Run the tool and enjoy!
+Run the skill and enjoy!
 ````
 
 Better:
@@ -89,14 +91,14 @@ Better:
 ## Getting started
 
 ```bash
-pi
+python3 ~/.agents/skills/readme/scripts/readmeflow.py start
 ```
 
 ```text
-/graft
-goal: ... next: ... topics: 3 decisions: 2
+STEP: INSPECT
+Read the project before writing. Cover what exists:
 ```
 
-`/graft` prints the ledger built so far: the notes the next fork compiles from.
+`start` wrote the temporary brief skeleton and printed step 1. Each `done` checks a step and prints the next, until `DONE`.
 ````
 Real command, real output, one sentence linking back to the terms above.

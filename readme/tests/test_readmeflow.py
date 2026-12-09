@@ -1,4 +1,5 @@
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -10,27 +11,30 @@ SCRIPT = SKILL_DIR / 'scripts' / 'readmeflow.py'
 SVGCARDS = SKILL_DIR / 'scripts' / 'svgcards.py'
 FIXTURE = Path(__file__).resolve().parent / 'fixtures' / 'explainer.json'
 
+sys.path.insert(0, str(SKILL_DIR / 'scripts'))
+import svgcards  # noqa: E402
+
 TAIL = """
 ## Install
 
 ```bash
-pi install npm:pi-graft
+ln -s "$PWD" ~/.agents/skills/readme
 ```
 
 ## Getting started
 
 ```bash
-pi
+python3 ~/.agents/skills/readme/scripts/readmeflow.py start
 ```
 
 ```text
-pi-graft loaded
+STEP: INSPECT
 ```
 
 ## Uninstall
 
 ```bash
-pi remove npm:pi-graft
+rm ~/.agents/skills/readme
 ```
 """
 
@@ -39,14 +43,16 @@ class ReadmeflowTest(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
         self.root = Path(self._tmp.name)
-        (self.root / 'src').mkdir()
-        for f in ('index.ts', 'schema.ts'):
-            (self.root / 'src' / f).write_text('')
-        self.brief_path = self.root / '.agents' / 'readme' / 'brief.json'
-        self.body = self.root / '.agents' / 'readme' / 'body.md'
-        self.state = self.root / '.agents' / 'readme' / 'workflow.json'
+        (self.root / 'scripts').mkdir()
+        for f in ('readmeflow.py', 'svgcards.py'):
+            (self.root / 'scripts' / f).write_text('')
+        self.run_dir = svgcards.run_dir(self.root)
+        self.brief_path = svgcards.brief_path(self.root)
+        self.body = svgcards.body_path(self.root)
+        self.state = self.run_dir / 'workflow.json'
 
     def tearDown(self):
+        shutil.rmtree(self.run_dir, ignore_errors=True)
         self._tmp.cleanup()
 
     def run_cmd(self, script, *args):
@@ -75,10 +81,11 @@ class ReadmeflowTest(unittest.TestCase):
         self.brief_path.write_text(json.dumps(b))
 
     def fill_inspect(self):
-        self.update(sources=['package.json'],
-                    install={'command': 'pi install npm:pi-graft', 'na': ''},
-                    first_use={'command': 'pi', 'expected': 'pi-graft loaded'},
-                    removal={'command': 'pi remove npm:pi-graft', 'na': ''})
+        self.update(sources=['SKILL.md'],
+                    install={'command': 'ln -s "$PWD" ~/.agents/skills/readme', 'na': ''},
+                    first_use={'command': 'python3 ~/.agents/skills/readme/scripts/readmeflow.py start',
+                               'expected': 'STEP: INSPECT'},
+                    removal={'command': 'rm ~/.agents/skills/readme', 'na': ''})
 
     def fill_outline(self):
         self.update(explainer=json.loads(FIXTURE.read_text()))
@@ -125,7 +132,8 @@ class ReadmeflowTest(unittest.TestCase):
         self.to('verify')
         out = self.ok('done')
         self.assertIn('DONE', out)
-        self.assertFalse(self.state.exists())
+        self.assertFalse(self.run_dir.exists())
+        self.assertFalse((self.root / '.agents').exists())
         self.assertTrue((self.root / 'docs/assets/readme/hero.svg').is_file())
 
     def test_render_prompt_names_command(self):
@@ -151,8 +159,8 @@ class ReadmeflowTest(unittest.TestCase):
     def test_outline_refuses_missing_part_file(self):
         self.to('outline')
         self.fill_outline()
-        (self.root / 'src' / 'schema.ts').unlink()
-        self.refused('done', contains='file not found: src/schema.ts')
+        (self.root / 'scripts' / 'svgcards.py').unlink()
+        self.refused('done', contains='file not found: scripts/svgcards.py')
 
     def test_outline_refuses_over_cap(self):
         self.to('outline')
@@ -164,7 +172,7 @@ class ReadmeflowTest(unittest.TestCase):
     def test_non_ascii_brief_refused(self):
         self.to('outline')
         ex = json.loads(FIXTURE.read_text())
-        ex['title'] = 'pi-graft — 101'
+        ex['title'] = 'readme — 101'
         self.update(explainer=ex)
         self.refused('done', contains='non-ASCII')
 
@@ -199,7 +207,7 @@ class ReadmeflowTest(unittest.TestCase):
             'non-ASCII': good + '\nby hand —\n',
             'placeholder': good + '\n{TODO}\n',
             'missing link': good + '\n[x](docs/gone.md)\n',
-            'verbatim': good.replace('pi remove npm:pi-graft', 'pi remove pi-graft'),
+            'verbatim': good.replace('rm ~/.agents/skills/readme', 'rm ~/.agents/skills/other'),
             'Uninstall': good.replace('## Uninstall', '## Bye'),
             'Getting started': good.replace('## Getting started', '## Try'),
             'body.md': good.replace('## Key terms', '## Terms'),

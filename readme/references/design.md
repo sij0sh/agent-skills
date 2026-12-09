@@ -4,7 +4,7 @@ SVG cards rendered by `scripts/svgcards.py` from `brief.explainer`. Mirrors the 
 
 ## Why SVG
 
-GitHub README HTML strips `<style>`, `class`, `id`, inline `style`, `<script>`. A linked `.svg` keeps its own `<style>`, `@keyframes`, and media queries. So: cards as SVG, headings + commands as markdown, a markdown twin per card behind `<details><summary>md</summary>`.
+GitHub README HTML strips `<style>`, `class`, `id`, inline `style`, `<script>`. A linked `.svg` keeps its own `<style>`, `@keyframes`, and media queries. So: cards as SVG, headings + commands as markdown. Each SVG carries `<title>` and `<desc>` with the section's text for screen readers.
 
 ## Tokens
 
@@ -40,5 +40,7 @@ Dark palette switches on `prefers-color-scheme: dark` (follows the viewer's OS/b
 ## Constraints
 
 - No JS, no external fonts or images, no `foreignObject`.
+- No CSS custom properties (`var(--x)`): Qt SVG (KDE Dolphin, Gwenview), many thumbnailers and SVG-Tiny renderers drop them and paint black. Colors are literal hex; dark = color rules repeated inside `@media`, which those renderers ignore (show light).
+- `<clipPath>` (and any non-rendered element) goes inside `<defs>`: Qt SVG otherwise paints its shape black.
 - `<title>` + `<desc>` carry the full text for screen readers.
 - Text overflow: shorten the field. Widths are estimated, not measured; check 1-2 cards in a browser.

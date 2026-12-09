@@ -3,24 +3,37 @@
 
 Run from the project root. Python 3.9+; standard library only.
 
-  svgcards.py render   write <assets>/*.svg and .agents/readme/body.md
+  svgcards.py render   write <assets>/*.svg and body.md in the temp run dir
 
-Each section becomes one SVG (visible in the README) plus a markdown copy
-(behind a `md` toggle). Both come from the same JSON, so they never drift.
-SVGs carry their own <style>: light + dark palette, reduced-motion guard.
+Each section becomes one SVG (visible in the README) with <title> and <desc>
+for screen readers. SVGs carry their own <style>: light + dark palette,
+reduced-motion guard.
 """
 import argparse
+import hashlib
 import json
 import os
 import re
 import sys
+import tempfile
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-BRIEF = Path('.agents') / 'readme' / 'brief.json'
-BODY = Path('.agents') / 'readme' / 'body.md'
 DEFAULT_ASSETS = 'docs/assets/readme'
 GENERATED = re.compile(r'^(hero|terms|how|part-\d+|output|reference-\d+|principles)\.svg$')
+
+
+def run_dir(root):
+    key = hashlib.sha256(str(Path(root).resolve()).encode('utf-8')).hexdigest()[:12]
+    return Path(tempfile.gettempdir()) / f'readme-skill-{key}'
+
+
+def brief_path(root):
+    return run_dir(root) / 'brief.json'
+
+
+def body_path(root):
+    return run_dir(root) / 'body.md'
 
 W = 880          # viewBox width
 PAD = 20         # canvas padding
@@ -323,7 +336,7 @@ def pill(ctx, text, x, y, size, tone, mono=True, upper=False, emit=True):
 def left_bar(ctx, x, y, w, h, tone, top=False):
     """Coloured accent edge clipped to a rounded card."""
     cid = ctx.uid('clip')
-    ctx.add(f'<clipPath id="{cid}"><rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="12"/></clipPath>')
+    ctx.add(f'<defs><clipPath id="{cid}"><rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="12"/></clipPath></defs>')
     if top:
         ctx.add(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="5" class="bar-{tone}" clip-path="url(#{cid})"/>')
     else:
@@ -613,12 +626,12 @@ def b_rules(ctx, items, x, y, w, emit=True):
 # --- document ----------------------------------------------------------------
 
 def style(n_steps=0):
-    def vars_(pal):
-        return ';'.join(f'--{k}:{v}' for k, v in pal.items())
+    """Literal hex colors, no CSS custom properties: Qt SVG (KDE Dolphin, Gwenview)
+    and other SVG-Tiny renderers drop var() and paint black. Light rules come first;
+    dark overrides repeat only color-bearing rules inside @media, which those
+    renderers ignore (so they show light)."""
     hi = 100 / max(n_steps, 1)
-    return f"""
-svg{{{vars_(LIGHT)}}}
-@media (prefers-color-scheme: dark){{svg{{{vars_(DARK)}}}}}
+    rules = f"""
 .canvas{{fill:var(--bg);stroke:var(--border)}}
 .card{{fill:var(--surface);stroke:var(--border)}}
 .inset{{fill:var(--inset)}}
@@ -656,8 +669,18 @@ svg{{{vars_(LIGHT)}}}
 .signal{{stroke:var(--accent);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:10 60;opacity:0;animation:flow 5.6s linear infinite}}
 @keyframes hi{{0%,{hi:.1f}%,100%{{fill:var(--surface);stroke:var(--border)}}{hi * 0.15:.1f}%,{hi * 0.75:.1f}%{{fill:var(--accent-soft);stroke:var(--accent)}}}}
 @keyframes flow{{0%{{stroke-dashoffset:10;opacity:1}}{hi * 0.5:.1f}%{{stroke-dashoffset:-60;opacity:1}}{hi * 0.5 + 0.1:.1f}%,100%{{opacity:0}}}}
-@media (prefers-reduced-motion: reduce){{.chip,.signal{{animation:none}}.signal{{opacity:0}}}}
-""".strip()
+""".strip().splitlines()
+
+    def paint(line, pal):
+        return re.sub(r'var\(--([a-z-]+)\)', lambda m: pal[m.group(1)], line)
+    light = [paint(r, LIGHT) for r in rules]
+    dark = [paint(r, DARK) for r in rules if 'var(' in r]
+    return '\n'.join(light + [
+        '@media (prefers-color-scheme: dark){',
+        *dark,
+        '}',
+        '@media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}',
+    ])
 
 
 def plain(md):
@@ -821,8 +844,7 @@ def body(brief, secs):
     for s in secs:
         if s['heading']:
             out += [f'## {s["heading"]}', '']
-        out += [f'![{s["alt"]}]({rel}/{s["name"]}.svg)', '',
-                '<details><summary>md</summary>', '', s['md'], '', '</details>', '']
+        out += [f'![{s["alt"]}]({rel}/{s["name"]}.svg)', '']
         if s['name'] == 'hero':
             out += ['<p align="center">', '', nav, '', '</p>', '']
     return '\n'.join(out).rstrip() + '\n'
@@ -832,7 +854,7 @@ def expected(root, brief):
     """Map of path -> content that `render` writes."""
     secs = sections(brief['explainer'])
     files = {root / assets_dir(brief) / f'{s["name"]}.svg': s['svg'] for s in secs}
-    files[root / BODY] = body(brief, secs)
+    files[body_path(root)] = body(brief, secs)
     return files
 
 
@@ -859,9 +881,12 @@ def main():
     args = parser.parse_args()
     root = args.root.resolve()
     try:
-        brief = json.loads((root / BRIEF).read_text(encoding='utf-8'))
+        brief = json.loads(brief_path(root).read_text(encoding='utf-8'))
         for path in render(root, brief):
-            print(path.relative_to(root))
+            try:
+                print(path.relative_to(root))
+            except ValueError:
+                print(path)
     except (ValueError, OSError, json.JSONDecodeError, KeyError, TypeError) as error:
         print(f'ERROR: {error}', file=sys.stderr)
         return 1

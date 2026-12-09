@@ -1,92 +1,97 @@
 {
-  "title": "The pi-graft extension: pipeline, ledger, and guardrails",
-  "tag": "Pi extensions 101",
+  "title": "The readme skill: stateless brief, cards, and checks",
+  "tag": "Agent skills 101",
   "lead": [
-    "**pi-graft** keeps long Pi coding sessions going past the context limit. Instead of asking a model to summarize the conversation and then throwing the turns away, it records structured notes while you work and compiles a smaller session that already contains a brief, fresh reads of the files that matter, a hand-off line, and your last few exchanges word for word.",
-    "Nothing in the old session is rewritten or deleted. Every note is an appended entry, and every fresh session is a new file linked to its parent."
+    "**readme** is an agent skill that writes a project's `README.md` as a 101 explainer: key terms, how the project works, what each part does and why, plus Install, Getting started and Uninstall. Sections render as SVG cards that keep their design on GitHub.",
+    "The agent never decides when it is finished. A script hands out one step at a time, stores run state in an OS temp directory, and deletes those temp files once `verify` passes."
   ],
   "terms": [
-    {"q": "What is a \"context window\"?", "a": "The fixed number of tokens a model can see in one request. When it fills, something has to be dropped or rewritten."},
-    {"q": "What does \"cache-warm\" mean?", "a": "Providers cache the start of a request for a few minutes and charge much less to read it again. A cache-warm call reuses that exact prefix, so it costs about one short turn."},
-    {"q": "What is \"the ledger\"?", "a": "pi-graft's notes, stored as structured session entries rather than chat messages. The model never sees them, so they spend no context."},
-    {"q": "What is a \"fork\"?", "a": "A new session file compiled from the old lineage and linked to its parent. The original session stays exactly where it was."},
-    {"q": "What is \"compaction\"?", "a": "Pi's built-in way of shrinking a session near the window limit, normally by asking a model for a summary. pi-graft can answer that step from its notes instead."}
+    {"q": "What is a \"skill\"?", "a": "A folder with a `SKILL.md` that an agent harness (Pi, Claude Code) loads on demand. This one is invoked by name; model invocation is disabled."},
+    {"q": "What is \"the brief\"?", "a": "A temporary `brief.json` in the OS temp directory for the project. The agent writes its findings and explainer content there; the scripts only read it."},
+    {"q": "What is a \"card\"?", "a": "One README section rendered as a standalone SVG. GitHub strips CSS from README HTML but keeps it inside a linked SVG, so the design survives."},
+    {"q": "What is \"body.md\"?", "a": "A temporary markdown file of every SVG card and the nav line, generated from the brief. The agent pastes it into the README unchanged."},
+    {"q": "What is a \"step check\"?", "a": "Code that runs on `done` and either advances the workflow or prints what is still missing. The agent cannot skip it."}
   ],
   "how": {
-    "intro": "Every path - a slash command, an automatic threshold, a shutdown, a compaction - runs the same four steps in the same order. Only the trigger and the amount of work differ.",
+    "intro": "Every run walks the same five steps in order. `start` begins a run, `done` checks the current step and prints the next one, `status` reprints it after a context reset.",
     "steps": [
-      {"name": "extract", "body": "One extra request to the same model asks for JSON only: topics, decisions, pitfalls, invariants, dead ends, key files, rolling state. The cache covers everything but that prompt."},
-      {"name": "record", "body": "Code merges the delta into the previous notes - earlier statements are copied forward verbatim - and appends one `pi-graft.v1` entry to the parent session."},
-      {"name": "compile", "body": "The whole lineage is folded oldest to newest and a curated checkpoint plus the verbatim tail goes to `retcon`. It writes the fork: brief, live reads, hand-off, last rounds."},
-      {"name": "switch", "body": "Only a command context may switch sessions, so automatic triggers dispatch `/splice --auto`. The fork is deleted instead of used if the branch moved or it is not small enough."}
+      {"name": "inspect", "body": "Read the project: docs, manifest, source modules, config, install and removal paths. Record `sources`, `install`, `first_use` and `removal`; only commands found in the repo."},
+      {"name": "outline", "body": "Fill `explainer` in the temp brief: lead, terms, steps, parts with What/How/Why, optional output, reference and principles. Checked against field caps, ASCII, and that each part's file exists."},
+      {"name": "render", "body": "`svgcards.py render` writes one SVG per section and the temporary `body.md`. The check re-renders in memory and fails if anything on disk is missing or stale."},
+      {"name": "draft", "body": "Paste `body.md` verbatim, then add `## Install`, `## Getting started` and `## Uninstall` with the brief's commands word for word."},
+      {"name": "verify", "body": "Run install and first use when safe. The lint checks ASCII, placeholders, local links, required headings, verbatim commands, and that `body.md` is still intact, then deletes the temp dir."}
     ],
-    "key_idea": "**The key idea:** the assistant is not told what the files say. It sees itself reading them, with the real results, in the same conversation."
+    "key_idea": "**The key idea:** the agent fills one temporary JSON brief and a script gates every step; when `verify` passes, the temp files disappear and only the README and SVGs remain."
   },
   "parts": {
-    "intro": "Eight parts, each with one job. The pills name the files, because that is where the behavior lives.",
+    "intro": "Four parts. Two scripts do the work; the references tell the agent how to write.",
     "items": [
       {
-        "name": "Hooks and triggers",
-        "file": "src/index.ts",
-        "tools": ["turn_end", "agent_settled", "session_shutdown", "session_before_compact", "src/guards.ts"],
-        "what": "pi-graft is not a background daemon. It is a set of Pi event handlers. Each one asks two questions: how full is the window, and is this a safe boundary?",
+        "name": "Workflow state machine",
+        "file": "scripts/readmeflow.py",
+        "tools": ["start", "status", "done", "--root", "workflow.json", "brief.json"],
+        "what": "Drives a run step by step. It prints the current step's instructions, and on `done` runs that step's check before moving on. When `verify` passes it deletes the temp run directory and prints what to report.",
         "how": [
-          "Usage decides the work: notes from **10%** when the assistant settles and **45%** mid-run; a fork from **20%** idle and **70%** mid-run.",
-          "Mid-run records happen once per 10-point band.",
-          "No extraction while a tool call is unresolved, none without headroom, none when nothing is new.",
-          "Notes are skipped when the provider cache is older than 4.5 minutes."
+          "Steps run in fixed order: inspect, outline, render, draft, verify.",
+          "`start` writes a brief skeleton in an OS temp dir and replaces any unfinished run.",
+          "Each check names every missing field at once, e.g. `install` needs exactly one of `command` or `na`.",
+          "The brief must be ASCII; non-ASCII characters are listed and refused."
         ],
-        "why": "The expensive mistakes here are timing mistakes: interrupting a tool call, paying a cold prefill for a checkpoint, or forking twice on the same leaf. Thresholds keep the work on boundaries where it is both safe and cheap."
+        "why": "An agent left alone declares victory early: it skips reading the project, invents commands, or forgets a section. A script with hard checks turns \"done\" into something that can be tested."
       },
       {
-        "name": "The ledger and its merge",
-        "file": "src/schema.ts",
-        "tools": ["schemas/pi-graft-entry.v1.json", "pi-graft.v1 custom entry"],
-        "what": "The ledger is what survives a session: topics, decisions, pitfalls, invariants, dead ends, key files, and a rolling state. It lives in session entries the model never reads, so it costs no context.",
+        "name": "SVG card renderer",
+        "file": "scripts/svgcards.py",
+        "tools": ["render", "validate", "body.md", "docs/assets/readme/"],
+        "what": "Turns the brief's `explainer` into SVG cards (hero, terms, how it works, one per part, tables, principles) and writes `body.md` with each card and a nav line.",
         "how": [
-          "The model emits only new items. Code merges by id.",
-          "Human-authority lock: an invariant proposed with no human turn is demoted to a pitfall.",
-          "Caps keep an entry small: 8 topics, 24 decisions, 16 pitfalls."
+          "Fixed width 880; height grows with text. Words wrap by estimated character width.",
+          "`code` and **bold** in fields become mono and bold text spans.",
+          "A light palette switches to dark under `prefers-color-scheme: dark`.",
+          "The pipeline flow animates and stops under `prefers-reduced-motion`.",
+          "Cards from an earlier run that no longer exist are deleted."
         ],
-        "why": "A summary is rewritten by a model every time, so each generation loses detail. A merge done by code copies earlier statements forward word for word."
+        "why": "GitHub strips `<style>`, classes and ids from README HTML, so a styled layout only survives as an image. Putting `<title>` and `<desc>` inside each SVG keeps screen readers informed."
       }
     ]
   },
   "output": {
-    "heading": "What the assistant sees after the switch",
-    "intro": "Every part is either derived from the notes, read live at compile time, or copied verbatim from your conversation.",
-    "columns": ["Turn", "Part", "Contents", "Why it is there"],
+    "heading": "What the README gets",
+    "intro": "Generated sections first, written ones after. Headings stay markdown so links and anchors work.",
+    "columns": ["Section", "Source", "Form", "Purpose"],
     "rows": [
-      ["1", "**Brief**", "Goal, already done, in progress on disk, open issues, settled decisions, abandoned approaches, next step.", "State, not narrative: what is true right now."],
-      ["2", "**Live reads**", "`git status`, a bounded diff when the tree is dirty, and up to 16 text files read from disk.", "The assistant sees actual content, so it has no reason to open anything again."],
-      ["3", "**Hand-off**", "One line: branch, head, next action.", "Closes the prelude and states the next action."],
-      ["4", "**Verbatim tail**", "The last 4 complete rounds, trimmed to 16k tokens with tool pairs kept intact.", "Tone, half-finished edits and in-flight detail survive exactly."]
+      ["Hero + nav", "`title`, `tag`, `lead`", "SVG card + nav", "Introduces the project and links to every section."],
+      ["Key terms", "`terms`", "SVG card", "Defines jargon before later cards use it."],
+      ["How it works", "`how`", "Animated flow + steps", "Shows lifecycle order and the key design insight."],
+      ["The parts", "`parts.items`", "One SVG card per part", "Explains What, How, and Why for each real module."]
     ],
-    "note": "Sizes from a replay of one real session: 65.6k tokens to 14.6k, compiled in under a second."
+    "note": "Optional `output`, `reference`, and `principles` cards follow before plain-markdown Install, Getting started, and Uninstall."
   },
   "reference": {
-    "intro": "The thresholds that start the pipeline and the switches that turn it off.",
+    "intro": "Commands and paths. Ephemeral run files live in the OS temp dir and are deleted on completion.",
     "tables": [
       {
-        "title": "Controls",
-        "columns": ["Control", "Effect"],
+        "title": "Commands",
+        "columns": ["Command", "Effect"],
         "rows": [
-          ["`/splice [focus]`", "Record, compile and switch now."],
-          ["`/splice --dry [focus]`", "Compile the fork, report tokens, messages and files, then delete it."],
-          ["`/annotate [--force]`", "Record a checkpoint now and print the cache-hit ratio."],
-          ["`PI_GRAFT_DEBUG=1`", "One line per extraction with usage and cold risk."]
+          ["`readmeflow.py start`", "Begin a run; write the temp brief skeleton; print step 1."],
+          ["`readmeflow.py done`", "Check the current step; print the next one, or DONE."],
+          ["`readmeflow.py status`", "Reprint the current step without changing anything."],
+          ["`svgcards.py render`", "Write the SVG cards and temp `body.md` from the brief."],
+          ["`--root PATH`", "Run against another project root (both scripts)."]
         ]
       }
     ]
   },
   "principles": {
-    "intro": "Each one exists because the obvious alternative failed in practice.",
+    "intro": "Rules the checks enforce or the step instructions require.",
     "items": [
-      {"tag": "INV-GRAFT-006", "name": "Extract before compile", "body": "Extraction reads the live prefix and must never import retcon or the compiler. Any rewrite first drops cache hits to zero."},
-      {"tag": "INV-GRAFT-003", "name": "Fail open, never block Pi", "body": "Hooks, config loading and optional tools swallow their own failures. A bad config means skip and carry on, never a blocked turn."},
-      {"tag": "append-only", "name": "Append only, fail closed", "body": "Notes are appended; forks are new files. If a fork cannot be verified, it is deleted, not switched to."}
+      {"tag": "verbatim", "name": "Never invent a command", "body": "Install, first use and removal commands come from the repo and must appear in the README word for word. Commands that could not be run are marked untested."},
+      {"tag": "stateless", "name": "No run files in target repo", "body": "Workflow state, brief, and body live in an OS temp dir and are deleted when `verify` passes."},
+      {"tag": "ascii", "name": "ASCII only", "body": "Brief, README and SVG text use straight quotes and plain dashes. Non-ASCII characters are listed and refused."},
+      {"tag": "stdlib", "name": "No dependencies", "body": "Both scripts use the Python 3.9+ standard library only. Nothing to install beyond Python."}
     ],
-    "closing": "**Local by design:** the gate is `npm run check` plus a live-Pi runbook before a release."
+    "closing": "**Script owns the state:** the agent edits the temp brief; only `done` moves the workflow forward."
   },
-  "footer": "Derived from `README.md`, `docs/architecture.md`, and `src/*.ts`."
+  "footer": "Derived from `SKILL.md`, `scripts/readmeflow.py`, `scripts/svgcards.py`, `references/`, and `tests/`."
 }
