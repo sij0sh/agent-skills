@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.6 - 2026-12-09
+
+- Align `SKILL.md` with sibling skills: purpose line, `$S` scripts path, When to use, Rules.
+
 ## 0.1.5 - 2026-12-09
 
 - Split `svgcards.py` into `svgtext.py`, `svgblocks.py`, `svgvalidate.py` (400 LoC budget); per-skill tooling moved to monorepo root.

@@ -5,6 +5,8 @@ description: Memory for coding agents - known pitfalls, invariants, task state, 
 
 # Remember
 
+Recover evidence from current source, Git history, and past agent sessions: pitfalls, invariants, task state, decisions. Evidence, not a memory store.
+
 Set `S` to this skill's absolute `scripts` directory. Run from the source root,
 or add `--repo DIR`. Use Python 3.11+ (`python` or `py -3` on Windows). Always pass
 `--format table` on `investigate`, `trace`, `show`, `inspect`, `activity`, and `signals`
@@ -13,13 +15,13 @@ to avoid raw JSON coverage envelopes; do not pipe output through `head`.
 ## When to use (and when to skip)
 
 Use `remember` when past sessions or commits may hold non-obvious context:
-- Resuming interrupted work or handing off across harnesses (e.g. Claude Code ↔ Pi).
+- Resuming interrupted work or handing off across harnesses (e.g. Claude Code <-> Pi).
 - Investigating a recurring bug, environment/SDK quirk, or a new failure after a fix.
 - Touching an unfamiliar subsystem or auditing past decisions, prompts, or runs.
 
 Skip `remember` for straightforward, self-contained edits where reading the current files already gives full context.
 
-### High-ROI Pre-Flight & Hygiene Triggers
+### High-value triggers
 
 - **Before weakening, deleting, or rewriting an existing failing test:** run `python3 "$S/remember.py" inspect <test_file> --format table` (and `trace REF --format table` on the introducing commit if needed) to recover the original scar or invariant.
 - **Before editing an unfamiliar or high-fan-in domain module:** run `python3 "$S/remember.py" inspect <target> --intent change --format table` (or `--changed` / `--path`) to surface `preflight` scars, `direct` consumers, `cross_cutting_sibling`s, `verification` test candidates, and any checked-in workflow/invariant manifests.
@@ -29,7 +31,7 @@ Skip `remember` for straightforward, self-contained edits where reading the curr
 
 1. Run `python3 "$S/remember.py" investigate GOAL WORDS --format table`. Add `--path PATH` for the files you will touch. Add `--error TEXT` for an error message.
 The active session is excluded automatically (pass `--include-current` only if you need it). Output shows leads in four groups: `pitfall` (corrections, discovered quirks/root causes, real tool failures), `invariant` (human "must/never" limits), `task` (open requests, checkpoint and summary claims) and `decision` (choices; proposed answers keep the author's name). Old commits (`prior_work`) show between the groups. The `views:` line gives the state of each group: `leads_found`, `none_found_in_scanned_scope`, `not_searched` or `unavailable`.
-2. Only follow up with `trace REF --format table` or `show REF --format table` when a lead's excerpt is genuinely relevant to your task. A lead is evidence only—not an accepted rule. Compare relevant leads against the current source code.
+2. Only follow up with `trace REF --format table` or `show REF --format table` when a lead's excerpt is genuinely relevant to your task. A lead is evidence only, not an accepted rule. Compare relevant leads against the current source code.
 3. Stop as soon as you can name the pitfalls, limits, and earlier work (full SHA and paths) that affect your change, or note that the scanned area has none.
 
 ## Other operations (`python3 "$S/remember.py" ... --format table`)

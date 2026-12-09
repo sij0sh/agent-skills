@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 519" width="100%" role="img" aria-labelledby="t d">
+<title id="t">Design principles</title>
+<desc id="d">- Thin instruction, thick tools (thin): SKILL.md is a short command surface. The real work is in scripts and tests, not prose for the model to follow.
+- One source of truth (derived): Views are rebuilt from the repo, Git, or a brief. A freshness check fails when a derived file drifts.
+- Evidence over self-report (evidence): Passing needs a wired command, a ref, or a passed check. The agent saying so is not enough.
+- Approval at the write boundary (read-only): Audits and queries never change the repo. Writes happen only after the user approves them.
+- Compose native tools (native): Git, linters, CI, and the shell stay in use. The skills make them legible and enforced.
+- Visible unknowns (uncertainty): na, partial, not_searched, and unverified are reported. An empty result never poses as proof.
+
+ The bet: as models improve, the scarce resources are trustworthy context and enforceable checks, not longer instructions.</desc>
+<style>
+.card{fill:#ffffff;stroke:#e5e7eb}
+.inset{fill:#f0f2f6}
+.t,.th,.label-accent,.num-t{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.t{fill:#111827}
+.m{fill:#4b5563}
+.h1{letter-spacing:-0.02em}
+.b{font-weight:700;fill:#111827}
+.c,.mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.c{font-size:0.92em;fill:#1d4ed8}
+.mid{text-anchor:middle}
+.up{letter-spacing:0.05em;font-weight:700}
+.label-accent{font-weight:800;letter-spacing:0.08em;fill:#1d4ed8}
+.th{font-weight:700;letter-spacing:0.06em;fill:#4b5563}
+.rule{stroke:#e5e7eb;stroke-width:1}
+.dot{fill:#1d4ed8}
+.num{fill:#1d4ed8}
+.num-t{font-weight:800;fill:#ffffff}
+.pill-accent{fill:#eff6ff;stroke:#dbe7fe}
+.pill-teal{fill:#f0fdfa;stroke:#ccfbf1}
+.pill-amber{fill:#fffbeb;stroke:#fde68a}
+.pill-neutral{fill:#f0f2f6;stroke:#e5e7eb}
+.pt-accent{fill:#1d4ed8;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.pt-teal{fill:#0f766e;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.pt-amber{fill:#b45309;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.pt-neutral{fill:#111827;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.soft-accent{fill:#eff6ff;stroke:#dbe7fe}
+.soft-teal{fill:#f0fdfa;stroke:#ccfbf1}
+.bar-accent{fill:#1d4ed8}
+.bar-teal{fill:#0f766e}
+.bar-neutral{fill:#4b5563}
+.chip{fill:#ffffff;stroke:#e5e7eb;stroke-width:1.5;animation:hi 5.6s ease infinite}
+.wire{stroke:#e5e7eb;stroke-width:2;stroke-linecap:round}
+.head{fill:none;stroke:#4b5563;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.signal{stroke:#1d4ed8;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:10 60;opacity:0;animation:flow 5.6s linear infinite}
+@keyframes hi{0%,100.0%,100%{fill:#ffffff;stroke:#e5e7eb}15.0%,75.0%{fill:#eff6ff;stroke:#1d4ed8}}
+@keyframes flow{0%{stroke-dashoffset:10;opacity:1}50.0%{stroke-dashoffset:-60;opacity:1}50.1%,100%{opacity:0}}
+@media (prefers-color-scheme: dark){
+.card{fill:#161b22;stroke:#30363d}
+.inset{fill:#1f2630}
+.t{fill:#e6edf3}
+.m{fill:#9ba5b1}
+.b{font-weight:700;fill:#e6edf3}
+.c{font-size:0.92em;fill:#6ea8fe}
+.label-accent{font-weight:800;letter-spacing:0.08em;fill:#6ea8fe}
+.th{font-weight:700;letter-spacing:0.06em;fill:#9ba5b1}
+.rule{stroke:#30363d;stroke-width:1}
+.dot{fill:#6ea8fe}
+.num{fill:#6ea8fe}
+.num-t{font-weight:800;fill:#0d1117}
+.pill-accent{fill:#152238;stroke:#1f3a68}
+.pill-teal{fill:#0f2a28;stroke:#134e48}
+.pill-amber{fill:#2b2112;stroke:#5c4214}
+.pill-neutral{fill:#1f2630;stroke:#30363d}
+.pt-accent{fill:#6ea8fe;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.pt-teal{fill:#2dd4bf;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.pt-amber{fill:#f0b45a;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.pt-neutral{fill:#e6edf3;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.soft-accent{fill:#152238;stroke:#1f3a68}
+.soft-teal{fill:#0f2a28;stroke:#134e48}
+.bar-accent{fill:#6ea8fe}
+.bar-teal{fill:#2dd4bf}
+.bar-neutral{fill:#9ba5b1}
+.chip{fill:#161b22;stroke:#30363d;stroke-width:1.5;animation:hi 5.6s ease infinite}
+.wire{stroke:#30363d;stroke-width:2;stroke-linecap:round}
+.head{fill:none;stroke:#9ba5b1;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.signal{stroke:#6ea8fe;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:10 60;opacity:0;animation:flow 5.6s linear infinite}
+@keyframes hi{0%,100.0%,100%{fill:#161b22;stroke:#30363d}15.0%,75.0%{fill:#152238;stroke:#6ea8fe}}
+}
+@media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}
+</style>
+<rect x="2.0" y="2.0" width="431.0" height="137.7" rx="12" class="card"/>
+<rect x="20.0" y="20.0" width="46.8" height="23.0" rx="11.5" class="pill-amber"/>
+<text x="30.0" y="34.5" class="pt-amber mono" font-size="11">thin</text>
+<text x="20.0" y="69.8" class="t" font-size="16"><tspan class="b">Thin instruction, thick tools</tspan></text>
+<text x="20.0" y="94.0" class="t m" font-size="13.5"><tspan class="c">SKILL.md</tspan> is a short command surface. The real work is in</text>
+<text x="20.0" y="114.9" class="t m" font-size="13.5">scripts and tests, not prose for the model to follow.</text>
+<rect x="447.0" y="2.0" width="431.0" height="137.7" rx="12" class="card"/>
+<rect x="465.0" y="20.0" width="67.0" height="23.0" rx="11.5" class="pill-amber"/>
+<text x="475.0" y="34.5" class="pt-amber mono" font-size="11">derived</text>
+<text x="465.0" y="69.8" class="t" font-size="16"><tspan class="b">One source of truth</tspan></text>
+<text x="465.0" y="94.0" class="t m" font-size="13.5">Views are rebuilt from the repo, Git, or a brief. A freshness</text>
+<text x="465.0" y="114.9" class="t m" font-size="13.5">check fails when a derived file drifts.</text>
+<rect x="2.0" y="153.7" width="431.0" height="137.7" rx="12" class="card"/>
+<rect x="20.0" y="171.7" width="73.7" height="23.0" rx="11.5" class="pill-amber"/>
+<text x="30.0" y="186.2" class="pt-amber mono" font-size="11">evidence</text>
+<text x="20.0" y="221.5" class="t" font-size="16"><tspan class="b">Evidence over self-report</tspan></text>
+<text x="20.0" y="245.6" class="t m" font-size="13.5">Passing needs a wired command, a ref, or a passed check. The</text>
+<text x="20.0" y="266.6" class="t m" font-size="13.5">agent saying so is not enough.</text>
+<rect x="447.0" y="153.7" width="431.0" height="137.7" rx="12" class="card"/>
+<rect x="465.0" y="171.7" width="80.4" height="23.0" rx="11.5" class="pill-amber"/>
+<text x="475.0" y="186.2" class="pt-amber mono" font-size="11">read-only</text>
+<text x="465.0" y="221.5" class="t" font-size="16"><tspan class="b">Approval at the write boundary</tspan></text>
+<text x="465.0" y="245.6" class="t m" font-size="13.5">Audits and queries never change the repo. Writes happen only</text>
+<text x="465.0" y="266.6" class="t m" font-size="13.5">after the user approves them.</text>
+<rect x="2.0" y="305.3" width="431.0" height="137.7" rx="12" class="card"/>
+<rect x="20.0" y="323.3" width="60.3" height="23.0" rx="11.5" class="pill-amber"/>
+<text x="30.0" y="337.8" class="pt-amber mono" font-size="11">native</text>
+<text x="20.0" y="373.1" class="t" font-size="16"><tspan class="b">Compose native tools</tspan></text>
+<text x="20.0" y="397.3" class="t m" font-size="13.5">Git, linters, CI, and the shell stay in use. The skills make</text>
+<text x="20.0" y="418.2" class="t m" font-size="13.5">them legible and enforced.</text>
+<rect x="447.0" y="305.3" width="431.0" height="137.7" rx="12" class="card"/>
+<rect x="465.0" y="323.3" width="93.8" height="23.0" rx="11.5" class="pill-amber"/>
+<text x="475.0" y="337.8" class="pt-amber mono" font-size="11">uncertainty</text>
+<text x="465.0" y="373.1" class="t" font-size="16"><tspan class="b">Visible unknowns</tspan></text>
+<text x="465.0" y="397.3" class="t m" font-size="13.5"><tspan class="c">na</tspan>, <tspan class="c">partial</tspan>, <tspan class="c">not_searched</tspan>, and <tspan class="c">unverified</tspan> are reported.</text>
+<text x="465.0" y="418.2" class="t m" font-size="13.5">An empty result never poses as proof.</text>
+<rect x="2.0" y="459.0" width="876.0" height="58.5" rx="10" class="soft-teal"/>
+<defs><clipPath id="clip1"><rect x="2.0" y="459.0" width="876.0" height="58.5" rx="10"/></clipPath></defs>
+<rect x="2.0" y="459.0" width="4" height="58.5" class="bar-teal" clip-path="url(#clip1)"/>
+<text x="24.0" y="492.2" class="t" font-size="14.5"><tspan class="b">The bet:</tspan> as models improve, the scarce resources are trustworthy context and enforceable checks, not longer instructions.</text>
+</svg>

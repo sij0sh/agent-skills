@@ -2,6 +2,10 @@
 
 One entry per release. A release bumps `VERSION` and adds one entry here.
 
+## [0.5.47] - 2026-12-09
+
+- Align `SKILL.md` with sibling skills: purpose line; ASCII only.
+
 ## [0.5.46] - 2026-12-09
 
 - Per-skill `mise`, `ruff`, CI, CODEOWNERS, foundation record moved to monorepo root.
