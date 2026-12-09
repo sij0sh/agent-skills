@@ -26,7 +26,7 @@ No canvas: the SVG root is transparent and cards sit directly on GitHub's page (
 | hero | card, accent top bar, optional tag pill, title, lead | `tag`, `title`, `lead[]` | 40, 90, 240 x 1-2 |
 | how | animated flow chips, step cards (2 or 3 col), accent callout | `how.intro` (markdown), `how.steps[{name,body}]`, `how.key_idea` | 180; 16, 200; 2-6; 200 |
 | terms | 2-col card grid | `terms[{q,a}]` | 40, 180; 2-8 |
-| part-N | numbered card, teal file pill, tool pills; What + Why side by side, How full width | `parts.items[{name,file,tools[],what,how[],why}]` | 48, 48, 40 x 0-8, 220, 140 x 1-4, 220; 1-12 |
+| part-N | numbered card, teal badge/file pill, tool pills; What + Why side by side, How full width | `parts.items[{name,file,badge?,tools[],what,how[],why}]` | 48, 48, 48, 40 x 0-8, 220, 140 x 1-4, 220; 1-12 |
 | output | table card + note | `output{heading,intro,columns,rows,note}` | 60, 180, 2-5 cols, 1-14 rows, 240/cell, 320 |
 | reference-N | table card per table | `reference{intro,tables[{title,columns,rows,note}]}` | 1-4 tables |
 | principles | 2-col cards, amber tag pill, teal callout | `principles{intro,items[{tag,name,body}],closing}` | 30, 48, 200; 2-12; 200 |

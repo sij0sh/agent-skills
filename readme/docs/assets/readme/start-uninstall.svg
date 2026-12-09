@@ -2,7 +2,7 @@
 <title id="t">3. Uninstall</title>
 <desc id="d">3. Uninstall
 
-Removes the symlinks only. Generated docs/assets/readme/ cards and README.md remain.
+Removes the symlinks only. Any README.md and docs/assets/readme/ cards you already generated stay untouched.
 
 rm ~/.agents/skills/readme ~/.claude/skills/readme</desc>
 <style>
@@ -82,5 +82,7 @@ rm ~/.agents/skills/readme ~/.claude/skills/readme</desc>
 <circle cx="33.0" cy="33.0" r="13" class="num"/>
 <text x="33.0" y="37.5" class="num-t mid" font-size="12">3</text>
 <text x="56.0" y="39.8" class="t" font-size="16"><tspan class="b">Uninstall</tspan></text>
-<text x="20.0" y="70.2" class="t m" font-size="13.5">Removes the symlinks only. Generated <tspan class="c">docs/assets/readme/</tspan> cards and <tspan class="c">README.md</tspan> remain.</text>
+<rect x="786.3" y="21.5" width="73.7" height="23.0" rx="11.5" class="pill-amber"/>
+<text x="796.3" y="36.0" class="pt-amber mono" font-size="11">untested</text>
+<text x="20.0" y="70.2" class="t m" font-size="13.5">Removes the symlinks only. Any README.md and docs/assets/readme/ cards you already generated stay untouched.</text>
 </svg>

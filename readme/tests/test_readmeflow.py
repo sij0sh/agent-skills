@@ -234,6 +234,22 @@ class ReadmeflowTest(unittest.TestCase):
         (self.root / 'README.md').write_text(self.readme() + '\n```json\n{"a": 1}\n```\n\nSet `{name}` in config.\n')
         self.ok('done')
 
+    def test_omitting_how_and_terms_passes(self):
+        self.to('outline')
+        ex = json.loads(FIXTURE.read_text())
+        ex['how'] = None
+        ex['terms'] = None
+        ex['parts']['items'][0]['badge'] = 'State machine'
+        self.update(explainer=ex)
+        self.ok('done')
+        self.ok('render', script=SVGCARDS)
+        self.assertFalse((self.root / 'docs/assets/readme/how.svg').exists())
+        self.assertFalse((self.root / 'docs/assets/readme/terms.svg').exists())
+        self.ok('done')
+        (self.root / 'README.md').write_text(self.readme())
+        self.ok('done')
+        self.ok('done')
+
 
 if __name__ == '__main__':
     unittest.main()

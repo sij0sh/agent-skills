@@ -1,25 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 446" width="100%" role="img" aria-labelledby="t d">
-<title id="t">Part 2: Recording ingest</title>
-<desc id="d">2. Recording ingest
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 390" width="100%" role="img" aria-labelledby="t d">
+<title id="t">2. inspect &amp; map</title>
+<desc id="d">2. inspect &amp; map (Code graph)
 
-Source: scripts/helper/ingest/reader.py
-Touches: settings.json, scripts/profiles, discovery.py
+Source: scripts/helper/graph/store.py
+Touches: map, find, inspect, activity
 
-What it does. Finds, decodes and scans harness recordings into event rows with cites.
+What it does. Captures a repo's files, symbols, imports, and tests into a cached graph to show what a change could affect.
+
+Why it matters. Before editing an unfamiliar module or weakening a failing test, an agent needs to see its callers, tests, and past scars in one view.
 
 How it works.
 
-- Profiles declare how each harness JSONL becomes events (pi, Codex, Claude Code, dsh, Antigravity).
-- dsh .jsonl.zstd needs a zstd decoder: stdlib on 3.14+, else zstandard or the zstd CLI.
-- Half the scan goes newest-first, half alternates oldest/newest per harness.
-- Malformed or oversized records stay visible as gaps.
-
-Why it matters. Recordings hold what Git cannot: requests, corrections and failed attempts. Bounded scans keep a call fast on large archives.</desc>
+- Parses Python with the stdlib AST; optional requirements.txt adds tree-sitter for Rust, Go, TS/JS, and shell.
+- Caches one source snapshot per repo in ~/.cache/remember and refreshes it when files change.
+- inspect combines source impact, callers, test candidates, and recorded history for one target.
+- Missing parsers or edges are reported as gaps rather than silently treated as safe.</desc>
 <style>
-.canvas{fill:#f6f7f9;stroke:#e5e7eb}
 .card{fill:#ffffff;stroke:#e5e7eb}
 .inset{fill:#f0f2f6}
-.t,.th,.kicker,.label-accent,.num-t{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.t,.th,.label-accent,.num-t{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
 .t{fill:#111827}
 .m{fill:#4b5563}
 .h1{letter-spacing:-0.02em}
@@ -28,7 +27,6 @@ Why it matters. Recordings hold what Git cannot: requests, corrections and faile
 .c{font-size:0.92em;fill:#1d4ed8}
 .mid{text-anchor:middle}
 .up{letter-spacing:0.05em;font-weight:700}
-.kicker{font-weight:800;letter-spacing:0.08em;fill:#0f766e}
 .label-accent{font-weight:800;letter-spacing:0.08em;fill:#1d4ed8}
 .th{font-weight:700;letter-spacing:0.06em;fill:#4b5563}
 .rule{stroke:#e5e7eb;stroke-width:1}
@@ -47,6 +45,7 @@ Why it matters. Recordings hold what Git cannot: requests, corrections and faile
 .soft-teal{fill:#f0fdfa;stroke:#ccfbf1}
 .bar-accent{fill:#1d4ed8}
 .bar-teal{fill:#0f766e}
+.bar-neutral{fill:#4b5563}
 .chip{fill:#ffffff;stroke:#e5e7eb;stroke-width:1.5;animation:hi 5.6s ease infinite}
 .wire{stroke:#e5e7eb;stroke-width:2;stroke-linecap:round}
 .head{fill:none;stroke:#4b5563;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -54,14 +53,12 @@ Why it matters. Recordings hold what Git cannot: requests, corrections and faile
 @keyframes hi{0%,100.0%,100%{fill:#ffffff;stroke:#e5e7eb}15.0%,75.0%{fill:#eff6ff;stroke:#1d4ed8}}
 @keyframes flow{0%{stroke-dashoffset:10;opacity:1}50.0%{stroke-dashoffset:-60;opacity:1}50.1%,100%{opacity:0}}
 @media (prefers-color-scheme: dark){
-.canvas{fill:#0d1117;stroke:#30363d}
 .card{fill:#161b22;stroke:#30363d}
 .inset{fill:#1f2630}
 .t{fill:#e6edf3}
 .m{fill:#9ba5b1}
 .b{font-weight:700;fill:#e6edf3}
 .c{font-size:0.92em;fill:#6ea8fe}
-.kicker{font-weight:800;letter-spacing:0.08em;fill:#2dd4bf}
 .label-accent{font-weight:800;letter-spacing:0.08em;fill:#6ea8fe}
 .th{font-weight:700;letter-spacing:0.06em;fill:#9ba5b1}
 .rule{stroke:#30363d;stroke-width:1}
@@ -80,6 +77,7 @@ Why it matters. Recordings hold what Git cannot: requests, corrections and faile
 .soft-teal{fill:#0f2a28;stroke:#134e48}
 .bar-accent{fill:#6ea8fe}
 .bar-teal{fill:#2dd4bf}
+.bar-neutral{fill:#9ba5b1}
 .chip{fill:#161b22;stroke:#30363d;stroke-width:1.5;animation:hi 5.6s ease infinite}
 .wire{stroke:#30363d;stroke-width:2;stroke-linecap:round}
 .head{fill:none;stroke:#9ba5b1;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -88,44 +86,37 @@ Why it matters. Recordings hold what Git cannot: requests, corrections and faile
 }
 @media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}
 </style>
-<rect x="0.5" y="0.5" width="879" height="445" rx="12" class="canvas"/>
-<rect x="20.0" y="20.0" width="840.0" height="406.0" rx="12" class="card"/>
-<circle cx="57.0" cy="57.0" r="15" class="num"/>
-<text x="57.0" y="61.5" class="num-t mid" font-size="13">2</text>
-<text x="82.0" y="64.2" class="t" font-size="18"><tspan class="b">Recording ingest</tspan></text>
-<rect x="591.1" y="45.0" width="246.9" height="24.0" rx="12.0" class="pill-teal"/>
-<text x="601.1" y="60.5" class="pt-teal mono" font-size="12">scripts/helper/ingest/reader.py</text>
-<rect x="42.0" y="86.0" width="111.2" height="23.5" rx="11.75" class="pill-neutral"/>
-<text x="52.0" y="101.0" class="pt-neutral mono" font-size="11.5">settings.json</text>
-<rect x="161.2" y="86.0" width="132.2" height="23.5" rx="11.75" class="pill-neutral"/>
-<text x="171.2" y="101.0" class="pt-neutral mono" font-size="11.5">scripts/profiles</text>
-<rect x="301.4" y="86.0" width="104.2" height="23.5" rx="11.75" class="pill-neutral"/>
-<text x="311.4" y="101.0" class="pt-neutral mono" font-size="11.5">discovery.py</text>
-<rect x="42.0" y="125.5" width="257.3" height="278.5" rx="8" class="inset"/>
-<text x="56.0" y="148.5" class="label-accent" font-size="10.5">WHAT IT DOES</text>
-<text x="56.0" y="171.2" class="t m" font-size="13">Finds, decodes and scans harness</text>
-<text x="56.0" y="190.7" class="t m" font-size="13">recordings into event rows with cites.</text>
-<rect x="311.3" y="125.5" width="257.3" height="278.5" rx="8" class="inset"/>
-<text x="325.3" y="148.5" class="label-accent" font-size="10.5">HOW IT WORKS</text>
-<circle cx="328.3" cy="166.0" r="2.2" class="dot"/>
-<text x="337.3" y="171.2" class="t m" font-size="13">Profiles declare how each harness</text>
-<text x="337.3" y="190.7" class="t m" font-size="13">JSONL becomes events (pi, Codex,</text>
-<text x="337.3" y="210.2" class="t m" font-size="13">Claude Code, dsh, Antigravity).</text>
-<circle cx="328.3" cy="230.5" r="2.2" class="dot"/>
-<text x="337.3" y="235.7" class="t m" font-size="13">dsh <tspan class="c">.jsonl.zstd</tspan> needs a zstd</text>
-<text x="337.3" y="255.2" class="t m" font-size="13">decoder: stdlib on 3.14+, else</text>
-<text x="337.3" y="274.6" class="t m" font-size="13"><tspan class="c">zstandard</tspan> or the <tspan class="c">zstd</tspan> CLI.</text>
-<circle cx="328.3" cy="295.0" r="2.2" class="dot"/>
-<text x="337.3" y="300.1" class="t m" font-size="13">Half the scan goes newest-first,</text>
-<text x="337.3" y="319.6" class="t m" font-size="13">half alternates oldest/newest per</text>
-<text x="337.3" y="339.1" class="t m" font-size="13">harness.</text>
-<circle cx="328.3" cy="359.5" r="2.2" class="dot"/>
-<text x="337.3" y="364.6" class="t m" font-size="13">Malformed or oversized records</text>
-<text x="337.3" y="384.1" class="t m" font-size="13">stay visible as gaps.</text>
-<rect x="580.7" y="125.5" width="257.3" height="278.5" rx="8" class="inset"/>
-<text x="594.7" y="148.5" class="label-accent" font-size="10.5">WHY IT MATTERS</text>
-<text x="594.7" y="171.2" class="t m" font-size="13">Recordings hold what Git cannot:</text>
-<text x="594.7" y="190.7" class="t m" font-size="13">requests, corrections and failed</text>
-<text x="594.7" y="210.2" class="t m" font-size="13">attempts. Bounded scans keep a call</text>
-<text x="594.7" y="229.7" class="t m" font-size="13">fast on large archives.</text>
+<rect x="2.0" y="2.0" width="876.0" height="386.0" rx="12" class="card"/>
+<circle cx="39.0" cy="39.0" r="15" class="num"/>
+<text x="39.0" y="43.5" class="num-t mid" font-size="13">2</text>
+<text x="64.0" y="46.2" class="t" font-size="18"><tspan class="b">inspect &amp; map</tspan></text>
+<rect x="762.8" y="27.0" width="93.2" height="24.0" rx="12.0" class="pill-teal"/>
+<text x="772.8" y="42.5" class="pt-teal mono" font-size="12">Code graph</text>
+<rect x="24.0" y="68.0" width="41.0" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="34.0" y="83.0" class="pt-neutral mono" font-size="11.5">map</text>
+<rect x="73.0" y="68.0" width="48.1" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="83.0" y="83.0" class="pt-neutral mono" font-size="11.5">find</text>
+<rect x="129.1" y="68.0" width="69.1" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="139.1" y="83.0" class="pt-neutral mono" font-size="11.5">inspect</text>
+<rect x="206.2" y="68.0" width="76.1" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="216.2" y="83.0" class="pt-neutral mono" font-size="11.5">activity</text>
+<rect x="24.0" y="107.5" width="410.0" height="104.5" rx="8" class="inset"/>
+<text x="38.0" y="130.5" class="label-accent" font-size="10.5">WHAT IT DOES</text>
+<text x="38.0" y="153.2" class="t m" font-size="13">Captures a repo's files, symbols, imports, and tests into a</text>
+<text x="38.0" y="172.7" class="t m" font-size="13">cached graph to show what a change could affect.</text>
+<rect x="446.0" y="107.5" width="410.0" height="104.5" rx="8" class="inset"/>
+<text x="460.0" y="130.5" class="label-accent" font-size="10.5">WHY IT MATTERS</text>
+<text x="460.0" y="153.2" class="t m" font-size="13">Before editing an unfamiliar module or weakening a failing test,</text>
+<text x="460.0" y="172.7" class="t m" font-size="13">an agent needs to see its callers, tests, and past scars in one</text>
+<text x="460.0" y="192.2" class="t m" font-size="13">view.</text>
+<rect x="24.0" y="224.0" width="832.0" height="142.0" rx="8" class="inset"/>
+<text x="38.0" y="247.0" class="label-accent" font-size="10.5">HOW IT WORKS</text>
+<circle cx="41.0" cy="264.5" r="2.2" class="dot"/>
+<text x="50.0" y="269.6" class="t m" font-size="13">Parses Python with the stdlib AST; optional <tspan class="c">requirements.txt</tspan> adds tree-sitter for Rust, Go, TS/JS, and shell.</text>
+<circle cx="41.0" cy="290.0" r="2.2" class="dot"/>
+<text x="50.0" y="295.1" class="t m" font-size="13">Caches one source snapshot per repo in <tspan class="c">~/.cache/remember</tspan> and refreshes it when files change.</text>
+<circle cx="41.0" cy="315.5" r="2.2" class="dot"/>
+<text x="50.0" y="320.6" class="t m" font-size="13"><tspan class="c">inspect</tspan> combines source impact, callers, test candidates, and recorded history for one target.</text>
+<circle cx="41.0" cy="341.0" r="2.2" class="dot"/>
+<text x="50.0" y="346.1" class="t m" font-size="13">Missing parsers or edges are reported as <tspan class="c">gaps</tspan> rather than silently treated as safe.</text>
 </svg>

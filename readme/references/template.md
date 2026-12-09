@@ -69,9 +69,9 @@ Explainer rendered as GitHub-safe SVG cards (hero, how it works, key terms, part
 | Section | Source field | Rule |
 |---|---|---|
 | Hero | `title`, `tag`, `lead` | Always. What it is, how, one key guarantee. `tag` optional; never `101`. |
-| How it works | `how` | Always. Steps in run order; plain language; `key_idea` = the one insight. |
-| Key terms | `terms` | Always. Noun labels; unpack concepts the parts rely on. |
-| The parts | `parts.items` | Always. One card per real module; `file` must exist. |
+| How it works | `how` | Optional (`null` to omit). Steps in run order; plain language; `key_idea` = the one insight. |
+| Key terms | `terms` | Optional (`null` to omit). Noun labels; unpack concepts the parts rely on. |
+| The parts | `parts.items` | Always. One card per real module; `file` must exist. Optional `badge` overrides the teal pill text. |
 | What you get | `output` | Optional. Table of what the user/system ends up with. |
 | Quick reference | `reference.tables` | Optional. Triggers, defaults, commands, config, env vars. |
 | Design principles | `principles` | Optional. Rules enforced by code/tests; `tag` = invariant id or short label. |

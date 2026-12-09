@@ -33,11 +33,19 @@ class SvgcardsTest(unittest.TestCase):
 
     def test_optional_sections(self):
         ex = spec()
-        for k in ('output', 'reference', 'principles'):
+        for k in ('how', 'terms', 'output', 'reference', 'principles'):
             ex[k] = None
         self.assertEqual(svgcards.validate(ex), [])
         names = [s['name'] for s in svgcards.sections(ex)]
-        self.assertEqual(names, ['hero', 'how', 'terms', 'part-1', 'part-2'])
+        self.assertEqual(names, ['hero', 'part-1', 'part-2'])
+
+    def test_part_badge_overrides_file_pill(self):
+        ex = spec()
+        ex['parts']['items'][0]['badge'] = 'Guardrails'
+        self.assertEqual(svgcards.validate(ex), [])
+        part1 = next(s for s in svgcards.sections(ex) if s['name'] == 'part-1')
+        self.assertIn('>Guardrails<', part1['svg'])
+        self.assertIn('Source: scripts/readmeflow.py', part1['svg'])
 
     def test_sections_are_valid_ascii_svg(self):
         for s in svgcards.sections(spec()):

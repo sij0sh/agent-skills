@@ -1,14 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 310" width="100%" role="img" aria-labelledby="t d">
-<title id="t">Versus methodology skills</title>
-<desc id="d">Versus methodology skills
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 309" width="100%" role="img" aria-labelledby="t d">
+<title id="t">Script-backed vs. prompt-only skills</title>
+<desc id="d">Script-backed vs. prompt-only skills
 
- Dimension  Typical methodology skill  These skills 
+ Aspect  Prompt-only skill  These skills 
 ---------
- Invocation  Automatic, broad trigger  Explicit command, or conditional with a skip rule 
- Authority  Model follows prose  Script checks facts; model supplies judgment 
- State  Plans, notes, memory files  Derived views or ephemeral run state 
- Failure mode  Model argues it complied  Check fails, or evidence is labeled partial 
- Context cost  Large, loaded whenever triggered  Thin SKILL.md; details on demand</desc>
+ How it runs  Agent reads long prose and tries to comply  Agent calls Python scripts that check facts and gate progress 
+ State  Hand-maintained notes or memory files that drift  Rebuilt on demand from code, Git, logs, or a temp brief 
+ Missing checks  Agent guesses or quietly skips them  Script fails or marks them na, partial, or untested 
+ Context cost  Large prompt loaded on every matching turn  Short SKILL.md; scripts and details load only when called</desc>
 <style>
 .card{fill:#ffffff;stroke:#e5e7eb}
 .inset{fill:#f0f2f6}
@@ -80,29 +79,27 @@
 }
 @media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}
 </style>
-<rect x="2.0" y="2.0" width="876.0" height="305.7" rx="12" class="card"/>
-<text x="22.0" y="38.8" class="t" font-size="16"><tspan class="b">Versus methodology skills</tspan></text>
+<rect x="2.0" y="2.0" width="876.0" height="305.2" rx="12" class="card"/>
+<text x="22.0" y="38.8" class="t" font-size="16"><tspan class="b">Script-backed vs. prompt-only skills</tspan></text>
 <rect x="22.0" y="54.8" width="836.0" height="35.4" rx="6" class="inset"/>
-<text x="32.0" y="76.3" class="th" font-size="11">DIMENSION</text>
-<text x="202.0" y="76.3" class="th" font-size="11">TYPICAL METHODOLOGY SKILL</text>
-<text x="503.1" y="76.3" class="th" font-size="11">THESE SKILLS</text>
-<text x="32.0" y="113.8" class="t" font-size="13">Invocation</text>
-<text x="202.0" y="113.8" class="t" font-size="13">Automatic, broad trigger</text>
-<text x="503.1" y="113.8" class="t" font-size="13">Explicit command, or conditional with a skip rule</text>
-<line x1="22.0" y1="129.7" x2="858.0" y2="129.7" class="rule"/>
-<text x="32.0" y="153.3" class="t" font-size="13">Authority</text>
-<text x="202.0" y="153.3" class="t" font-size="13">Model follows prose</text>
-<text x="503.1" y="153.3" class="t" font-size="13">Script checks facts; model supplies judgment</text>
-<line x1="22.0" y1="169.2" x2="858.0" y2="169.2" class="rule"/>
-<text x="32.0" y="192.8" class="t" font-size="13">State</text>
-<text x="202.0" y="192.8" class="t" font-size="13">Plans, notes, memory files</text>
-<text x="503.1" y="192.8" class="t" font-size="13">Derived views or ephemeral run state</text>
-<line x1="22.0" y1="208.7" x2="858.0" y2="208.7" class="rule"/>
-<text x="32.0" y="232.3" class="t" font-size="13">Failure mode</text>
-<text x="202.0" y="232.3" class="t" font-size="13">Model argues it complied</text>
-<text x="503.1" y="232.3" class="t" font-size="13">Check fails, or evidence is labeled partial</text>
-<line x1="22.0" y1="248.2" x2="858.0" y2="248.2" class="rule"/>
-<text x="32.0" y="271.8" class="t" font-size="13">Context cost</text>
-<text x="202.0" y="271.8" class="t" font-size="13">Large, loaded whenever triggered</text>
-<text x="503.1" y="271.8" class="t" font-size="13">Thin <tspan class="c">SKILL.md</tspan>; details on demand</text>
+<text x="32.0" y="76.3" class="th" font-size="11">ASPECT</text>
+<text x="168.9" y="76.3" class="th" font-size="11">PROMPT-ONLY SKILL</text>
+<text x="506.4" y="76.3" class="th" font-size="11">THESE SKILLS</text>
+<text x="32.0" y="113.8" class="t" font-size="13">How it runs</text>
+<text x="168.9" y="113.8" class="t" font-size="13">Agent reads long prose and tries to comply</text>
+<text x="506.4" y="113.8" class="t" font-size="13">Agent calls Python scripts that check facts and gate</text>
+<text x="506.4" y="133.3" class="t" font-size="13">progress</text>
+<line x1="22.0" y1="149.2" x2="858.0" y2="149.2" class="rule"/>
+<text x="32.0" y="172.8" class="t" font-size="13">State</text>
+<text x="168.9" y="172.8" class="t" font-size="13">Hand-maintained notes or memory files that drift</text>
+<text x="506.4" y="172.8" class="t" font-size="13">Rebuilt on demand from code, Git, logs, or a temp brief</text>
+<line x1="22.0" y1="188.7" x2="858.0" y2="188.7" class="rule"/>
+<text x="32.0" y="212.3" class="t" font-size="13">Missing checks</text>
+<text x="168.9" y="212.3" class="t" font-size="13">Agent guesses or quietly skips them</text>
+<text x="506.4" y="212.3" class="t" font-size="13">Script fails or marks them <tspan class="c">na</tspan>, <tspan class="c">partial</tspan>, or <tspan class="c">untested</tspan></text>
+<line x1="22.0" y1="228.2" x2="858.0" y2="228.2" class="rule"/>
+<text x="32.0" y="251.8" class="t" font-size="13">Context cost</text>
+<text x="168.9" y="251.8" class="t" font-size="13">Large prompt loaded on every matching turn</text>
+<text x="506.4" y="251.8" class="t" font-size="13">Short <tspan class="c">SKILL.md</tspan>; scripts and details load only when</text>
+<text x="506.4" y="271.4" class="t" font-size="13">called</text>
 </svg>

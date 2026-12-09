@@ -1,20 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 370" width="100%" role="img" aria-labelledby="t d">
-<title id="t">1. Workflow state machine</title>
-<desc id="d">1. Workflow state machine
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 390" width="100%" role="img" aria-labelledby="t d">
+<title id="t">1. readmeflow.py</title>
+<desc id="d">1. readmeflow.py (Step gate)
 
 Source: scripts/readmeflow.py
-Touches: start, status, done, --root, workflow.json, brief.json
+Touches: start, status, done, --root, brief.json
 
-What it does. Drives a run step by step. On done it runs the step's check before moving on.
+What it does. Drives a README run one step at a time and blocks progress until the current step's checks pass.
 
-Why it matters. An agent left alone declares victory early. Hard checks turn "done" into something testable.
+Why it matters. Agents routinely declare a doc finished without checking paths or commands. Hard step gates turn done into something testable.
 
 How it works.
 
-- Fixed order: inspect, outline, render, draft, verify.
-- start writes a brief skeleton in an OS temp dir.
-- Each check names every missing field at once.
-- Non-ASCII characters in the brief are listed and refused.</desc>
+- Enforces five steps in order: inspect, outline, render, draft, and verify.
+- Stores run state and the temporary brief.json in the OS temp dir, never in your repo.
+- Validates field length caps, ASCII-only text, existing part file paths, and verbatim commands.
+- Deletes the temp run directory automatically when verify passes.</desc>
 <style>
 .card{fill:#ffffff;stroke:#e5e7eb}
 .inset{fill:#f0f2f6}
@@ -86,12 +86,12 @@ How it works.
 }
 @media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}
 </style>
-<rect x="2.0" y="2.0" width="876.0" height="366.5" rx="12" class="card"/>
+<rect x="2.0" y="2.0" width="876.0" height="386.0" rx="12" class="card"/>
 <circle cx="39.0" cy="39.0" r="15" class="num"/>
 <text x="39.0" y="43.5" class="num-t mid" font-size="13">1</text>
-<text x="64.0" y="46.2" class="t" font-size="18"><tspan class="b">Workflow state machine</tspan></text>
-<rect x="682.3" y="27.0" width="173.7" height="24.0" rx="12.0" class="pill-teal"/>
-<text x="692.3" y="42.5" class="pt-teal mono" font-size="12">scripts/readmeflow.py</text>
+<text x="64.0" y="46.2" class="t" font-size="18"><tspan class="b">readmeflow.py</tspan></text>
+<rect x="770.1" y="27.0" width="85.9" height="24.0" rx="12.0" class="pill-teal"/>
+<text x="780.1" y="42.5" class="pt-teal mono" font-size="12">Step gate</text>
 <rect x="24.0" y="68.0" width="55.1" height="23.5" rx="11.75" class="pill-neutral"/>
 <text x="34.0" y="83.0" class="pt-neutral mono" font-size="11.5">start</text>
 <rect x="87.1" y="68.0" width="62.1" height="23.5" rx="11.75" class="pill-neutral"/>
@@ -100,26 +100,25 @@ How it works.
 <text x="167.2" y="83.0" class="pt-neutral mono" font-size="11.5">done</text>
 <rect x="213.2" y="68.0" width="62.1" height="23.5" rx="11.75" class="pill-neutral"/>
 <text x="223.2" y="83.0" class="pt-neutral mono" font-size="11.5">--root</text>
-<rect x="283.3" y="68.0" width="111.2" height="23.5" rx="11.75" class="pill-neutral"/>
-<text x="293.3" y="83.0" class="pt-neutral mono" font-size="11.5">workflow.json</text>
-<rect x="402.5" y="68.0" width="90.1" height="23.5" rx="11.75" class="pill-neutral"/>
-<text x="412.5" y="83.0" class="pt-neutral mono" font-size="11.5">brief.json</text>
-<rect x="24.0" y="107.5" width="410.0" height="85.0" rx="8" class="inset"/>
+<rect x="283.3" y="68.0" width="90.1" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="293.3" y="83.0" class="pt-neutral mono" font-size="11.5">brief.json</text>
+<rect x="24.0" y="107.5" width="410.0" height="104.5" rx="8" class="inset"/>
 <text x="38.0" y="130.5" class="label-accent" font-size="10.5">WHAT IT DOES</text>
-<text x="38.0" y="153.2" class="t m" font-size="13">Drives a run step by step. On <tspan class="c">done</tspan> it runs the step's check</text>
-<text x="38.0" y="172.7" class="t m" font-size="13">before moving on.</text>
-<rect x="446.0" y="107.5" width="410.0" height="85.0" rx="8" class="inset"/>
+<text x="38.0" y="153.2" class="t m" font-size="13">Drives a README run one step at a time and blocks progress</text>
+<text x="38.0" y="172.7" class="t m" font-size="13">until the current step's checks pass.</text>
+<rect x="446.0" y="107.5" width="410.0" height="104.5" rx="8" class="inset"/>
 <text x="460.0" y="130.5" class="label-accent" font-size="10.5">WHY IT MATTERS</text>
-<text x="460.0" y="153.2" class="t m" font-size="13">An agent left alone declares victory early. Hard checks turn</text>
-<text x="460.0" y="172.7" class="t m" font-size="13">"done" into something testable.</text>
-<rect x="24.0" y="204.5" width="832.0" height="142.0" rx="8" class="inset"/>
-<text x="38.0" y="227.5" class="label-accent" font-size="10.5">HOW IT WORKS</text>
-<circle cx="41.0" cy="245.0" r="2.2" class="dot"/>
-<text x="50.0" y="250.2" class="t m" font-size="13">Fixed order: inspect, outline, render, draft, verify.</text>
-<circle cx="41.0" cy="270.5" r="2.2" class="dot"/>
-<text x="50.0" y="275.6" class="t m" font-size="13"><tspan class="c">start</tspan> writes a brief skeleton in an OS temp dir.</text>
-<circle cx="41.0" cy="296.0" r="2.2" class="dot"/>
-<text x="50.0" y="301.1" class="t m" font-size="13">Each check names every missing field at once.</text>
-<circle cx="41.0" cy="321.5" r="2.2" class="dot"/>
-<text x="50.0" y="326.6" class="t m" font-size="13">Non-ASCII characters in the brief are listed and refused.</text>
+<text x="460.0" y="153.2" class="t m" font-size="13">Agents routinely declare a doc finished without checking paths</text>
+<text x="460.0" y="172.7" class="t m" font-size="13">or commands. Hard step gates turn done into something</text>
+<text x="460.0" y="192.2" class="t m" font-size="13">testable.</text>
+<rect x="24.0" y="224.0" width="832.0" height="142.0" rx="8" class="inset"/>
+<text x="38.0" y="247.0" class="label-accent" font-size="10.5">HOW IT WORKS</text>
+<circle cx="41.0" cy="264.5" r="2.2" class="dot"/>
+<text x="50.0" y="269.6" class="t m" font-size="13">Enforces five steps in order: <tspan class="c">inspect</tspan>, <tspan class="c">outline</tspan>, <tspan class="c">render</tspan>, <tspan class="c">draft</tspan>, and <tspan class="c">verify</tspan>.</text>
+<circle cx="41.0" cy="290.0" r="2.2" class="dot"/>
+<text x="50.0" y="295.1" class="t m" font-size="13">Stores run state and the temporary <tspan class="c">brief.json</tspan> in the OS temp dir, never in your repo.</text>
+<circle cx="41.0" cy="315.5" r="2.2" class="dot"/>
+<text x="50.0" y="320.6" class="t m" font-size="13">Validates field length caps, ASCII-only text, existing part file paths, and verbatim commands.</text>
+<circle cx="41.0" cy="341.0" r="2.2" class="dot"/>
+<text x="50.0" y="346.1" class="t m" font-size="13">Deletes the temp run directory automatically when <tspan class="c">verify</tspan> passes.</text>
 </svg>

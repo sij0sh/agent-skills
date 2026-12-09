@@ -1,11 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 365" width="100%" role="img" aria-labelledby="t d">
-<title id="t">Key terms</title>
-<desc id="d">- Skill A folder with a SKILL.md that a harness such as Claude Code or Pi loads on demand. Its scripts and references load only when needed.
-- Explicit invocation disable-model-invocation: true in SKILL.md. The skill runs only when the user calls it, so it never hijacks an unrelated task.
-- Derived view Output rebuilt from current inputs on every call: check results, maps, evidence tables, SVG cards. Never edited by hand.
-- Conviction One of foundation's seven guardrails. It passes only when a real command or config is wired; presence alone fails.
-- Lead A piece of evidence remember returns with a ref. A lead is a claim to check against current source, not a rule.
-- Step check Code that runs when readme's agent says done. It advances the workflow or names what is still missing.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 116" width="100%" role="img" aria-labelledby="t d">
+<title id="t">1. Install</title>
+<desc id="d">1. Install
+
+Clone the monorepo once and symlink remember where your harness discovers skills. Optional tree-sitter and ML extras live in requirements.txt and requirements-ml.txt.
+
+git clone git@github.com:sij0sh/agent-skills.git
+cd agent-skills
+ln -s "$PWD/remember" ~/.agents/skills/remember
+ln -s "$PWD/remember" ~/.claude/skills/remember</desc>
 <style>
 .card{fill:#ffffff;stroke:#e5e7eb}
 .inset{fill:#f0f2f6}
@@ -77,30 +79,16 @@
 }
 @media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}
 </style>
-<rect x="2.0" y="2.0" width="431.0" height="125.0" rx="12" class="card"/>
-<text x="20.0" y="35.8" class="t" font-size="15"><tspan class="b">Skill</tspan></text>
-<text x="20.0" y="60.4" class="t m" font-size="13.5">A folder with a <tspan class="c">SKILL.md</tspan> that a harness such as Claude Code</text>
-<text x="20.0" y="81.3" class="t m" font-size="13.5">or Pi loads on demand. Its scripts and references load only</text>
-<text x="20.0" y="102.3" class="t m" font-size="13.5">when needed.</text>
-<rect x="447.0" y="2.0" width="431.0" height="125.0" rx="12" class="card"/>
-<text x="465.0" y="35.8" class="t" font-size="15"><tspan class="b">Explicit invocation</tspan></text>
-<text x="465.0" y="60.4" class="t m" font-size="13.5"><tspan class="c">disable-model-invocation: true</tspan> in <tspan class="c">SKILL.md</tspan>. The skill</text>
-<text x="465.0" y="81.3" class="t m" font-size="13.5">runs only when the user calls it, so it never hijacks an</text>
-<text x="465.0" y="102.3" class="t m" font-size="13.5">unrelated task.</text>
-<rect x="2.0" y="141.0" width="431.0" height="104.1" rx="12" class="card"/>
-<text x="20.0" y="174.8" class="t" font-size="15"><tspan class="b">Derived view</tspan></text>
-<text x="20.0" y="199.5" class="t m" font-size="13.5">Output rebuilt from current inputs on every call: check results,</text>
-<text x="20.0" y="220.4" class="t m" font-size="13.5">maps, evidence tables, SVG cards. Never edited by hand.</text>
-<rect x="447.0" y="141.0" width="431.0" height="104.1" rx="12" class="card"/>
-<text x="465.0" y="174.8" class="t" font-size="15"><tspan class="b">Conviction</tspan></text>
-<text x="465.0" y="199.5" class="t m" font-size="13.5">One of foundation's seven guardrails. It passes only when a</text>
-<text x="465.0" y="220.4" class="t m" font-size="13.5">real command or config is wired; presence alone fails.</text>
-<rect x="2.0" y="259.1" width="431.0" height="104.1" rx="12" class="card"/>
-<text x="20.0" y="292.9" class="t" font-size="15"><tspan class="b">Lead</tspan></text>
-<text x="20.0" y="317.6" class="t m" font-size="13.5">A piece of evidence remember returns with a ref. A lead is a</text>
-<text x="20.0" y="338.5" class="t m" font-size="13.5">claim to check against current source, not a rule.</text>
-<rect x="447.0" y="259.1" width="431.0" height="104.1" rx="12" class="card"/>
-<text x="465.0" y="292.9" class="t" font-size="15"><tspan class="b">Step check</tspan></text>
-<text x="465.0" y="317.6" class="t m" font-size="13.5">Code that runs when readme's agent says <tspan class="c">done</tspan>. It advances</text>
-<text x="465.0" y="338.5" class="t m" font-size="13.5">the workflow or names what is still missing.</text>
+<rect x="2.0" y="2.0" width="876.0" height="112.5" rx="12" class="card"/>
+<defs><clipPath id="clip1"><rect x="2.0" y="2.0" width="876.0" height="112.5" rx="12"/></clipPath></defs>
+<rect x="2.0" y="2.0" width="4" height="112.5" class="bar-accent" clip-path="url(#clip1)"/>
+<circle cx="33.0" cy="33.0" r="13" class="num"/>
+<text x="33.0" y="37.5" class="num-t mid" font-size="12">1</text>
+<text x="56.0" y="39.8" class="t" font-size="16"><tspan class="b">Install</tspan></text>
+<rect x="786.3" y="21.5" width="73.7" height="23.0" rx="11.5" class="pill-amber"/>
+<text x="796.3" y="36.0" class="pt-amber mono" font-size="11">untested</text>
+<rect x="624.1" y="21.5" width="154.2" height="23.0" rx="11.5" class="pill-neutral"/>
+<text x="634.1" y="36.0" class="pt-neutral mono" font-size="11">Python 3.11+ and Git</text>
+<text x="20.0" y="70.2" class="t m" font-size="13.5">Clone the monorepo once and symlink remember where your harness discovers skills. Optional tree-sitter and ML extras live in</text>
+<text x="20.0" y="90.4" class="t m" font-size="13.5">requirements.txt and requirements-ml.txt.</text>
 </svg>

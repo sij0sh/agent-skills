@@ -1,20 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 370" width="100%" role="img" aria-labelledby="t d">
-<title id="t">2. Session evidence</title>
-<desc id="d">2. Session evidence
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 390" width="100%" role="img" aria-labelledby="t d">
+<title id="t">2. remember</title>
+<desc id="d">2. remember (Agent memory)
 
 Source: remember
-Touches: investigate, trace, inspect, query, signals
+Touches: investigate, inspect, trace, show, query
 
-What it does. Recovers pitfalls, invariants, task state, and decisions from source, Git, and past agent sessions.
+What it does. Searches your current code, Git history, and past agent chat logs to recover why code is written the way it is.
 
-Why it matters. The reason for a workaround often lives in a past chat. Without it, the next agent deletes the scar or repeats the failure.
+Why it matters. The reason behind a tricky fix or rule often lives in an old chat or commit. Without it, a fresh agent deletes the workaround or repeats the same mistake.
 
 How it works.
 
-- Builds a per-call SQLite view over source graph, commits, and recordings.
-- Reads Claude Code, Pi, Codex, and other harness recordings.
-- Each view reports leads_found, none_found_in_scanned_scope, not_searched or unavailable.
-- Writes nothing into the repo; caches live under ~/.cache/remember.</desc>
+- Reads local session logs from Claude Code, Pi, Codex, and similar harnesses alongside Git and source files.
+- Builds a queryable SQLite view on demand instead of keeping a stale memory file that agents forget to update.
+- Returns evidence leads with exact commit SHAs and session refs so the agent checks facts against current code.
+- Writes nothing into your repo; local caches stay in ~/.cache/remember.</desc>
 <style>
 .card{fill:#ffffff;stroke:#e5e7eb}
 .inset{fill:#f0f2f6}
@@ -86,38 +86,39 @@ How it works.
 }
 @media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}
 </style>
-<rect x="2.0" y="2.0" width="876.0" height="366.5" rx="12" class="card"/>
+<rect x="2.0" y="2.0" width="876.0" height="386.0" rx="12" class="card"/>
 <circle cx="39.0" cy="39.0" r="15" class="num"/>
 <text x="39.0" y="43.5" class="num-t mid" font-size="13">2</text>
-<text x="64.0" y="46.2" class="t" font-size="18"><tspan class="b">Session evidence</tspan></text>
-<rect x="777.4" y="27.0" width="78.6" height="24.0" rx="12.0" class="pill-teal"/>
-<text x="787.4" y="42.5" class="pt-teal mono" font-size="12">remember</text>
+<text x="64.0" y="46.2" class="t" font-size="18"><tspan class="b">remember</tspan></text>
+<rect x="748.2" y="27.0" width="107.8" height="24.0" rx="12.0" class="pill-teal"/>
+<text x="758.2" y="42.5" class="pt-teal mono" font-size="12">Agent memory</text>
 <rect x="24.0" y="68.0" width="97.2" height="23.5" rx="11.75" class="pill-neutral"/>
 <text x="34.0" y="83.0" class="pt-neutral mono" font-size="11.5">investigate</text>
-<rect x="129.2" y="68.0" width="55.1" height="23.5" rx="11.75" class="pill-neutral"/>
-<text x="139.2" y="83.0" class="pt-neutral mono" font-size="11.5">trace</text>
-<rect x="192.2" y="68.0" width="69.1" height="23.5" rx="11.75" class="pill-neutral"/>
-<text x="202.2" y="83.0" class="pt-neutral mono" font-size="11.5">inspect</text>
-<rect x="269.3" y="68.0" width="55.1" height="23.5" rx="11.75" class="pill-neutral"/>
-<text x="279.3" y="83.0" class="pt-neutral mono" font-size="11.5">query</text>
-<rect x="332.4" y="68.0" width="69.1" height="23.5" rx="11.75" class="pill-neutral"/>
-<text x="342.4" y="83.0" class="pt-neutral mono" font-size="11.5">signals</text>
-<rect x="24.0" y="107.5" width="410.0" height="85.0" rx="8" class="inset"/>
+<rect x="129.2" y="68.0" width="69.1" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="139.2" y="83.0" class="pt-neutral mono" font-size="11.5">inspect</text>
+<rect x="206.3" y="68.0" width="55.1" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="216.3" y="83.0" class="pt-neutral mono" font-size="11.5">trace</text>
+<rect x="269.3" y="68.0" width="48.1" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="279.3" y="83.0" class="pt-neutral mono" font-size="11.5">show</text>
+<rect x="325.4" y="68.0" width="55.1" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="335.4" y="83.0" class="pt-neutral mono" font-size="11.5">query</text>
+<rect x="24.0" y="107.5" width="410.0" height="104.5" rx="8" class="inset"/>
 <text x="38.0" y="130.5" class="label-accent" font-size="10.5">WHAT IT DOES</text>
-<text x="38.0" y="153.2" class="t m" font-size="13">Recovers pitfalls, invariants, task state, and decisions from</text>
-<text x="38.0" y="172.7" class="t m" font-size="13">source, Git, and past agent sessions.</text>
-<rect x="446.0" y="107.5" width="410.0" height="85.0" rx="8" class="inset"/>
+<text x="38.0" y="153.2" class="t m" font-size="13">Searches your current code, Git history, and past agent chat</text>
+<text x="38.0" y="172.7" class="t m" font-size="13">logs to recover why code is written the way it is.</text>
+<rect x="446.0" y="107.5" width="410.0" height="104.5" rx="8" class="inset"/>
 <text x="460.0" y="130.5" class="label-accent" font-size="10.5">WHY IT MATTERS</text>
-<text x="460.0" y="153.2" class="t m" font-size="13">The reason for a workaround often lives in a past chat. Without</text>
-<text x="460.0" y="172.7" class="t m" font-size="13">it, the next agent deletes the scar or repeats the failure.</text>
-<rect x="24.0" y="204.5" width="832.0" height="142.0" rx="8" class="inset"/>
-<text x="38.0" y="227.5" class="label-accent" font-size="10.5">HOW IT WORKS</text>
-<circle cx="41.0" cy="245.0" r="2.2" class="dot"/>
-<text x="50.0" y="250.2" class="t m" font-size="13">Builds a per-call SQLite view over source graph, commits, and recordings.</text>
-<circle cx="41.0" cy="270.5" r="2.2" class="dot"/>
-<text x="50.0" y="275.6" class="t m" font-size="13">Reads Claude Code, Pi, Codex, and other harness recordings.</text>
-<circle cx="41.0" cy="296.0" r="2.2" class="dot"/>
-<text x="50.0" y="301.1" class="t m" font-size="13">Each view reports <tspan class="c">leads_found</tspan>, <tspan class="c">none_found_in_scanned_scope</tspan>, <tspan class="c">not_searched</tspan> or <tspan class="c">unavailable</tspan>.</text>
-<circle cx="41.0" cy="321.5" r="2.2" class="dot"/>
-<text x="50.0" y="326.6" class="t m" font-size="13">Writes nothing into the repo; caches live under <tspan class="c">~/.cache/remember</tspan>.</text>
+<text x="460.0" y="153.2" class="t m" font-size="13">The reason behind a tricky fix or rule often lives in an old chat</text>
+<text x="460.0" y="172.7" class="t m" font-size="13">or commit. Without it, a fresh agent deletes the workaround or</text>
+<text x="460.0" y="192.2" class="t m" font-size="13">repeats the same mistake.</text>
+<rect x="24.0" y="224.0" width="832.0" height="142.0" rx="8" class="inset"/>
+<text x="38.0" y="247.0" class="label-accent" font-size="10.5">HOW IT WORKS</text>
+<circle cx="41.0" cy="264.5" r="2.2" class="dot"/>
+<text x="50.0" y="269.6" class="t m" font-size="13">Reads local session logs from Claude Code, Pi, Codex, and similar harnesses alongside Git and source files.</text>
+<circle cx="41.0" cy="290.0" r="2.2" class="dot"/>
+<text x="50.0" y="295.1" class="t m" font-size="13">Builds a queryable SQLite view on demand instead of keeping a stale memory file that agents forget to update.</text>
+<circle cx="41.0" cy="315.5" r="2.2" class="dot"/>
+<text x="50.0" y="320.6" class="t m" font-size="13">Returns evidence leads with exact commit SHAs and session refs so the agent checks facts against current code.</text>
+<circle cx="41.0" cy="341.0" r="2.2" class="dot"/>
+<text x="50.0" y="346.1" class="t m" font-size="13">Writes nothing into your repo; local caches stay in <tspan class="c">~/.cache/remember</tspan>.</text>
 </svg>

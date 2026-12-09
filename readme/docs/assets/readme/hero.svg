@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 258" width="100%" role="img" aria-labelledby="t d">
-<title id="t">The readme skill: brief, cards, and checks</title>
+<title id="t">readme: script-gated README writer with SVG cards</title>
 <desc id="d">Agent skill
 
- The readme skill: brief, cards, and checks
+ readme: script-gated README writer with SVG cards
 
-readme is an agent skill that writes a project's README.md. Each section renders as an SVG card that keeps its design on GitHub.
+Left to themselves, coding agents invent commands, skip verification, and produce generic READMEs. readme drives the agent through a five-step pipeline and renders each section as a GitHub-safe light/dark SVG card.
 
-The agent never decides when it is finished. A script hands out one step at a time and refuses to advance until that step's check passes.</desc>
+The agent never decides when it is done. A Python script checks every step, refuses to advance on missing files or stale cards, and marks any unrun command as untested.</desc>
 <style>
 .card{fill:#ffffff;stroke:#e5e7eb}
 .inset{fill:#f0f2f6}
@@ -83,9 +83,9 @@ The agent never decides when it is finished. A script hands out one step at a ti
 <rect x="2.0" y="2.0" width="876.0" height="5" class="bar-accent" clip-path="url(#clip1)"/>
 <rect x="30.0" y="34.0" width="108.0" height="23.0" rx="11.5" class="pill-accent"/>
 <text x="40.0" y="48.5" class="pt-accent up" font-size="11">AGENT SKILL</text>
-<text x="30.0" y="100.5" class="t h1" font-size="30"><tspan class="b">The readme skill: brief, cards, and checks</tspan></text>
-<text x="30.0" y="135.3" class="t m" font-size="15.5"><tspan class="b">readme</tspan> is an agent skill that writes a project's <tspan class="c">README.md</tspan>. Each section renders as an SVG card that keeps its</text>
-<text x="30.0" y="160.1" class="t m" font-size="15.5">design on GitHub.</text>
-<text x="30.0" y="194.9" class="t m" font-size="15.5">The agent never decides when it is finished. A script hands out one step at a time and refuses to advance until</text>
-<text x="30.0" y="219.7" class="t m" font-size="15.5">that step's check passes.</text>
+<text x="30.0" y="100.5" class="t h1" font-size="30"><tspan class="b">readme: script-gated README writer with SVG cards</tspan></text>
+<text x="30.0" y="135.3" class="t m" font-size="15.5">Left to themselves, coding agents invent commands, skip verification, and produce generic READMEs. <tspan class="b">readme</tspan></text>
+<text x="30.0" y="160.1" class="t m" font-size="15.5">drives the agent through a five-step pipeline and renders each section as a GitHub-safe light/dark SVG card.</text>
+<text x="30.0" y="194.9" class="t m" font-size="15.5">The agent never decides when it is done. A Python script checks every step, refuses to advance on missing files</text>
+<text x="30.0" y="219.7" class="t m" font-size="15.5">or stale cards, and marks any unrun command as <tspan class="c">untested</tspan>.</text>
 </svg>

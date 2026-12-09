@@ -1,20 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 370" width="100%" role="img" aria-labelledby="t d">
-<title id="t">3. Writing references</title>
-<desc id="d">3. Writing references
+<title id="t">3. references/</title>
+<desc id="d">3. references/ (Writing guides)
 
 Source: references
 Touches: template.md, style.md, design.md, examples.md
 
-What it does. What the agent reads before it writes: section order, voice, card catalogue with caps, and examples.
+What it does. The writing and layout rules the agent reads before filling the brief: section order, plain voice, caps, and examples.
 
-Why it matters. Checks catch missing fields, not weak writing. The references set the bar for the text itself.
+Why it matters. Scripts catch missing fields and broken links, not unclear writing. The references set the bar for plain, fresh-eyes prose.
 
 How it works.
 
-- template.md: section order and the brief field behind each.
-- style.md: plain voice, What/How/Why, max ~20 words per sentence.
-- design.md: colours, components, caps, GitHub SVG limits.
-- examples.md: weak and better versions of each field.</desc>
+- template.md defines section order and which sections are optional.
+- style.md enforces plain language, short sentences, and What/How/Why cards.
+- design.md documents the card catalogue, character caps, and GitHub SVG rules.
+- examples.md contrasts weak and strong wording for each field.</desc>
 <style>
 .card{fill:#ffffff;stroke:#e5e7eb}
 .inset{fill:#f0f2f6}
@@ -89,9 +89,9 @@ How it works.
 <rect x="2.0" y="2.0" width="876.0" height="366.5" rx="12" class="card"/>
 <circle cx="39.0" cy="39.0" r="15" class="num"/>
 <text x="39.0" y="43.5" class="num-t mid" font-size="13">3</text>
-<text x="64.0" y="46.2" class="t" font-size="18"><tspan class="b">Writing references</tspan></text>
-<rect x="762.8" y="27.0" width="93.2" height="24.0" rx="12.0" class="pill-teal"/>
-<text x="772.8" y="42.5" class="pt-teal mono" font-size="12">references</text>
+<text x="64.0" y="46.2" class="t" font-size="18"><tspan class="b">references/</tspan></text>
+<rect x="733.5" y="27.0" width="122.5" height="24.0" rx="12.0" class="pill-teal"/>
+<text x="743.5" y="42.5" class="pt-teal mono" font-size="12">Writing guides</text>
 <rect x="24.0" y="68.0" width="97.2" height="23.5" rx="11.75" class="pill-neutral"/>
 <text x="34.0" y="83.0" class="pt-neutral mono" font-size="11.5">template.md</text>
 <rect x="129.2" y="68.0" width="76.1" height="23.5" rx="11.75" class="pill-neutral"/>
@@ -102,20 +102,20 @@ How it works.
 <text x="314.4" y="83.0" class="pt-neutral mono" font-size="11.5">examples.md</text>
 <rect x="24.0" y="107.5" width="410.0" height="85.0" rx="8" class="inset"/>
 <text x="38.0" y="130.5" class="label-accent" font-size="10.5">WHAT IT DOES</text>
-<text x="38.0" y="153.2" class="t m" font-size="13">What the agent reads before it writes: section order, voice,</text>
-<text x="38.0" y="172.7" class="t m" font-size="13">card catalogue with caps, and examples.</text>
+<text x="38.0" y="153.2" class="t m" font-size="13">The writing and layout rules the agent reads before filling the</text>
+<text x="38.0" y="172.7" class="t m" font-size="13">brief: section order, plain voice, caps, and examples.</text>
 <rect x="446.0" y="107.5" width="410.0" height="85.0" rx="8" class="inset"/>
 <text x="460.0" y="130.5" class="label-accent" font-size="10.5">WHY IT MATTERS</text>
-<text x="460.0" y="153.2" class="t m" font-size="13">Checks catch missing fields, not weak writing. The references</text>
-<text x="460.0" y="172.7" class="t m" font-size="13">set the bar for the text itself.</text>
+<text x="460.0" y="153.2" class="t m" font-size="13">Scripts catch missing fields and broken links, not unclear</text>
+<text x="460.0" y="172.7" class="t m" font-size="13">writing. The references set the bar for plain, fresh-eyes prose.</text>
 <rect x="24.0" y="204.5" width="832.0" height="142.0" rx="8" class="inset"/>
 <text x="38.0" y="227.5" class="label-accent" font-size="10.5">HOW IT WORKS</text>
 <circle cx="41.0" cy="245.0" r="2.2" class="dot"/>
-<text x="50.0" y="250.2" class="t m" font-size="13"><tspan class="c">template.md</tspan>: section order and the brief field behind each.</text>
+<text x="50.0" y="250.2" class="t m" font-size="13"><tspan class="c">template.md</tspan> defines section order and which sections are optional.</text>
 <circle cx="41.0" cy="270.5" r="2.2" class="dot"/>
-<text x="50.0" y="275.6" class="t m" font-size="13"><tspan class="c">style.md</tspan>: plain voice, What/How/Why, max ~20 words per sentence.</text>
+<text x="50.0" y="275.6" class="t m" font-size="13"><tspan class="c">style.md</tspan> enforces plain language, short sentences, and What/How/Why cards.</text>
 <circle cx="41.0" cy="296.0" r="2.2" class="dot"/>
-<text x="50.0" y="301.1" class="t m" font-size="13"><tspan class="c">design.md</tspan>: colours, components, caps, GitHub SVG limits.</text>
+<text x="50.0" y="301.1" class="t m" font-size="13"><tspan class="c">design.md</tspan> documents the card catalogue, character caps, and GitHub SVG rules.</text>
 <circle cx="41.0" cy="321.5" r="2.2" class="dot"/>
-<text x="50.0" y="326.6" class="t m" font-size="13"><tspan class="c">examples.md</tspan>: weak and better versions of each field.</text>
+<text x="50.0" y="326.6" class="t m" font-size="13"><tspan class="c">examples.md</tspan> contrasts weak and strong wording for each field.</text>
 </svg>

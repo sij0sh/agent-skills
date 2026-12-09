@@ -1,59 +1,64 @@
-![foundation: stateless guardrails for agent-built codebases](docs/assets/readme/hero.svg)
+<a><img src="docs/assets/readme/hero.svg" alt="foundation: automated guardrails for agent-built codebases" width="100%"></a>
 
 <p align="center">
 
-[Key terms](#key-terms) - [How it works](#how-it-works) - [The parts](#the-parts) - [Quick reference](#quick-reference) - [Design principles](#design-principles) - [Install](#install) - [Getting started](#getting-started)
+[How it works](#how-it-works) - [The parts](#the-parts) - [Quick reference](#quick-reference) - [Design principles](#design-principles) - [Getting started](#getting-started)
 
 </p>
 
-## Key terms
-
-![Key terms](docs/assets/readme/terms.svg)
-
 ## How it works
 
-![Pipeline: audit -> propose -> wire -> verify](docs/assets/readme/how.svg)
+Every `/foundation` run follows four steps in order.
+
+<a><img src="docs/assets/readme/how.svg" alt="Pipeline: audit -&gt; propose -&gt; wire -&gt; verify" width="100%"></a>
 
 ## The parts
 
-![Part 1: Conviction checker](docs/assets/readme/part-1.svg)
+Two stdlib Python scripts do the checking; starter templates do the wiring.
 
-![Part 2: Topology checker and map compiler](docs/assets/readme/part-2.svg)
+<a><img src="docs/assets/readme/part-1.svg" alt="1. check_convictions.py" width="100%"></a>
 
-![Part 3: Templates](docs/assets/readme/part-3.svg)
+<a><img src="docs/assets/readme/part-2.svg" alt="2. topology.py" width="100%"></a>
 
-![Part 4: Foundation record](docs/assets/readme/part-4.svg)
+<a><img src="docs/assets/readme/part-3.svg" alt="3. assets/" width="100%"></a>
 
 ## Quick reference
 
-![The 7 convictions](docs/assets/readme/reference-1.svg)
+The seven guardrails (`convictions`) and what each one requires to pass.
+
+<a><img src="docs/assets/readme/reference-1.svg" alt="The 7 guardrails" width="100%"></a>
 
 ## Design principles
 
-![Design principles](docs/assets/readme/principles.svg)
+Rules enforced across every audit and wire run.
 
-## Install
-
-Scripts need only Python 3.9+ (stdlib). `mise` installs the pinned dev toolchain (Python, `ruff`, `gitleaks`) used to verify this repo. Untested here: run `mise trust` first if mise refuses the config.
-
-```bash
-mise install
-```
+<a><img src="docs/assets/readme/principles.svg" alt="Design principles" width="100%"></a>
 
 ## Getting started
 
+<a><img src="docs/assets/readme/start-install.svg" alt="1. Install" width="100%"></a>
+
 ```bash
-python3 scripts/check_convictions.py --root .
+git clone git@github.com:sij0sh/agent-skills.git
+cd agent-skills
+ln -s "$PWD/foundation" ~/.agents/skills/foundation
+ln -s "$PWD/foundation" ~/.claude/skills/foundation
+```
+
+<a><img src="docs/assets/readme/start-use.svg" alt="2. First run" width="100%"></a>
+
+```bash
+python3 ~/.agents/skills/foundation/scripts/check_convictions.py --root .
 ```
 
 ```text
-Convictions (/path/to/foundation)
+Convictions (/path/to/agent-skills)
 ----------------------------------------------------------------
 [PASS] runtime-parity
 [PASS] hexagonal-boundaries
 [PASS] topology-budgets
 [NA  ] derived-maps
-       - Non-cellular layout; root.map.json not required.
+       - Marked n/a in .agents/foundation.json.
 [PASS] static-hygiene
 [PASS] secrets-hygiene
 [PASS] tamper-resistance
@@ -61,16 +66,10 @@ Convictions (/path/to/foundation)
 PASS
 ```
 
-The checker scored this repo against all seven convictions; `derived-maps` is NA because the layout is not cellular. Exit code is 0 when nothing fails, 1 otherwise. Point `--root` at any repo; add `--json` for a `convictions.check/1` envelope.
-
-More commands:
+<a><img src="docs/assets/readme/start-uninstall.svg" alt="3. Uninstall" width="100%"></a>
 
 ```bash
-# Regenerate repo.map/1 indexes for a cellular repository
-python3 scripts/topology.py --root /path/to/repo --write
-
-# Verify this repository (lint, tests, secrets, convictions)
-mise install && mise run check
+rm ~/.agents/skills/foundation ~/.claude/skills/foundation
 ```
 
-<sub>Derived from SKILL.md, README.md, mise.toml, .agents/foundation.json, scripts/check_convictions.py, scripts/topology.py and assets/.</sub>
+<sub>Derived from `SKILL.md`, `scripts/check_convictions.py`, `scripts/topology.py`, and `assets/`.</sub>

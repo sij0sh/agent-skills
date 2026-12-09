@@ -1,13 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 519" width="100%" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 410" width="100%" role="img" aria-labelledby="t d">
 <title id="t">Design principles</title>
-<desc id="d">- Thin instruction, thick tools (thin): SKILL.md is a short command surface. The real work is in scripts and tests, not prose for the model to follow.
-- One source of truth (derived): Views are rebuilt from the repo, Git, or a brief. A freshness check fails when a derived file drifts.
-- Evidence over self-report (evidence): Passing needs a wired command, a ref, or a passed check. The agent saying so is not enough.
-- Approval at the write boundary (read-only): Audits and queries never change the repo. Writes happen only after the user approves them.
-- Compose native tools (native): Git, linters, CI, and the shell stay in use. The skills make them legible and enforced.
-- Visible unknowns (uncertainty): na, partial, not_searched, and unverified are reported. An empty result never poses as proof.
+<desc id="d">- Short prompts, real scripts (scripts): Each SKILL.md stays brief. Real checks, parsing, and rendering live in tested Python scripts instead of prose rules.
+- Derived from source, never stale (fresh): Guardrail results, history views, and SVG cards are rebuilt from current files, Git, or logs on demand instead of hand-edited.
+- Read-only until you say yes (approval): Audits and history lookups never modify your repo. Writes happen only on explicit invocation or after you approve the plan.
+- Honest about unknowns (honest): Unrun commands get an untested pill, partial scans say partial, and skipped rules are recorded as na instead of faking green.
 
- The bet: as models improve, the scarce resources are trustworthy context and enforceable checks, not longer instructions.</desc>
+ The core idea: let the model judge and propose, and let deterministic scripts verify the facts.</desc>
 <style>
 .card{fill:#ffffff;stroke:#e5e7eb}
 .inset{fill:#f0f2f6}
@@ -79,44 +77,35 @@
 }
 @media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}
 </style>
-<rect x="2.0" y="2.0" width="431.0" height="137.7" rx="12" class="card"/>
-<rect x="20.0" y="20.0" width="46.8" height="23.0" rx="11.5" class="pill-amber"/>
-<text x="30.0" y="34.5" class="pt-amber mono" font-size="11">thin</text>
-<text x="20.0" y="69.8" class="t" font-size="16"><tspan class="b">Thin instruction, thick tools</tspan></text>
-<text x="20.0" y="94.0" class="t m" font-size="13.5"><tspan class="c">SKILL.md</tspan> is a short command surface. The real work is in</text>
-<text x="20.0" y="114.9" class="t m" font-size="13.5">scripts and tests, not prose for the model to follow.</text>
-<rect x="447.0" y="2.0" width="431.0" height="137.7" rx="12" class="card"/>
-<rect x="465.0" y="20.0" width="67.0" height="23.0" rx="11.5" class="pill-amber"/>
-<text x="475.0" y="34.5" class="pt-amber mono" font-size="11">derived</text>
-<text x="465.0" y="69.8" class="t" font-size="16"><tspan class="b">One source of truth</tspan></text>
-<text x="465.0" y="94.0" class="t m" font-size="13.5">Views are rebuilt from the repo, Git, or a brief. A freshness</text>
-<text x="465.0" y="114.9" class="t m" font-size="13.5">check fails when a derived file drifts.</text>
-<rect x="2.0" y="153.7" width="431.0" height="137.7" rx="12" class="card"/>
-<rect x="20.0" y="171.7" width="73.7" height="23.0" rx="11.5" class="pill-amber"/>
-<text x="30.0" y="186.2" class="pt-amber mono" font-size="11">evidence</text>
-<text x="20.0" y="221.5" class="t" font-size="16"><tspan class="b">Evidence over self-report</tspan></text>
-<text x="20.0" y="245.6" class="t m" font-size="13.5">Passing needs a wired command, a ref, or a passed check. The</text>
-<text x="20.0" y="266.6" class="t m" font-size="13.5">agent saying so is not enough.</text>
-<rect x="447.0" y="153.7" width="431.0" height="137.7" rx="12" class="card"/>
-<rect x="465.0" y="171.7" width="80.4" height="23.0" rx="11.5" class="pill-amber"/>
-<text x="475.0" y="186.2" class="pt-amber mono" font-size="11">read-only</text>
-<text x="465.0" y="221.5" class="t" font-size="16"><tspan class="b">Approval at the write boundary</tspan></text>
-<text x="465.0" y="245.6" class="t m" font-size="13.5">Audits and queries never change the repo. Writes happen only</text>
-<text x="465.0" y="266.6" class="t m" font-size="13.5">after the user approves them.</text>
-<rect x="2.0" y="305.3" width="431.0" height="137.7" rx="12" class="card"/>
-<rect x="20.0" y="323.3" width="60.3" height="23.0" rx="11.5" class="pill-amber"/>
-<text x="30.0" y="337.8" class="pt-amber mono" font-size="11">native</text>
-<text x="20.0" y="373.1" class="t" font-size="16"><tspan class="b">Compose native tools</tspan></text>
-<text x="20.0" y="397.3" class="t m" font-size="13.5">Git, linters, CI, and the shell stay in use. The skills make</text>
-<text x="20.0" y="418.2" class="t m" font-size="13.5">them legible and enforced.</text>
-<rect x="447.0" y="305.3" width="431.0" height="137.7" rx="12" class="card"/>
-<rect x="465.0" y="323.3" width="93.8" height="23.0" rx="11.5" class="pill-amber"/>
-<text x="475.0" y="337.8" class="pt-amber mono" font-size="11">uncertainty</text>
-<text x="465.0" y="373.1" class="t" font-size="16"><tspan class="b">Visible unknowns</tspan></text>
-<text x="465.0" y="397.3" class="t m" font-size="13.5"><tspan class="c">na</tspan>, <tspan class="c">partial</tspan>, <tspan class="c">not_searched</tspan>, and <tspan class="c">unverified</tspan> are reported.</text>
-<text x="465.0" y="418.2" class="t m" font-size="13.5">An empty result never poses as proof.</text>
-<rect x="2.0" y="459.0" width="876.0" height="58.5" rx="10" class="soft-teal"/>
-<defs><clipPath id="clip1"><rect x="2.0" y="459.0" width="876.0" height="58.5" rx="10"/></clipPath></defs>
-<rect x="2.0" y="459.0" width="4" height="58.5" class="bar-teal" clip-path="url(#clip1)"/>
-<text x="24.0" y="492.2" class="t" font-size="14.5"><tspan class="b">The bet:</tspan> as models improve, the scarce resources are trustworthy context and enforceable checks, not longer instructions.</text>
+<rect x="2.0" y="2.0" width="431.0" height="158.6" rx="12" class="card"/>
+<rect x="20.0" y="20.0" width="67.0" height="23.0" rx="11.5" class="pill-amber"/>
+<text x="30.0" y="34.5" class="pt-amber mono" font-size="11">scripts</text>
+<text x="20.0" y="69.8" class="t" font-size="16"><tspan class="b">Short prompts, real scripts</tspan></text>
+<text x="20.0" y="94.0" class="t m" font-size="13.5">Each <tspan class="c">SKILL.md</tspan> stays brief. Real checks, parsing, and</text>
+<text x="20.0" y="114.9" class="t m" font-size="13.5">rendering live in tested Python scripts instead of prose rules.</text>
+<rect x="447.0" y="2.0" width="431.0" height="158.6" rx="12" class="card"/>
+<rect x="465.0" y="20.0" width="53.5" height="23.0" rx="11.5" class="pill-amber"/>
+<text x="475.0" y="34.5" class="pt-amber mono" font-size="11">fresh</text>
+<text x="465.0" y="69.8" class="t" font-size="16"><tspan class="b">Derived from source, never stale</tspan></text>
+<text x="465.0" y="94.0" class="t m" font-size="13.5">Guardrail results, history views, and SVG cards are rebuilt</text>
+<text x="465.0" y="114.9" class="t m" font-size="13.5">from current files, Git, or logs on demand instead of</text>
+<text x="465.0" y="135.8" class="t m" font-size="13.5">hand-edited.</text>
+<rect x="2.0" y="174.6" width="431.0" height="158.6" rx="12" class="card"/>
+<rect x="20.0" y="192.6" width="73.7" height="23.0" rx="11.5" class="pill-amber"/>
+<text x="30.0" y="207.1" class="pt-amber mono" font-size="11">approval</text>
+<text x="20.0" y="242.4" class="t" font-size="16"><tspan class="b">Read-only until you say yes</tspan></text>
+<text x="20.0" y="266.6" class="t m" font-size="13.5">Audits and history lookups never modify your repo. Writes</text>
+<text x="20.0" y="287.5" class="t m" font-size="13.5">happen only on explicit invocation or after you approve the</text>
+<text x="20.0" y="308.4" class="t m" font-size="13.5">plan.</text>
+<rect x="447.0" y="174.6" width="431.0" height="158.6" rx="12" class="card"/>
+<rect x="465.0" y="192.6" width="60.3" height="23.0" rx="11.5" class="pill-amber"/>
+<text x="475.0" y="207.1" class="pt-amber mono" font-size="11">honest</text>
+<text x="465.0" y="242.4" class="t" font-size="16"><tspan class="b">Honest about unknowns</tspan></text>
+<text x="465.0" y="266.6" class="t m" font-size="13.5">Unrun commands get an <tspan class="c">untested</tspan> pill, partial scans say</text>
+<text x="465.0" y="287.5" class="t m" font-size="13.5"><tspan class="c">partial</tspan>, and skipped rules are recorded as <tspan class="c">na</tspan> instead of</text>
+<text x="465.0" y="308.4" class="t m" font-size="13.5">faking green.</text>
+<rect x="2.0" y="349.1" width="876.0" height="58.5" rx="10" class="soft-teal"/>
+<defs><clipPath id="clip1"><rect x="2.0" y="349.1" width="876.0" height="58.5" rx="10"/></clipPath></defs>
+<rect x="2.0" y="349.1" width="4" height="58.5" class="bar-teal" clip-path="url(#clip1)"/>
+<text x="24.0" y="382.4" class="t" font-size="14.5"><tspan class="b">The core idea:</tspan> let the model judge and propose, and let deterministic scripts verify the facts.</text>
 </svg>

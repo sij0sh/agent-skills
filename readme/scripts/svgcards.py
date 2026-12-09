@@ -72,26 +72,30 @@ def sections(ex):
     out.append({'name': 'hero', 'heading': None, 'alt': ex['title'], 'md': md,
                 'blocks': [lambda c, x, y, w, e: b_hero(c, ex, x, y, w, e)]})
 
-    how = ex['how']
-    steps = how['steps']
-    md_parts = ['`' + ' -> '.join(s['name'] for s in steps) + '`']
-    md_parts.append('\n'.join(f'{i}. **{s["name"]}** - {s["body"]}' for i, s in enumerate(steps, 1)))
-    blocks = [lambda c, x, y, w, e: b_flow(c, steps, x, y, w, e),
-              lambda c, x, y, w, e: b_steps(c, steps, x, y, w, e)]
-    if how.get('key_idea'):
-        md_parts.append(f'> {how["key_idea"]}')
-        blocks.append(lambda c, x, y, w, e: b_callout(c, how['key_idea'], x, y, w, 'accent', e))
-    out.append({'name': 'how', 'heading': 'How it works', 'intro': how.get('intro'),
-                'alt': 'Pipeline: ' + ' -> '.join(s['name'] for s in steps),
-                'md': '\n\n'.join(md_parts), 'blocks': blocks, 'steps': len(steps)})
+    if ex.get('how') is not None:
+        how = ex['how']
+        steps = how['steps']
+        md_parts = ['`' + ' -> '.join(s['name'] for s in steps) + '`']
+        md_parts.append('\n'.join(f'{i}. **{s["name"]}** - {s["body"]}' for i, s in enumerate(steps, 1)))
+        blocks = [lambda c, x, y, w, e, steps=steps: b_flow(c, steps, x, y, w, e),
+                  lambda c, x, y, w, e, steps=steps: b_steps(c, steps, x, y, w, e)]
+        if how.get('key_idea'):
+            md_parts.append(f'> {how["key_idea"]}')
+            blocks.append(lambda c, x, y, w, e, ki=how['key_idea']: b_callout(c, ki, x, y, w, 'accent', e))
+        out.append({'name': 'how', 'heading': 'How it works', 'intro': how.get('intro'),
+                    'alt': 'Pipeline: ' + ' -> '.join(s['name'] for s in steps),
+                    'md': '\n\n'.join(md_parts), 'blocks': blocks, 'steps': len(steps)})
 
-    md = '\n'.join(f'- **{t["q"]}** {t["a"]}' for t in ex['terms'])
-    out.append({'name': 'terms', 'heading': 'Key terms', 'alt': 'Key terms', 'md': md,
-                'blocks': [lambda c, x, y, w, e: b_terms(c, ex, x, y, w, e)]})
+    if ex.get('terms') is not None:
+        md = '\n'.join(f'- **{t["q"]}** {t["a"]}' for t in ex['terms'])
+        out.append({'name': 'terms', 'heading': 'Key terms', 'alt': 'Key terms', 'md': md,
+                    'blocks': [lambda c, x, y, w, e: b_terms(c, ex, x, y, w, e)]})
 
     parts = ex['parts']
     for i, p in enumerate(parts['items'], 1):
-        lines = [f'### {i}. {p["name"]}', '', f'Source: `{p["file"]}`']
+        badge = (p.get('badge') or '').strip()
+        head = f'### {i}. {p["name"]} ({badge})' if badge else f'### {i}. {p["name"]}'
+        lines = [head, '', f'Source: `{p["file"]}`']
         if p.get('tools'):
             lines.append('Touches: ' + ', '.join(f'`{t}`' for t in p['tools']))
         lines += ['', f'**What it does.** {p["what"]}', '', f'**Why it matters.** {p["why"]}',

@@ -1,50 +1,36 @@
-<a><img src="docs/assets/readme/hero.svg" alt="The readme skill: brief, cards, and checks" width="100%"></a>
+<a><img src="docs/assets/readme/hero.svg" alt="readme: script-gated README writer with SVG cards" width="100%"></a>
 
 <p align="center">
 
-[How it works](#how-it-works) - [Key terms](#key-terms) - [The parts](#the-parts) - [What the README gets](#what-the-readme-gets) - [Quick reference](#quick-reference) - [Design principles](#design-principles) - [Getting started](#getting-started)
+[How it works](#how-it-works) - [The parts](#the-parts) - [Quick reference](#quick-reference) - [Design principles](#design-principles) - [Getting started](#getting-started)
 
 </p>
 
 ## How it works
 
-Every run walks the same five steps in order. `done` checks the current step and prints the next one.
+Every `/readme` run walks the same five steps in order. `done` checks the current step and prints the next one.
 
 <a><img src="docs/assets/readme/how.svg" alt="Pipeline: inspect -&gt; outline -&gt; render -&gt; draft -&gt; verify" width="100%"></a>
 
-## Key terms
-
-<a><img src="docs/assets/readme/terms.svg" alt="Key terms" width="100%"></a>
-
 ## The parts
 
-Four parts. Two scripts do the work; the references tell the agent how to write.
+Two stdlib Python scripts enforce the pipeline and render the cards; four reference docs guide the writing.
 
-<a><img src="docs/assets/readme/part-1.svg" alt="1. Workflow state machine" width="100%"></a>
+<a><img src="docs/assets/readme/part-1.svg" alt="1. readmeflow.py" width="100%"></a>
 
-<a><img src="docs/assets/readme/part-2.svg" alt="2. SVG card renderer" width="100%"></a>
+<a><img src="docs/assets/readme/part-2.svg" alt="2. svgcards.py" width="100%"></a>
 
-<a><img src="docs/assets/readme/part-3.svg" alt="3. Writing references" width="100%"></a>
-
-<a><img src="docs/assets/readme/part-4.svg" alt="4. Tests" width="100%"></a>
-
-## What the README gets
-
-Headings stay markdown so links and anchors work.
-
-<a><img src="docs/assets/readme/output.svg" alt="What the README gets" width="100%"></a>
+<a><img src="docs/assets/readme/part-3.svg" alt="3. references/" width="100%"></a>
 
 ## Quick reference
 
-Run files live in the OS temp dir and are deleted on completion.
+CLI commands for running or inspecting a workflow.
 
 <a><img src="docs/assets/readme/reference-1.svg" alt="Commands" width="100%"></a>
 
-<a><img src="docs/assets/readme/reference-2.svg" alt="Files" width="100%"></a>
-
 ## Design principles
 
-Rules the checks enforce or the step instructions require.
+Rules enforced by the workflow and renderer checks.
 
 <a><img src="docs/assets/readme/principles.svg" alt="Design principles" width="100%"></a>
 
@@ -53,8 +39,10 @@ Rules the checks enforce or the step instructions require.
 <a><img src="docs/assets/readme/start-install.svg" alt="1. Install" width="100%"></a>
 
 ```bash
-ln -s "$PWD" ~/.agents/skills/readme
-ln -s "$PWD" ~/.claude/skills/readme
+git clone git@github.com:sij0sh/agent-skills.git
+cd agent-skills
+ln -s "$PWD/readme" ~/.agents/skills/readme
+ln -s "$PWD/readme" ~/.claude/skills/readme
 ```
 
 <a><img src="docs/assets/readme/start-use.svg" alt="2. First run" width="100%"></a>

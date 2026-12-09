@@ -153,7 +153,8 @@ def b_part(ctx, part, n, x, y, w, emit=True):
     p = 22
     inner = w - 2 * p
     probe = Ctx()
-    fw, fh = pill(probe, part['file'], 0, 0, 12, 'teal', emit=False)
+    badge = (part.get('badge') or '').strip() or part['file']
+    fw, fh = pill(probe, badge, 0, 0, 12, 'teal', emit=False)
     name_w = inner - 40 - fw - 16
     nh = para(ctx, part['name'], 0, 0, name_w, 18, 't', base='b', lh=1.3, emit=False)
     head_h = max(nh, 30, fh)
@@ -179,7 +180,7 @@ def b_part(ctx, part, n, x, y, w, emit=True):
         ctx.add(f'<circle cx="{x + p + 15:.1f}" cy="{cy:.1f}" r="15" class="num"/>')
         ctx.add(f'<text x="{x + p + 15:.1f}" y="{cy + 4.5:.1f}" class="num-t mid" font-size="13">{n}</text>')
         para(ctx, part['name'], x + p + 40, cy - nh / 2, name_w, 18, 't', base='b', lh=1.3)
-        pill(ctx, part['file'], x + w - p - fw, cy - fh / 2, 12, 'teal')
+        pill(ctx, badge, x + w - p - fw, cy - fh / 2, 12, 'teal')
         top = y + p + head_h + 14
         for t, tx, ty in tools_layout:
             pill(ctx, t, x + p + tx, top + ty, 11.5, 'neutral')

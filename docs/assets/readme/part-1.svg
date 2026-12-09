@@ -1,20 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 390" width="100%" role="img" aria-labelledby="t d">
-<title id="t">1. Guardrails</title>
-<desc id="d">1. Guardrails
+<title id="t">1. foundation</title>
+<desc id="d">1. foundation (Guardrails)
 
 Source: foundation
-Touches: check_convictions.py, topology.py, assets/, .agents/foundation.json
+Touches: check_convictions.py, topology.py, .agents/foundation.json
 
-What it does. Audits a repo against seven convictions and wires the approved fixes using the repo's own tools.
+What it does. Audits a repo for seven engineering guardrails and wires the fixes you approve using your stack's own tools.
 
-Why it matters. Agents make many small edits without holding the whole design. Hard budgets and one-way boundaries keep coupling and context in check.
+Why it matters. Coding agents make fast local edits and easily tangle a codebase. Hard file-size limits, boundary rules, and real CI checks keep projects maintainable as they grow.
 
 How it works.
 
-- Audit, propose, wire, verify; nothing is written before approval.
-- Checks runtime parity, boundaries, size budgets, maps, hygiene, secrets, tampering.
-- Non-test files stay at or under 400 lines; cells get line and token ceilings.
-- Read-only audit; never executes target project code.</desc>
+- Runs a read-only audit first without executing any code in your repo.
+- Checks runtime pinning, import boundaries, 400-line file caps, linting, secrets scanning, and CI guards.
+- Proposes the smallest fix for each failure and writes files only after you approve.
+- Re-runs the checker at the end; placeholder commands or unwired tools still fail.</desc>
 <style>
 .card{fill:#ffffff;stroke:#e5e7eb}
 .inset{fill:#f0f2f6}
@@ -89,34 +89,32 @@ How it works.
 <rect x="2.0" y="2.0" width="876.0" height="386.0" rx="12" class="card"/>
 <circle cx="39.0" cy="39.0" r="15" class="num"/>
 <text x="39.0" y="43.5" class="num-t mid" font-size="13">1</text>
-<text x="64.0" y="46.2" class="t" font-size="18"><tspan class="b">Guardrails</tspan></text>
+<text x="64.0" y="46.2" class="t" font-size="18"><tspan class="b">foundation</tspan></text>
 <rect x="762.8" y="27.0" width="93.2" height="24.0" rx="12.0" class="pill-teal"/>
-<text x="772.8" y="42.5" class="pt-teal mono" font-size="12">foundation</text>
+<text x="772.8" y="42.5" class="pt-teal mono" font-size="12">Guardrails</text>
 <rect x="24.0" y="68.0" width="160.3" height="23.5" rx="11.75" class="pill-neutral"/>
 <text x="34.0" y="83.0" class="pt-neutral mono" font-size="11.5">check_convictions.py</text>
 <rect x="192.3" y="68.0" width="97.2" height="23.5" rx="11.75" class="pill-neutral"/>
 <text x="202.3" y="83.0" class="pt-neutral mono" font-size="11.5">topology.py</text>
-<rect x="297.5" y="68.0" width="69.1" height="23.5" rx="11.75" class="pill-neutral"/>
-<text x="307.5" y="83.0" class="pt-neutral mono" font-size="11.5">assets/</text>
-<rect x="374.6" y="68.0" width="181.3" height="23.5" rx="11.75" class="pill-neutral"/>
-<text x="384.6" y="83.0" class="pt-neutral mono" font-size="11.5">.agents/foundation.json</text>
+<rect x="297.5" y="68.0" width="181.3" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="307.5" y="83.0" class="pt-neutral mono" font-size="11.5">.agents/foundation.json</text>
 <rect x="24.0" y="107.5" width="410.0" height="104.5" rx="8" class="inset"/>
 <text x="38.0" y="130.5" class="label-accent" font-size="10.5">WHAT IT DOES</text>
-<text x="38.0" y="153.2" class="t m" font-size="13">Audits a repo against seven convictions and wires the approved</text>
-<text x="38.0" y="172.7" class="t m" font-size="13">fixes using the repo's own tools.</text>
+<text x="38.0" y="153.2" class="t m" font-size="13">Audits a repo for seven engineering guardrails and wires the</text>
+<text x="38.0" y="172.7" class="t m" font-size="13">fixes you approve using your stack's own tools.</text>
 <rect x="446.0" y="107.5" width="410.0" height="104.5" rx="8" class="inset"/>
 <text x="460.0" y="130.5" class="label-accent" font-size="10.5">WHY IT MATTERS</text>
-<text x="460.0" y="153.2" class="t m" font-size="13">Agents make many small edits without holding the whole</text>
-<text x="460.0" y="172.7" class="t m" font-size="13">design. Hard budgets and one-way boundaries keep coupling</text>
-<text x="460.0" y="192.2" class="t m" font-size="13">and context in check.</text>
+<text x="460.0" y="153.2" class="t m" font-size="13">Coding agents make fast local edits and easily tangle a</text>
+<text x="460.0" y="172.7" class="t m" font-size="13">codebase. Hard file-size limits, boundary rules, and real CI</text>
+<text x="460.0" y="192.2" class="t m" font-size="13">checks keep projects maintainable as they grow.</text>
 <rect x="24.0" y="224.0" width="832.0" height="142.0" rx="8" class="inset"/>
 <text x="38.0" y="247.0" class="label-accent" font-size="10.5">HOW IT WORKS</text>
 <circle cx="41.0" cy="264.5" r="2.2" class="dot"/>
-<text x="50.0" y="269.6" class="t m" font-size="13">Audit, propose, wire, verify; nothing is written before approval.</text>
+<text x="50.0" y="269.6" class="t m" font-size="13">Runs a read-only audit first without executing any code in your repo.</text>
 <circle cx="41.0" cy="290.0" r="2.2" class="dot"/>
-<text x="50.0" y="295.1" class="t m" font-size="13">Checks runtime parity, boundaries, size budgets, maps, hygiene, secrets, tampering.</text>
+<text x="50.0" y="295.1" class="t m" font-size="13">Checks runtime pinning, import boundaries, 400-line file caps, linting, secrets scanning, and CI guards.</text>
 <circle cx="41.0" cy="315.5" r="2.2" class="dot"/>
-<text x="50.0" y="320.6" class="t m" font-size="13">Non-test files stay at or under 400 lines; cells get line and token ceilings.</text>
+<text x="50.0" y="320.6" class="t m" font-size="13">Proposes the smallest fix for each failure and writes files only after you approve.</text>
 <circle cx="41.0" cy="341.0" r="2.2" class="dot"/>
-<text x="50.0" y="346.1" class="t m" font-size="13">Read-only audit; never executes target project code.</text>
+<text x="50.0" y="346.1" class="t m" font-size="13">Re-runs the checker at the end; placeholder commands or unwired tools still fail.</text>
 </svg>

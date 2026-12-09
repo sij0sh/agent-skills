@@ -1,26 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 506" width="100%" role="img" aria-labelledby="t d">
-<title id="t">Part 1: Command runtime</title>
-<desc id="d">Seven packages under scripts/helper/. Imports point down only (core - ingest/git/graph - facts - query - ops); tests/test_layout.py enforces it.
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 390" width="100%" role="img" aria-labelledby="t d">
+<title id="t">1. investigate</title>
+<desc id="d">1. investigate (History &amp; leads)
 
- 1. Command runtime
+Source: scripts/helper/ops/investigate.py
+Touches: investigate, trace, show, signals
 
-Source: scripts/helper/ops/runtime.py
-Touches: remember.py, ops/operations.py, describe
+What it does. Searches past agent sessions and Git commits for pitfalls, user rules, open tasks, and past decisions tied to your goal or files.
 
-What it does. Parses the CLI, plans each operation and routes it to its recipe. remember.py is a thin entrypoint that puts scripts/ on sys.path.
+Why it matters. The reason behind a tricky workaround often lives in an old chat. Without it, a fresh agent deletes the fix or repeats the same failure.
 
 How it works.
 
-- Commands: map, find, show, query, describe, activity, trace, signals, investigate, inspect, checkpoint, slices.
-- Global flags: --repo, --cache, --snapshot, --limit, --format jsontable, --fields.
-- Exit 0 complete (including partial evidence), 2 invalid input or failure, 130 Ctrl-C.
-
-Why it matters. One declared table of operations keeps help text, planning and continuations in sync.</desc>
+- Reads local logs from Claude Code, Pi, Codex, dsh, and Antigravity alongside Git history.
+- Groups leads into pitfall, invariant, task, and decision, excluding the active session by default.
+- Follow any returned ref with trace or show to inspect the exact commit or exchange.
+- Reports coverage explicitly so an empty answer says whether it searched everything or hit a cap.</desc>
 <style>
-.canvas{fill:#f6f7f9;stroke:#e5e7eb}
 .card{fill:#ffffff;stroke:#e5e7eb}
 .inset{fill:#f0f2f6}
-.t,.th,.kicker,.label-accent,.num-t{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.t,.th,.label-accent,.num-t{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
 .t{fill:#111827}
 .m{fill:#4b5563}
 .h1{letter-spacing:-0.02em}
@@ -29,7 +27,6 @@ Why it matters. One declared table of operations keeps help text, planning and c
 .c{font-size:0.92em;fill:#1d4ed8}
 .mid{text-anchor:middle}
 .up{letter-spacing:0.05em;font-weight:700}
-.kicker{font-weight:800;letter-spacing:0.08em;fill:#0f766e}
 .label-accent{font-weight:800;letter-spacing:0.08em;fill:#1d4ed8}
 .th{font-weight:700;letter-spacing:0.06em;fill:#4b5563}
 .rule{stroke:#e5e7eb;stroke-width:1}
@@ -48,6 +45,7 @@ Why it matters. One declared table of operations keeps help text, planning and c
 .soft-teal{fill:#f0fdfa;stroke:#ccfbf1}
 .bar-accent{fill:#1d4ed8}
 .bar-teal{fill:#0f766e}
+.bar-neutral{fill:#4b5563}
 .chip{fill:#ffffff;stroke:#e5e7eb;stroke-width:1.5;animation:hi 5.6s ease infinite}
 .wire{stroke:#e5e7eb;stroke-width:2;stroke-linecap:round}
 .head{fill:none;stroke:#4b5563;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -55,14 +53,12 @@ Why it matters. One declared table of operations keeps help text, planning and c
 @keyframes hi{0%,100.0%,100%{fill:#ffffff;stroke:#e5e7eb}15.0%,75.0%{fill:#eff6ff;stroke:#1d4ed8}}
 @keyframes flow{0%{stroke-dashoffset:10;opacity:1}50.0%{stroke-dashoffset:-60;opacity:1}50.1%,100%{opacity:0}}
 @media (prefers-color-scheme: dark){
-.canvas{fill:#0d1117;stroke:#30363d}
 .card{fill:#161b22;stroke:#30363d}
 .inset{fill:#1f2630}
 .t{fill:#e6edf3}
 .m{fill:#9ba5b1}
 .b{font-weight:700;fill:#e6edf3}
 .c{font-size:0.92em;fill:#6ea8fe}
-.kicker{font-weight:800;letter-spacing:0.08em;fill:#2dd4bf}
 .label-accent{font-weight:800;letter-spacing:0.08em;fill:#6ea8fe}
 .th{font-weight:700;letter-spacing:0.06em;fill:#9ba5b1}
 .rule{stroke:#30363d;stroke-width:1}
@@ -81,6 +77,7 @@ Why it matters. One declared table of operations keeps help text, planning and c
 .soft-teal{fill:#0f2a28;stroke:#134e48}
 .bar-accent{fill:#6ea8fe}
 .bar-teal{fill:#2dd4bf}
+.bar-neutral{fill:#9ba5b1}
 .chip{fill:#161b22;stroke:#30363d;stroke-width:1.5;animation:hi 5.6s ease infinite}
 .wire{stroke:#30363d;stroke-width:2;stroke-linecap:round}
 .head{fill:none;stroke:#9ba5b1;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -89,46 +86,37 @@ Why it matters. One declared table of operations keeps help text, planning and c
 }
 @media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}
 </style>
-<rect x="0.5" y="0.5" width="879" height="504" rx="12" class="canvas"/>
-<text x="20.0" y="32.0" class="kicker" font-size="12">PART 2 - THE PARTS</text>
-<text x="20.0" y="59.8" class="t m" font-size="15">Seven packages under <tspan class="c">scripts/helper/</tspan>. Imports point down only (<tspan class="c">core</tspan> -&gt; <tspan class="c">ingest</tspan>/<tspan class="c">git</tspan>/<tspan class="c">graph</tspan> -&gt; <tspan class="c">facts</tspan> -&gt; <tspan class="c">query</tspan></text>
-<text x="20.0" y="82.2" class="t m" font-size="15">-&gt; <tspan class="c">ops</tspan>); <tspan class="c">tests/test_layout.py</tspan> enforces it.</text>
-<rect x="20.0" y="105.0" width="840.0" height="380.5" rx="12" class="card"/>
-<circle cx="57.0" cy="142.0" r="15" class="num"/>
-<text x="57.0" y="146.5" class="num-t mid" font-size="13">1</text>
-<text x="82.0" y="149.2" class="t" font-size="18"><tspan class="b">Command runtime</tspan></text>
-<rect x="605.7" y="130.0" width="232.3" height="24.0" rx="12.0" class="pill-teal"/>
-<text x="615.7" y="145.5" class="pt-teal mono" font-size="12">scripts/helper/ops/runtime.py</text>
-<rect x="42.0" y="171.0" width="97.2" height="23.5" rx="11.75" class="pill-neutral"/>
-<text x="52.0" y="186.0" class="pt-neutral mono" font-size="11.5">remember.py</text>
-<rect x="147.2" y="171.0" width="139.3" height="23.5" rx="11.75" class="pill-neutral"/>
-<text x="157.2" y="186.0" class="pt-neutral mono" font-size="11.5">ops/operations.py</text>
-<rect x="294.4" y="171.0" width="76.1" height="23.5" rx="11.75" class="pill-neutral"/>
-<text x="304.4" y="186.0" class="pt-neutral mono" font-size="11.5">describe</text>
-<rect x="42.0" y="210.5" width="257.3" height="253.0" rx="8" class="inset"/>
-<text x="56.0" y="233.5" class="label-accent" font-size="10.5">WHAT IT DOES</text>
-<text x="56.0" y="256.1" class="t m" font-size="13">Parses the CLI, plans each operation</text>
-<text x="56.0" y="275.6" class="t m" font-size="13">and routes it to its recipe.</text>
-<text x="56.0" y="295.1" class="t m" font-size="13"><tspan class="c">remember.py</tspan> is a thin entrypoint</text>
-<text x="56.0" y="314.6" class="t m" font-size="13">that puts <tspan class="c">scripts/</tspan> on <tspan class="c">sys.path</tspan>.</text>
-<rect x="311.3" y="210.5" width="257.3" height="253.0" rx="8" class="inset"/>
-<text x="325.3" y="233.5" class="label-accent" font-size="10.5">HOW IT WORKS</text>
-<circle cx="328.3" cy="251.0" r="2.2" class="dot"/>
-<text x="337.3" y="256.1" class="t m" font-size="13">Commands: <tspan class="c">map</tspan>, <tspan class="c">find</tspan>, <tspan class="c">show</tspan>,</text>
-<text x="337.3" y="275.6" class="t m" font-size="13"><tspan class="c">query</tspan>, <tspan class="c">describe</tspan>, <tspan class="c">activity</tspan>,</text>
-<text x="337.3" y="295.1" class="t m" font-size="13"><tspan class="c">trace</tspan>, <tspan class="c">signals</tspan>, <tspan class="c">investigate</tspan>,</text>
-<text x="337.3" y="314.6" class="t m" font-size="13"><tspan class="c">inspect</tspan>, <tspan class="c">checkpoint</tspan>, <tspan class="c">slices</tspan>.</text>
-<circle cx="328.3" cy="335.0" r="2.2" class="dot"/>
-<text x="337.3" y="340.1" class="t m" font-size="13">Global flags: <tspan class="c">--repo</tspan>, <tspan class="c">--cache</tspan>,</text>
-<text x="337.3" y="359.6" class="t m" font-size="13"><tspan class="c">--snapshot</tspan>, <tspan class="c">--limit</tspan>, <tspan class="c">--format</tspan></text>
-<text x="337.3" y="379.1" class="t m" font-size="13"><tspan class="c">json|table</tspan>, <tspan class="c">--fields</tspan>.</text>
-<circle cx="328.3" cy="399.5" r="2.2" class="dot"/>
-<text x="337.3" y="404.6" class="t m" font-size="13">Exit <tspan class="c">0</tspan> complete (including partial</text>
-<text x="337.3" y="424.1" class="t m" font-size="13">evidence), <tspan class="c">2</tspan> invalid input or failure,</text>
-<text x="337.3" y="443.6" class="t m" font-size="13"><tspan class="c">130</tspan> Ctrl-C.</text>
-<rect x="580.7" y="210.5" width="257.3" height="253.0" rx="8" class="inset"/>
-<text x="594.7" y="233.5" class="label-accent" font-size="10.5">WHY IT MATTERS</text>
-<text x="594.7" y="256.1" class="t m" font-size="13">One declared table of operations</text>
-<text x="594.7" y="275.6" class="t m" font-size="13">keeps help text, planning and</text>
-<text x="594.7" y="295.1" class="t m" font-size="13">continuations in sync.</text>
+<rect x="2.0" y="2.0" width="876.0" height="386.0" rx="12" class="card"/>
+<circle cx="39.0" cy="39.0" r="15" class="num"/>
+<text x="39.0" y="43.5" class="num-t mid" font-size="13">1</text>
+<text x="64.0" y="46.2" class="t" font-size="18"><tspan class="b">investigate</tspan></text>
+<rect x="726.2" y="27.0" width="129.8" height="24.0" rx="12.0" class="pill-teal"/>
+<text x="736.2" y="42.5" class="pt-teal mono" font-size="12">History &amp; leads</text>
+<rect x="24.0" y="68.0" width="97.2" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="34.0" y="83.0" class="pt-neutral mono" font-size="11.5">investigate</text>
+<rect x="129.2" y="68.0" width="55.1" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="139.2" y="83.0" class="pt-neutral mono" font-size="11.5">trace</text>
+<rect x="192.2" y="68.0" width="48.1" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="202.2" y="83.0" class="pt-neutral mono" font-size="11.5">show</text>
+<rect x="248.3" y="68.0" width="69.1" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="258.3" y="83.0" class="pt-neutral mono" font-size="11.5">signals</text>
+<rect x="24.0" y="107.5" width="410.0" height="104.5" rx="8" class="inset"/>
+<text x="38.0" y="130.5" class="label-accent" font-size="10.5">WHAT IT DOES</text>
+<text x="38.0" y="153.2" class="t m" font-size="13">Searches past agent sessions and Git commits for pitfalls, user</text>
+<text x="38.0" y="172.7" class="t m" font-size="13">rules, open tasks, and past decisions tied to your goal or files.</text>
+<rect x="446.0" y="107.5" width="410.0" height="104.5" rx="8" class="inset"/>
+<text x="460.0" y="130.5" class="label-accent" font-size="10.5">WHY IT MATTERS</text>
+<text x="460.0" y="153.2" class="t m" font-size="13">The reason behind a tricky workaround often lives in an old</text>
+<text x="460.0" y="172.7" class="t m" font-size="13">chat. Without it, a fresh agent deletes the fix or repeats the</text>
+<text x="460.0" y="192.2" class="t m" font-size="13">same failure.</text>
+<rect x="24.0" y="224.0" width="832.0" height="142.0" rx="8" class="inset"/>
+<text x="38.0" y="247.0" class="label-accent" font-size="10.5">HOW IT WORKS</text>
+<circle cx="41.0" cy="264.5" r="2.2" class="dot"/>
+<text x="50.0" y="269.6" class="t m" font-size="13">Reads local logs from Claude Code, Pi, Codex, dsh, and Antigravity alongside Git history.</text>
+<circle cx="41.0" cy="290.0" r="2.2" class="dot"/>
+<text x="50.0" y="295.1" class="t m" font-size="13">Groups leads into <tspan class="c">pitfall</tspan>, <tspan class="c">invariant</tspan>, <tspan class="c">task</tspan>, and <tspan class="c">decision</tspan>, excluding the active session by default.</text>
+<circle cx="41.0" cy="315.5" r="2.2" class="dot"/>
+<text x="50.0" y="320.6" class="t m" font-size="13">Follow any returned ref with <tspan class="c">trace</tspan> or <tspan class="c">show</tspan> to inspect the exact commit or exchange.</text>
+<circle cx="41.0" cy="341.0" r="2.2" class="dot"/>
+<text x="50.0" y="346.1" class="t m" font-size="13">Reports coverage explicitly so an empty answer says whether it searched everything or hit a cap.</text>
 </svg>

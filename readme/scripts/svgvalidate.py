@@ -39,7 +39,7 @@ LIMITS = {
     'title': 90, 'tag': 40, 'lead': 240, 'lead_items': 2,
     'term_q': 40, 'term_a': 180, 'terms': (2, 8),
     'intro': 180, 'step_name': 16, 'step_body': 200, 'steps': (2, 6), 'callout': 200,
-    'part_name': 48, 'file': 48, 'tools': 8, 'tool': 40, 'what': 220, 'how_item': 140,
+    'part_name': 48, 'file': 48, 'badge': 48, 'tools': 8, 'tool': 40, 'what': 220, 'how_item': 140,
     'how_items': (1, 4), 'why': 220, 'parts': (1, 12),
     'heading': 60, 'cols': (2, 5), 'rows': (1, 14), 'cell': 240, 'note': 320, 'tables': (1, 4),
     'rule_tag': 30, 'rule_name': 48, 'rule_body': 200, 'rules': (2, 12), 'footer': 400,
@@ -121,16 +121,18 @@ def validate(ex):
     _count(errors, lead, 'explainer.lead', (1, LIMITS['lead_items']))
     for i, p in enumerate(lead if isinstance(lead, list) else []):
         _text(errors, {'p': p}, 'p', f'explainer.lead[{i}]', LIMITS['lead'])
-    for i, t in enumerate(_count(errors, ex.get('terms'), 'explainer.terms', LIMITS['terms'])):
-        _text(errors, t, 'q', f'explainer.terms[{i}]', LIMITS['term_q'])
-        _text(errors, t, 'a', f'explainer.terms[{i}]', LIMITS['term_a'])
+    if ex.get('terms') is not None:
+        for i, t in enumerate(_count(errors, ex.get('terms'), 'explainer.terms', LIMITS['terms'])):
+            _text(errors, t, 'q', f'explainer.terms[{i}]', LIMITS['term_q'])
+            _text(errors, t, 'a', f'explainer.terms[{i}]', LIMITS['term_a'])
 
-    how = ex.get('how') or {}
-    _text(errors, how, 'intro', 'explainer.how', LIMITS['intro'], required=False)
-    _text(errors, how, 'key_idea', 'explainer.how', LIMITS['callout'], required=False)
-    for i, s in enumerate(_count(errors, how.get('steps'), 'explainer.how.steps', LIMITS['steps'])):
-        _text(errors, s, 'name', f'explainer.how.steps[{i}]', LIMITS['step_name'])
-        _text(errors, s, 'body', f'explainer.how.steps[{i}]', LIMITS['step_body'])
+    if ex.get('how') is not None:
+        how = ex['how'] if isinstance(ex['how'], dict) else {}
+        _text(errors, how, 'intro', 'explainer.how', LIMITS['intro'], required=False)
+        _text(errors, how, 'key_idea', 'explainer.how', LIMITS['callout'], required=False)
+        for i, s in enumerate(_count(errors, how.get('steps'), 'explainer.how.steps', LIMITS['steps'])):
+            _text(errors, s, 'name', f'explainer.how.steps[{i}]', LIMITS['step_name'])
+            _text(errors, s, 'body', f'explainer.how.steps[{i}]', LIMITS['step_body'])
 
     parts = ex.get('parts') or {}
     _text(errors, parts, 'intro', 'explainer.parts', LIMITS['intro'], required=False)
@@ -138,6 +140,7 @@ def validate(ex):
         w = f'explainer.parts.items[{i}]'
         _text(errors, p, 'name', w, LIMITS['part_name'])
         _text(errors, p, 'file', w, LIMITS['file'])
+        _text(errors, p, 'badge', w, LIMITS['badge'], required=False)
         _text(errors, p, 'what', w, LIMITS['what'])
         _text(errors, p, 'why', w, LIMITS['why'])
         tools = p.get('tools', []) if isinstance(p, dict) else []

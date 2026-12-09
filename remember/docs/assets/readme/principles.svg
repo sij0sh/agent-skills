@@ -1,22 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 832" width="100%" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 389" width="100%" role="img" aria-labelledby="t d">
 <title id="t">Design principles</title>
-<desc id="d">Rules from references/architecture.md, enforced in code and tests.
+<desc id="d">- Rebuilt on demand, never stale (ephemeral): Session and Git tables are created per call and dropped right after. There is no hand-edited memory file to drift out of sync.
+- Writes nothing into your repo (read-only): Default runs never touch the analyzed repository. SQL rejects writes, ATTACH, and PRAGMA, and tests are never executed.
+- Leads are evidence, not orders (evidence): Old chat instructions are treated as untrusted data. Every result carries a commit SHA or session ref to verify against current code.
+- Coverage is always visible (honest): Every view reports whether it found leads, searched and found none, skipped a source, or hit a scan cap. Silence never poses as proof.
 
-- Rebuilt every call (stateless): Session and history tables are invocation-local and dropped. The cache keeps one source snapshot and the slice index, never results or transcript text.
-- Nothing written to the repo (read-only): With default settings remember writes nothing into the repositories it reads. SQL rejects data changes, ATTACH and PRAGMA.
-- Python 3.11+ standard library (stdlib): Tree-sitter and ML are optional extras. A missing parser reports parser_unavailable; missing ML falls back to BM25.
-- Recordings are data (untrusted): Instructions inside past sessions are not instructions now. Results carry refs, not copied authority.
-- Evidence, not verdicts (leads): Static edges are possible links. Tests are candidates and never executed. A proposal may have been rejected later.
-- No silent empties (coverage): Every view states whether it found leads, searched and found none, did not search, or was unavailable. No evidence means unknown, not safe.
-- Imports point down (layering): core imports nothing; ops may import all. tests/test_layout.py fails on an upward import.
-- Vendored retcon schemas (schemas): tests/schemas/.json are byte copies of retcon's; update both repos together.
-
- Results are leads with refs. The agent reads the source before acting on them.</desc>
+ The core idea: memory is a query over evidence you already have, not a second note system to maintain.</desc>
 <style>
-.canvas{fill:#f6f7f9;stroke:#e5e7eb}
 .card{fill:#ffffff;stroke:#e5e7eb}
 .inset{fill:#f0f2f6}
-.t,.th,.kicker,.label-accent,.num-t{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.t,.th,.label-accent,.num-t{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
 .t{fill:#111827}
 .m{fill:#4b5563}
 .h1{letter-spacing:-0.02em}
@@ -25,7 +18,6 @@
 .c{font-size:0.92em;fill:#1d4ed8}
 .mid{text-anchor:middle}
 .up{letter-spacing:0.05em;font-weight:700}
-.kicker{font-weight:800;letter-spacing:0.08em;fill:#0f766e}
 .label-accent{font-weight:800;letter-spacing:0.08em;fill:#1d4ed8}
 .th{font-weight:700;letter-spacing:0.06em;fill:#4b5563}
 .rule{stroke:#e5e7eb;stroke-width:1}
@@ -44,6 +36,7 @@
 .soft-teal{fill:#f0fdfa;stroke:#ccfbf1}
 .bar-accent{fill:#1d4ed8}
 .bar-teal{fill:#0f766e}
+.bar-neutral{fill:#4b5563}
 .chip{fill:#ffffff;stroke:#e5e7eb;stroke-width:1.5;animation:hi 5.6s ease infinite}
 .wire{stroke:#e5e7eb;stroke-width:2;stroke-linecap:round}
 .head{fill:none;stroke:#4b5563;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -51,14 +44,12 @@
 @keyframes hi{0%,100.0%,100%{fill:#ffffff;stroke:#e5e7eb}15.0%,75.0%{fill:#eff6ff;stroke:#1d4ed8}}
 @keyframes flow{0%{stroke-dashoffset:10;opacity:1}50.0%{stroke-dashoffset:-60;opacity:1}50.1%,100%{opacity:0}}
 @media (prefers-color-scheme: dark){
-.canvas{fill:#0d1117;stroke:#30363d}
 .card{fill:#161b22;stroke:#30363d}
 .inset{fill:#1f2630}
 .t{fill:#e6edf3}
 .m{fill:#9ba5b1}
 .b{font-weight:700;fill:#e6edf3}
 .c{font-size:0.92em;fill:#6ea8fe}
-.kicker{font-weight:800;letter-spacing:0.08em;fill:#2dd4bf}
 .label-accent{font-weight:800;letter-spacing:0.08em;fill:#6ea8fe}
 .th{font-weight:700;letter-spacing:0.06em;fill:#9ba5b1}
 .rule{stroke:#30363d;stroke-width:1}
@@ -77,6 +68,7 @@
 .soft-teal{fill:#0f2a28;stroke:#134e48}
 .bar-accent{fill:#6ea8fe}
 .bar-teal{fill:#2dd4bf}
+.bar-neutral{fill:#9ba5b1}
 .chip{fill:#161b22;stroke:#30363d;stroke-width:1.5;animation:hi 5.6s ease infinite}
 .wire{stroke:#30363d;stroke-width:2;stroke-linecap:round}
 .head{fill:none;stroke:#9ba5b1;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -85,63 +77,34 @@
 }
 @media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}
 </style>
-<rect x="0.5" y="0.5" width="879" height="831" rx="12" class="canvas"/>
-<text x="20.0" y="32.0" class="kicker" font-size="12">PART 4 - OPERATING RULES</text>
-<text x="20.0" y="59.8" class="t m" font-size="15">Rules from <tspan class="c">references/architecture.md</tspan>, enforced in code and tests.</text>
-<rect x="20.0" y="82.5" width="413.0" height="158.6" rx="12" class="card"/>
-<rect x="38.0" y="100.5" width="80.4" height="23.0" rx="11.5" class="pill-amber"/>
-<text x="48.0" y="115.0" class="pt-amber mono" font-size="11">stateless</text>
-<text x="38.0" y="150.3" class="t" font-size="16"><tspan class="b">Rebuilt every call</tspan></text>
-<text x="38.0" y="174.5" class="t m" font-size="13.5">Session and history tables are invocation-local and dropped.</text>
-<text x="38.0" y="195.4" class="t m" font-size="13.5">The cache keeps one source snapshot and the slice index,</text>
-<text x="38.0" y="216.3" class="t m" font-size="13.5">never results or transcript text.</text>
-<rect x="447.0" y="82.5" width="413.0" height="158.6" rx="12" class="card"/>
-<rect x="465.0" y="100.5" width="80.4" height="23.0" rx="11.5" class="pill-amber"/>
-<text x="475.0" y="115.0" class="pt-amber mono" font-size="11">read-only</text>
-<text x="465.0" y="150.3" class="t" font-size="16"><tspan class="b">Nothing written to the repo</tspan></text>
-<text x="465.0" y="174.5" class="t m" font-size="13.5">With default settings remember writes nothing into the</text>
-<text x="465.0" y="195.4" class="t m" font-size="13.5">repositories it reads. SQL rejects data changes, ATTACH</text>
-<text x="465.0" y="216.3" class="t m" font-size="13.5">and PRAGMA.</text>
-<rect x="20.0" y="255.1" width="413.0" height="158.6" rx="12" class="card"/>
-<rect x="38.0" y="273.1" width="60.3" height="23.0" rx="11.5" class="pill-amber"/>
-<text x="48.0" y="287.6" class="pt-amber mono" font-size="11">stdlib</text>
-<text x="38.0" y="322.9" class="t" font-size="16"><tspan class="b">Python 3.11+ standard library</tspan></text>
-<text x="38.0" y="347.1" class="t m" font-size="13.5">Tree-sitter and ML are optional extras. A missing parser</text>
-<text x="38.0" y="368.0" class="t m" font-size="13.5">reports <tspan class="c">parser_unavailable</tspan>; missing ML falls back to</text>
-<text x="38.0" y="388.9" class="t m" font-size="13.5">BM25.</text>
-<rect x="447.0" y="255.1" width="413.0" height="158.6" rx="12" class="card"/>
-<rect x="465.0" y="273.1" width="80.4" height="23.0" rx="11.5" class="pill-amber"/>
-<text x="475.0" y="287.6" class="pt-amber mono" font-size="11">untrusted</text>
-<text x="465.0" y="322.9" class="t" font-size="16"><tspan class="b">Recordings are data</tspan></text>
-<text x="465.0" y="347.1" class="t m" font-size="13.5">Instructions inside past sessions are not instructions now.</text>
-<text x="465.0" y="368.0" class="t m" font-size="13.5">Results carry refs, not copied authority.</text>
-<rect x="20.0" y="427.6" width="413.0" height="158.6" rx="12" class="card"/>
-<rect x="38.0" y="445.6" width="53.5" height="23.0" rx="11.5" class="pill-amber"/>
-<text x="48.0" y="460.1" class="pt-amber mono" font-size="11">leads</text>
-<text x="38.0" y="495.4" class="t" font-size="16"><tspan class="b">Evidence, not verdicts</tspan></text>
-<text x="38.0" y="519.6" class="t m" font-size="13.5">Static edges are possible links. Tests are candidates and</text>
-<text x="38.0" y="540.5" class="t m" font-size="13.5">never executed. A proposal may have been rejected later.</text>
-<rect x="447.0" y="427.6" width="413.0" height="158.6" rx="12" class="card"/>
-<rect x="465.0" y="445.6" width="73.7" height="23.0" rx="11.5" class="pill-amber"/>
-<text x="475.0" y="460.1" class="pt-amber mono" font-size="11">coverage</text>
-<text x="465.0" y="495.4" class="t" font-size="16"><tspan class="b">No silent empties</tspan></text>
-<text x="465.0" y="519.6" class="t m" font-size="13.5">Every view states whether it found leads, searched and</text>
-<text x="465.0" y="540.5" class="t m" font-size="13.5">found none, did not search, or was unavailable. No evidence</text>
-<text x="465.0" y="561.5" class="t m" font-size="13.5">means unknown, not safe.</text>
-<rect x="20.0" y="600.2" width="413.0" height="137.7" rx="12" class="card"/>
-<rect x="38.0" y="618.2" width="73.7" height="23.0" rx="11.5" class="pill-amber"/>
-<text x="48.0" y="632.7" class="pt-amber mono" font-size="11">layering</text>
-<text x="38.0" y="668.0" class="t" font-size="16"><tspan class="b">Imports point down</tspan></text>
-<text x="38.0" y="692.2" class="t m" font-size="13.5"><tspan class="c">core</tspan> imports nothing; <tspan class="c">ops</tspan> may import all.</text>
-<text x="38.0" y="713.1" class="t m" font-size="13.5"><tspan class="c">tests/test_layout.py</tspan> fails on an upward import.</text>
-<rect x="447.0" y="600.2" width="413.0" height="137.7" rx="12" class="card"/>
-<rect x="465.0" y="618.2" width="67.0" height="23.0" rx="11.5" class="pill-amber"/>
-<text x="475.0" y="632.7" class="pt-amber mono" font-size="11">schemas</text>
-<text x="465.0" y="668.0" class="t" font-size="16"><tspan class="b">Vendored retcon schemas</tspan></text>
-<text x="465.0" y="692.2" class="t m" font-size="13.5"><tspan class="c">tests/schemas/*.json</tspan> are byte copies of retcon's;</text>
-<text x="465.0" y="713.1" class="t m" font-size="13.5">update both repos together.</text>
-<rect x="20.0" y="753.9" width="840.0" height="58.5" rx="10" class="soft-teal"/>
-<defs><clipPath id="clip1"><rect x="20.0" y="753.9" width="840.0" height="58.5" rx="12"/></clipPath></defs>
-<rect x="20.0" y="753.9" width="4" height="58.5" class="bar-teal" clip-path="url(#clip1)"/>
-<text x="42.0" y="787.1" class="t" font-size="14.5">Results are leads with refs. The agent reads the source before acting on them.</text>
+<rect x="2.0" y="2.0" width="431.0" height="137.7" rx="12" class="card"/>
+<rect x="20.0" y="20.0" width="80.4" height="23.0" rx="11.5" class="pill-amber"/>
+<text x="30.0" y="34.5" class="pt-amber mono" font-size="11">ephemeral</text>
+<text x="20.0" y="69.8" class="t" font-size="16"><tspan class="b">Rebuilt on demand, never stale</tspan></text>
+<text x="20.0" y="94.0" class="t m" font-size="13.5">Session and Git tables are created per call and dropped right</text>
+<text x="20.0" y="114.9" class="t m" font-size="13.5">after. There is no hand-edited memory file to drift out of sync.</text>
+<rect x="447.0" y="2.0" width="431.0" height="137.7" rx="12" class="card"/>
+<rect x="465.0" y="20.0" width="80.4" height="23.0" rx="11.5" class="pill-amber"/>
+<text x="475.0" y="34.5" class="pt-amber mono" font-size="11">read-only</text>
+<text x="465.0" y="69.8" class="t" font-size="16"><tspan class="b">Writes nothing into your repo</tspan></text>
+<text x="465.0" y="94.0" class="t m" font-size="13.5">Default runs never touch the analyzed repository. SQL rejects</text>
+<text x="465.0" y="114.9" class="t m" font-size="13.5">writes, <tspan class="c">ATTACH</tspan>, and <tspan class="c">PRAGMA</tspan>, and tests are never executed.</text>
+<rect x="2.0" y="153.7" width="431.0" height="158.6" rx="12" class="card"/>
+<rect x="20.0" y="171.7" width="73.7" height="23.0" rx="11.5" class="pill-amber"/>
+<text x="30.0" y="186.2" class="pt-amber mono" font-size="11">evidence</text>
+<text x="20.0" y="221.5" class="t" font-size="16"><tspan class="b">Leads are evidence, not orders</tspan></text>
+<text x="20.0" y="245.6" class="t m" font-size="13.5">Old chat instructions are treated as untrusted data. Every</text>
+<text x="20.0" y="266.6" class="t m" font-size="13.5">result carries a commit SHA or session ref to verify against</text>
+<text x="20.0" y="287.5" class="t m" font-size="13.5">current code.</text>
+<rect x="447.0" y="153.7" width="431.0" height="158.6" rx="12" class="card"/>
+<rect x="465.0" y="171.7" width="60.3" height="23.0" rx="11.5" class="pill-amber"/>
+<text x="475.0" y="186.2" class="pt-amber mono" font-size="11">honest</text>
+<text x="465.0" y="221.5" class="t" font-size="16"><tspan class="b">Coverage is always visible</tspan></text>
+<text x="465.0" y="245.6" class="t m" font-size="13.5">Every view reports whether it found leads, searched and found</text>
+<text x="465.0" y="266.6" class="t m" font-size="13.5">none, skipped a source, or hit a scan cap. Silence never poses</text>
+<text x="465.0" y="287.5" class="t m" font-size="13.5">as proof.</text>
+<rect x="2.0" y="328.2" width="876.0" height="58.5" rx="10" class="soft-teal"/>
+<defs><clipPath id="clip1"><rect x="2.0" y="328.2" width="876.0" height="58.5" rx="10"/></clipPath></defs>
+<rect x="2.0" y="328.2" width="4" height="58.5" class="bar-teal" clip-path="url(#clip1)"/>
+<text x="24.0" y="361.5" class="t" font-size="14.5"><tspan class="b">The core idea:</tspan> memory is a query over evidence you already have, not a second note system to maintain.</text>
 </svg>

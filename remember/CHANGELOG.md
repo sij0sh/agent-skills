@@ -2,6 +2,10 @@
 
 One entry per release. A release bumps `VERSION` and adds one entry here.
 
+## [0.5.48] - 2026-12-09
+
+- README re-rendered with part badges; `How it works` and `Key terms` dropped.
+
 ## [0.5.47] - 2026-12-09
 
 - Align `SKILL.md` with sibling skills: purpose line; ASCII only.

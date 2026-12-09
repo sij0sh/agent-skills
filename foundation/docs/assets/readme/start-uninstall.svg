@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 344" width="100%" role="img" aria-labelledby="t d">
-<title id="t">Key terms</title>
-<desc id="d">- Skill A folder with a SKILL.md that an agent harness loads on demand. This one is invoked by name.
-- brief.json Temporary JSON in the OS temp dir. The agent writes findings and card text there; the scripts only read it.
-- Card One README section rendered as a standalone SVG. GitHub keeps CSS inside a linked SVG, so the design survives.
-- body.md Generated markdown with every card, the nav line, and Getting started. Pasted into the README unchanged.
-- Step check Code that runs on done. It advances the workflow or prints what is still missing.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 96" width="100%" role="img" aria-labelledby="t d">
+<title id="t">3. Uninstall</title>
+<desc id="d">3. Uninstall
+
+Removes the skill symlinks only. Any guardrails you already wired into your repos keep working on their own.
+
+rm ~/.agents/skills/foundation ~/.claude/skills/foundation</desc>
 <style>
 .card{fill:#ffffff;stroke:#e5e7eb}
 .inset{fill:#f0f2f6}
@@ -76,24 +76,13 @@
 }
 @media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}
 </style>
-<rect x="2.0" y="2.0" width="431.0" height="104.1" rx="12" class="card"/>
-<text x="20.0" y="35.8" class="t" font-size="15"><tspan class="b">Skill</tspan></text>
-<text x="20.0" y="60.4" class="t m" font-size="13.5">A folder with a <tspan class="c">SKILL.md</tspan> that an agent harness loads on</text>
-<text x="20.0" y="81.3" class="t m" font-size="13.5">demand. This one is invoked by name.</text>
-<rect x="447.0" y="2.0" width="431.0" height="104.1" rx="12" class="card"/>
-<text x="465.0" y="35.8" class="t" font-size="15"><tspan class="c">brief.json</tspan></text>
-<text x="465.0" y="60.4" class="t m" font-size="13.5">Temporary JSON in the OS temp dir. The agent writes findings</text>
-<text x="465.0" y="81.3" class="t m" font-size="13.5">and card text there; the scripts only read it.</text>
-<rect x="2.0" y="120.1" width="431.0" height="104.1" rx="12" class="card"/>
-<text x="20.0" y="153.8" class="t" font-size="15"><tspan class="b">Card</tspan></text>
-<text x="20.0" y="178.5" class="t m" font-size="13.5">One README section rendered as a standalone SVG. GitHub</text>
-<text x="20.0" y="199.5" class="t m" font-size="13.5">keeps CSS inside a linked SVG, so the design survives.</text>
-<rect x="447.0" y="120.1" width="431.0" height="104.1" rx="12" class="card"/>
-<text x="465.0" y="153.8" class="t" font-size="15"><tspan class="c">body.md</tspan></text>
-<text x="465.0" y="178.5" class="t m" font-size="13.5">Generated markdown with every card, the nav line, and Getting</text>
-<text x="465.0" y="199.5" class="t m" font-size="13.5">started. Pasted into the README unchanged.</text>
-<rect x="2.0" y="238.2" width="431.0" height="104.1" rx="12" class="card"/>
-<text x="20.0" y="271.9" class="t" font-size="15"><tspan class="b">Step check</tspan></text>
-<text x="20.0" y="296.6" class="t m" font-size="13.5">Code that runs on <tspan class="c">done</tspan>. It advances the workflow or prints</text>
-<text x="20.0" y="317.6" class="t m" font-size="13.5">what is still missing.</text>
+<rect x="2.0" y="2.0" width="876.0" height="92.2" rx="12" class="card"/>
+<defs><clipPath id="clip1"><rect x="2.0" y="2.0" width="876.0" height="92.2" rx="12"/></clipPath></defs>
+<rect x="2.0" y="2.0" width="4" height="92.2" class="bar-neutral" clip-path="url(#clip1)"/>
+<circle cx="33.0" cy="33.0" r="13" class="num"/>
+<text x="33.0" y="37.5" class="num-t mid" font-size="12">3</text>
+<text x="56.0" y="39.8" class="t" font-size="16"><tspan class="b">Uninstall</tspan></text>
+<rect x="786.3" y="21.5" width="73.7" height="23.0" rx="11.5" class="pill-amber"/>
+<text x="796.3" y="36.0" class="pt-amber mono" font-size="11">untested</text>
+<text x="20.0" y="70.2" class="t m" font-size="13.5">Removes the skill symlinks only. Any guardrails you already wired into your repos keep working on their own.</text>
 </svg>

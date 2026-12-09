@@ -1,15 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" width="100%" role="img" aria-labelledby="t d">
-<title id="t">Files</title>
-<desc id="d">Files
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 96" width="100%" role="img" aria-labelledby="t d">
+<title id="t">1. Install</title>
+<desc id="d">1. Install
 
- Path  Owner  Contents 
----------
- &lt;tmp/readme-skill-&lt;hash/workflow.json  script  Current step. 
- &lt;tmp/readme-skill-&lt;hash/brief.json  agent  Findings, commands, and the explainer spec. 
- &lt;tmp/readme-skill-&lt;hash/body.md  script  Generated README sections. 
- docs/assets/readme/.svg  script  Cards. Folder set by assets in the brief. 
+Clone the monorepo once and symlink foundation where your coding agent discovers skills. Invoke it explicitly with /foundation.
 
-The temp run dir is deleted when verify passes.</desc>
+git clone git@github.com:sij0sh/agent-skills.git
+cd agent-skills
+ln -s "$PWD/foundation" ~/.agents/skills/foundation
+ln -s "$PWD/foundation" ~/.claude/skills/foundation</desc>
 <style>
 .card{fill:#ffffff;stroke:#e5e7eb}
 .inset{fill:#f0f2f6}
@@ -81,29 +79,15 @@ The temp run dir is deleted when verify passes.</desc>
 }
 @media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}
 </style>
-<rect x="2.0" y="2.0" width="876.0" height="335.9" rx="12" class="card"/>
-<text x="22.0" y="38.8" class="t" font-size="16"><tspan class="b">Files</tspan></text>
-<rect x="22.0" y="54.8" width="836.0" height="35.4" rx="6" class="inset"/>
-<text x="32.0" y="76.3" class="th" font-size="11">PATH</text>
-<text x="517.8" y="76.3" class="th" font-size="11">OWNER</text>
-<text x="615.3" y="76.3" class="th" font-size="11">CONTENTS</text>
-<text x="32.0" y="113.8" class="t" font-size="13"><tspan class="c">&lt;tmp&gt;/readme-skill-&lt;hash&gt;/workflow.json</tspan></text>
-<text x="517.8" y="113.8" class="t" font-size="13">script</text>
-<text x="615.3" y="113.8" class="t" font-size="13">Current step.</text>
-<line x1="22.0" y1="129.7" x2="858.0" y2="129.7" class="rule"/>
-<text x="32.0" y="153.3" class="t" font-size="13"><tspan class="c">&lt;tmp&gt;/readme-skill-&lt;hash&gt;/brief.json</tspan></text>
-<text x="517.8" y="153.3" class="t" font-size="13">agent</text>
-<text x="615.3" y="153.3" class="t" font-size="13">Findings, commands, and the explainer</text>
-<text x="615.3" y="172.8" class="t" font-size="13">spec.</text>
-<line x1="22.0" y1="188.7" x2="858.0" y2="188.7" class="rule"/>
-<text x="32.0" y="212.3" class="t" font-size="13"><tspan class="c">&lt;tmp&gt;/readme-skill-&lt;hash&gt;/body.md</tspan></text>
-<text x="517.8" y="212.3" class="t" font-size="13">script</text>
-<text x="615.3" y="212.3" class="t" font-size="13">Generated README sections.</text>
-<line x1="22.0" y1="228.2" x2="858.0" y2="228.2" class="rule"/>
-<text x="32.0" y="251.8" class="t" font-size="13"><tspan class="c">docs/assets/readme/*.svg</tspan></text>
-<text x="517.8" y="251.8" class="t" font-size="13">script</text>
-<text x="615.3" y="251.8" class="t" font-size="13">Cards. Folder set by <tspan class="c">assets</tspan> in the</text>
-<text x="615.3" y="271.4" class="t" font-size="13">brief.</text>
-<line x1="22.0" y1="287.2" x2="858.0" y2="287.2" class="rule"/>
-<text x="22.0" y="312.3" class="t m" font-size="12.5">The temp run dir is deleted when <tspan class="c">verify</tspan> passes.</text>
+<rect x="2.0" y="2.0" width="876.0" height="92.2" rx="12" class="card"/>
+<defs><clipPath id="clip1"><rect x="2.0" y="2.0" width="876.0" height="92.2" rx="12"/></clipPath></defs>
+<rect x="2.0" y="2.0" width="4" height="92.2" class="bar-accent" clip-path="url(#clip1)"/>
+<circle cx="33.0" cy="33.0" r="13" class="num"/>
+<text x="33.0" y="37.5" class="num-t mid" font-size="12">1</text>
+<text x="56.0" y="39.8" class="t" font-size="16"><tspan class="b">Install</tspan></text>
+<rect x="786.3" y="21.5" width="73.7" height="23.0" rx="11.5" class="pill-amber"/>
+<text x="796.3" y="36.0" class="pt-amber mono" font-size="11">untested</text>
+<rect x="590.6" y="21.5" width="187.8" height="23.0" rx="11.5" class="pill-neutral"/>
+<text x="600.6" y="36.0" class="pt-neutral mono" font-size="11">Python 3.9+ (stdlib only)</text>
+<text x="20.0" y="70.2" class="t m" font-size="13.5">Clone the monorepo once and symlink foundation where your coding agent discovers skills. Invoke it explicitly with /foundation.</text>
 </svg>

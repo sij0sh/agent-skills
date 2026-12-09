@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.7 - 2026-12-09
+
+- `how` and `terms` are optional in the brief (`null` omits the section from validate, render, and lint); `the parts` and `getting started` stay required.
+- `parts.items[].badge` overrides the teal pill text on part cards; `file` still names the source module.
+- Re-render `remember` and `foundation` READMEs without `how`/`terms`, using part badges.
+
 ## 0.1.6 - 2026-12-09
 
 - Align `SKILL.md` with sibling skills: purpose line, `$S` scripts path, When to use, Rules.

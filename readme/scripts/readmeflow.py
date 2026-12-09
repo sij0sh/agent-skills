@@ -264,7 +264,11 @@ def lint(root, brief):
     elif body.read_text(encoding='utf-8').strip() not in text:
         errors.append(f'README does not contain {body.name} verbatim; re-render and paste it unchanged.')
     heads = headings(text)
-    for h in ('how it works', 'key terms', 'the parts', 'getting started'):
+    ex = brief.get('explainer') or {}
+    req = (['how it works'] if ex.get('how') is not None else []) + \
+          (['key terms'] if ex.get('terms') is not None else []) + \
+          ['the parts', 'getting started']
+    for h in req:
         need(errors, h in heads, f'missing `## {h.capitalize()}` heading.')
     if 'how it works' in heads and 'key terms' in heads:
         need(errors, heads.index('how it works') < heads.index('key terms'),

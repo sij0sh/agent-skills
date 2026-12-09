@@ -1,117 +1,73 @@
-![remember](docs/assets/readme/hero.svg)
+<a><img src="docs/assets/readme/hero.svg" alt="remember: search past sessions, Git, and code on demand" width="100%"></a>
 
 <p align="center">
 
-[Key terms](#key-terms) - [How it works](#how-it-works) - [The parts](#the-parts) - [Quick reference](#quick-reference) - [Design principles](#design-principles) - [Install](#install) - [Getting started](#getting-started) - [Uninstall](#uninstall)
+[The parts](#the-parts) - [Quick reference](#quick-reference) - [Design principles](#design-principles) - [Getting started](#getting-started)
 
 </p>
 
-## Key terms
-
-![Key terms](docs/assets/readme/terms.svg)
-
-## How it works
-
-![Pipeline: parse -> load -> build -> answer -> deliver -> drop](docs/assets/readme/how.svg)
-
 ## The parts
 
-![Part 1: Command runtime](docs/assets/readme/part-1.svg)
+Four capabilities backed by one read-only Python CLI (`scripts/remember.py`).
 
-![Part 2: Recording ingest](docs/assets/readme/part-2.svg)
+<a><img src="docs/assets/readme/part-1.svg" alt="1. investigate" width="100%"></a>
 
-![Part 3: Git history](docs/assets/readme/part-3.svg)
+<a><img src="docs/assets/readme/part-2.svg" alt="2. inspect &amp; map" width="100%"></a>
 
-![Part 4: Source graph](docs/assets/readme/part-4.svg)
+<a><img src="docs/assets/readme/part-3.svg" alt="3. query" width="100%"></a>
 
-![Part 5: Facts](docs/assets/readme/part-5.svg)
-
-![Part 6: SQL engine](docs/assets/readme/part-6.svg)
-
-![Part 7: Investigate](docs/assets/readme/part-7.svg)
-
-![Part 8: Result delivery](docs/assets/readme/part-8.svg)
-
-![Part 9: Checkpoint](docs/assets/readme/part-9.svg)
-
-![Part 10: Historic slices](docs/assets/readme/part-10.svg)
+<a><img src="docs/assets/readme/part-4.svg" alt="4. checkpoint &amp; slices" width="100%"></a>
 
 ## Quick reference
 
-![Which operation](docs/assets/readme/reference-1.svg)
+Common questions mapped to commands, plus default scan budgets and cache settings.
 
-![Budgets](docs/assets/readme/reference-2.svg)
+<a><img src="docs/assets/readme/reference-1.svg" alt="Which command to start with" width="100%"></a>
 
-![Configuration](docs/assets/readme/reference-3.svg)
+<a><img src="docs/assets/readme/reference-2.svg" alt="Defaults and configuration" width="100%"></a>
 
 ## Design principles
 
-![Design principles](docs/assets/readme/principles.svg)
+Core guarantees enforced in code and tests.
 
-## Install
-
-Needs Python 3.11+ and Git. Clone where your harness discovers skills (`~/.claude/skills/remember` for Claude Code):
-
-```bash
-git clone git@github.com:sij0sh/remember.git ~/.agents/skills/remember
-```
-
-Optional extras, in a venv outside the skill directory (an update replaces that folder):
-
-```bash
-python3 -m venv ~/.venvs/remember
-~/.venvs/remember/bin/python -m pip install -r ~/.agents/skills/remember/requirements.txt
-```
-
-- `requirements.txt`: tree-sitter for Rust, Go, TS/JS and shell.
-- `requirements-ml.txt`: dense retrieval and reranking for `slices`; point at it with `--ml-python` or `$REMEMBER_ML_PYTHON`.
-- dsh `.jsonl.zstd` recordings on Python 3.11-3.13: `pip install zstandard`.
-
-Claude Code deletes transcripts after 30 days unless `cleanupPeriodDays` is raised. Git history remains.
+<a><img src="docs/assets/readme/principles.svg" alt="Design principles" width="100%"></a>
 
 ## Getting started
 
-From the repository you want to inspect:
+<a><img src="docs/assets/readme/start-install.svg" alt="1. Install" width="100%"></a>
 
 ```bash
-python3 ~/.agents/skills/remember/scripts/remember.py map --format table --no-primer
+git clone git@github.com:sij0sh/agent-skills.git
+cd agent-skills
+ln -s "$PWD/remember" ~/.agents/skills/remember
+ln -s "$PWD/remember" ~/.claude/skills/remember
+```
+
+<a><img src="docs/assets/readme/start-use.svg" alt="2. First run" width="100%"></a>
+
+```bash
+python3 ~/.agents/skills/remember/scripts/remember.py map --limit 6 --format table --no-primer
 ```
 
 ```text
-ok | map | 30 of 214 rows | transient
-gaps: {"count": 14084, "incomplete": 0, "query": "SELECT * FROM gaps"}
+partial | map | 6 of 314 rows | transient
+gaps: {"count": 15514, "incomplete": 3, "query": "SELECT * FROM gaps"}
 TRUNCATED: More computed rows exist; follow next. Coverage is reported separately.
-kind       path                                   name
-directory  .                                      .
-directory  .agents                                .agents
-file       .agents/design/decisions.md            decisions.md
-...
+kind       path                     name
+directory  .                        .
+directory  .agents                  .agents
+file       .agents/foundation.json  foundation.json
+directory  .github                  .github
+file       .github/CODEOWNERS       CODEOWNERS
+directory  .github/workflows        workflows
 ```
 
-`map` captured the source into a snapshot and listed it; `transient` means nothing else was kept. Next, ask about a goal:
+<a><img src="docs/assets/readme/start-uninstall.svg" alt="3. Uninstall" width="100%"></a>
 
 ```bash
-python3 ~/.agents/skills/remember/scripts/remember.py investigate graph cache snapshot --path scripts/helper/graph/store.py --format table
+rm ~/.agents/skills/remember ~/.claude/skills/remember
+rm -rf ~/.cache/remember
 ```
-
-Follow any returned ref with `show REF --format table` or `trace REF --format table`. `remember.py describe` lists commands and tables. Agent workflow: [SKILL.md](SKILL.md).
-
-### Tests
-
-```bash
-python3 -m unittest discover -s tests
-ruff check .
-```
-
-Tests use disposable repositories and need no network. Parser tests skip without the tree-sitter extras; `ruff` is in `requirements-dev.txt`.
-
-## Uninstall
-
-```bash
-rm -rf ~/.agents/skills/remember ~/.cache/remember ~/.venvs/remember
-```
-
-Adjust paths if you used another skill location, `XDG_CACHE_HOME` or `--cache`. With default settings, remember writes nothing into the repositories it reads.
 
 ## Reference
 
@@ -120,6 +76,5 @@ Adjust paths if you used another skill location, `XDG_CACHE_HOME` or `--cache`. 
 - [History tools](references/history.md)
 - [Setup and limits](references/reader.md)
 - [Architecture](references/architecture.md)
-- [Issues](https://github.com/sij0sh/remember/issues)
 
-<sub>Derived from SKILL.md, references/*.md, settings.json, requirements*.txt and scripts/helper/.</sub>
+<sub>Derived from `SKILL.md`, `settings.json`, `requirements*.txt`, `references/*.md`, and `scripts/helper/`.</sub>

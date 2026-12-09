@@ -1,17 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 367" width="100%" role="img" aria-labelledby="t d">
-<title id="t">foundation: stateless guardrails for agent-built codebases</title>
-<desc id="d">Agent skill 101
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 294" width="100%" role="img" aria-labelledby="t d">
+<title id="t">foundation: automated guardrails for agent-built codebases</title>
+<desc id="d">Agent skill
 
- foundation: stateless guardrails for agent-built codebases
+ foundation: automated guardrails for agent-built codebases
 
-foundation is an agent skill that audits a repository against seven engineering rules, called convictions, and wires standard open-source tools to enforce them. It targets hexagonal and cellular codebases, greenfield or brownfield.
+Coding agents make fast local edits that easily bloat files, tangle imports, and drift from CI. foundation audits your repo against seven engineering guardrails and wires standard open-source tools to enforce them.
 
-Its checks are Python 3.9+ standard library only, read-only by default, and never execute the target project's code. The skill writes nothing until the user approves each fix.</desc>
+Both scripts use the Python 3.9+ standard library only, run read-only without executing your repo's code, and never write a file until you approve the plan.</desc>
 <style>
-.canvas{fill:#f6f7f9;stroke:#e5e7eb}
 .card{fill:#ffffff;stroke:#e5e7eb}
 .inset{fill:#f0f2f6}
-.t,.th,.kicker,.label-accent,.num-t{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.t,.th,.label-accent,.num-t{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
 .t{fill:#111827}
 .m{fill:#4b5563}
 .h1{letter-spacing:-0.02em}
@@ -20,7 +19,6 @@ Its checks are Python 3.9+ standard library only, read-only by default, and neve
 .c{font-size:0.92em;fill:#1d4ed8}
 .mid{text-anchor:middle}
 .up{letter-spacing:0.05em;font-weight:700}
-.kicker{font-weight:800;letter-spacing:0.08em;fill:#0f766e}
 .label-accent{font-weight:800;letter-spacing:0.08em;fill:#1d4ed8}
 .th{font-weight:700;letter-spacing:0.06em;fill:#4b5563}
 .rule{stroke:#e5e7eb;stroke-width:1}
@@ -39,6 +37,7 @@ Its checks are Python 3.9+ standard library only, read-only by default, and neve
 .soft-teal{fill:#f0fdfa;stroke:#ccfbf1}
 .bar-accent{fill:#1d4ed8}
 .bar-teal{fill:#0f766e}
+.bar-neutral{fill:#4b5563}
 .chip{fill:#ffffff;stroke:#e5e7eb;stroke-width:1.5;animation:hi 5.6s ease infinite}
 .wire{stroke:#e5e7eb;stroke-width:2;stroke-linecap:round}
 .head{fill:none;stroke:#4b5563;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -46,14 +45,12 @@ Its checks are Python 3.9+ standard library only, read-only by default, and neve
 @keyframes hi{0%,100.0%,100%{fill:#ffffff;stroke:#e5e7eb}15.0%,75.0%{fill:#eff6ff;stroke:#1d4ed8}}
 @keyframes flow{0%{stroke-dashoffset:10;opacity:1}50.0%{stroke-dashoffset:-60;opacity:1}50.1%,100%{opacity:0}}
 @media (prefers-color-scheme: dark){
-.canvas{fill:#0d1117;stroke:#30363d}
 .card{fill:#161b22;stroke:#30363d}
 .inset{fill:#1f2630}
 .t{fill:#e6edf3}
 .m{fill:#9ba5b1}
 .b{font-weight:700;fill:#e6edf3}
 .c{font-size:0.92em;fill:#6ea8fe}
-.kicker{font-weight:800;letter-spacing:0.08em;fill:#2dd4bf}
 .label-accent{font-weight:800;letter-spacing:0.08em;fill:#6ea8fe}
 .th{font-weight:700;letter-spacing:0.06em;fill:#9ba5b1}
 .rule{stroke:#30363d;stroke-width:1}
@@ -72,6 +69,7 @@ Its checks are Python 3.9+ standard library only, read-only by default, and neve
 .soft-teal{fill:#0f2a28;stroke:#134e48}
 .bar-accent{fill:#6ea8fe}
 .bar-teal{fill:#2dd4bf}
+.bar-neutral{fill:#9ba5b1}
 .chip{fill:#161b22;stroke:#30363d;stroke-width:1.5;animation:hi 5.6s ease infinite}
 .wire{stroke:#30363d;stroke-width:2;stroke-linecap:round}
 .head{fill:none;stroke:#9ba5b1;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -80,17 +78,15 @@ Its checks are Python 3.9+ standard library only, read-only by default, and neve
 }
 @media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}
 </style>
-<rect x="0.5" y="0.5" width="879" height="366" rx="12" class="canvas"/>
-<rect x="20.0" y="20.0" width="840.0" height="327.0" rx="12" class="card"/>
-<defs><clipPath id="clip1"><rect x="20.0" y="20.0" width="840.0" height="327.0" rx="12"/></clipPath></defs>
-<rect x="20.0" y="20.0" width="840.0" height="5" class="bar-accent" clip-path="url(#clip1)"/>
-<rect x="52.0" y="56.0" width="134.2" height="23.0" rx="11.5" class="pill-accent"/>
-<text x="62.0" y="70.5" class="pt-accent up" font-size="11">AGENT SKILL 101</text>
-<text x="52.0" y="124.5" class="t h1" font-size="30"><tspan class="b">foundation: stateless guardrails for agent-built</tspan></text>
-<text x="52.0" y="160.5" class="t h1" font-size="30"><tspan class="b">codebases</tspan></text>
-<text x="52.0" y="197.3" class="t m" font-size="15.5"><tspan class="b">foundation</tspan> is an agent skill that audits a repository against seven engineering rules, called convictions, and</text>
-<text x="52.0" y="222.1" class="t m" font-size="15.5">wires standard open-source tools to enforce them. It targets hexagonal and cellular codebases, greenfield</text>
-<text x="52.0" y="246.9" class="t m" font-size="15.5">or brownfield.</text>
-<text x="52.0" y="281.7" class="t m" font-size="15.5">Its checks are Python 3.9+ standard library only, read-only by default, and never execute the target</text>
-<text x="52.0" y="306.5" class="t m" font-size="15.5">project's code. The skill writes nothing until the user approves each fix.</text>
+<rect x="2.0" y="2.0" width="876.0" height="290.2" rx="12" class="card"/>
+<defs><clipPath id="clip1"><rect x="2.0" y="2.0" width="876.0" height="290.2" rx="12"/></clipPath></defs>
+<rect x="2.0" y="2.0" width="876.0" height="5" class="bar-accent" clip-path="url(#clip1)"/>
+<rect x="30.0" y="34.0" width="108.0" height="23.0" rx="11.5" class="pill-accent"/>
+<text x="40.0" y="48.5" class="pt-accent up" font-size="11">AGENT SKILL</text>
+<text x="30.0" y="100.5" class="t h1" font-size="30"><tspan class="b">foundation: automated guardrails for agent-built</tspan></text>
+<text x="30.0" y="136.5" class="t h1" font-size="30"><tspan class="b">codebases</tspan></text>
+<text x="30.0" y="171.3" class="t m" font-size="15.5">Coding agents make fast local edits that easily bloat files, tangle imports, and drift from CI. <tspan class="b">foundation</tspan> audits</text>
+<text x="30.0" y="196.1" class="t m" font-size="15.5">your repo against seven engineering guardrails and wires standard open-source tools to enforce them.</text>
+<text x="30.0" y="230.9" class="t m" font-size="15.5">Both scripts use the Python 3.9+ standard library only, run read-only without executing your repo's code, and never</text>
+<text x="30.0" y="255.7" class="t m" font-size="15.5">write a file until you approve the plan.</text>
 </svg>

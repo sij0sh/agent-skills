@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 256" width="100%" role="img" aria-labelledby="t d">
-<title id="t">What each skill keeps</title>
-<desc id="d">Skill  Invocation  Writes  Keeps between runs 
-------------
- foundation  Explicit only  Approved fixes, after the user agrees  .agents/foundation.json policy, mise.lock, derived maps 
- remember  Model-invocable, with skip rules  Nothing in the analyzed repo  Source snapshot and slice index (with transcript passages) under ~/.cache/remember 
- readme  Explicit only  README.md and SVG cards  Nothing; the temp run dir is deleted when verify passes</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 116" width="100%" role="img" aria-labelledby="t d">
+<title id="t">2. First run</title>
+<desc id="d">2. First run
+
+Run from any repo to capture its source graph and preview the layout. Next, ask about a goal with remember.py investigate GOAL --format table.
+
+python3 ~/.agents/skills/remember/scripts/remember.py map --limit 6 --format table --no-primer</desc>
 <style>
 .card{fill:#ffffff;stroke:#e5e7eb}
 .inset{fill:#f0f2f6}
@@ -76,31 +76,12 @@
 }
 @media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}
 </style>
-<rect x="2.0" y="2.0" width="876.0" height="252.4" rx="12" class="card"/>
-<rect x="22.0" y="22.0" width="836.0" height="35.4" rx="6" class="inset"/>
-<text x="32.0" y="43.5" class="th" font-size="11">SKILL</text>
-<text x="137.6" y="43.5" class="th" font-size="11">INVOCATION</text>
-<text x="330.5" y="43.5" class="th" font-size="11">WRITES</text>
-<text x="506.8" y="43.5" class="th" font-size="11">KEEPS BETWEEN RUNS</text>
-<text x="32.0" y="81.1" class="t" font-size="13">foundation</text>
-<text x="137.6" y="81.1" class="t" font-size="13">Explicit only</text>
-<text x="330.5" y="81.1" class="t" font-size="13">Approved fixes, after the</text>
-<text x="330.5" y="100.6" class="t" font-size="13">user agrees</text>
-<text x="506.8" y="81.1" class="t" font-size="13"><tspan class="c">.agents/foundation.json</tspan> policy, <tspan class="c">mise.lock</tspan>,</text>
-<text x="506.8" y="100.6" class="t" font-size="13">derived maps</text>
-<line x1="22.0" y1="116.4" x2="858.0" y2="116.4" class="rule"/>
-<text x="32.0" y="140.1" class="t" font-size="13">remember</text>
-<text x="137.6" y="140.1" class="t" font-size="13">Model-invocable, with skip</text>
-<text x="137.6" y="159.6" class="t" font-size="13">rules</text>
-<text x="330.5" y="140.1" class="t" font-size="13">Nothing in the analyzed</text>
-<text x="330.5" y="159.6" class="t" font-size="13">repo</text>
-<text x="506.8" y="140.1" class="t" font-size="13">Source snapshot and slice index (with transcript</text>
-<text x="506.8" y="159.6" class="t" font-size="13">passages) under <tspan class="c">~/.cache/remember</tspan></text>
-<line x1="22.0" y1="175.4" x2="858.0" y2="175.4" class="rule"/>
-<text x="32.0" y="199.1" class="t" font-size="13">readme</text>
-<text x="137.6" y="199.1" class="t" font-size="13">Explicit only</text>
-<text x="330.5" y="199.1" class="t" font-size="13"><tspan class="c">README.md</tspan> and SVG</text>
-<text x="330.5" y="218.6" class="t" font-size="13">cards</text>
-<text x="506.8" y="199.1" class="t" font-size="13">Nothing; the temp run dir is deleted when <tspan class="c">verify</tspan></text>
-<text x="506.8" y="218.6" class="t" font-size="13">passes</text>
+<rect x="2.0" y="2.0" width="876.0" height="112.5" rx="12" class="card"/>
+<defs><clipPath id="clip1"><rect x="2.0" y="2.0" width="876.0" height="112.5" rx="12"/></clipPath></defs>
+<rect x="2.0" y="2.0" width="4" height="112.5" class="bar-teal" clip-path="url(#clip1)"/>
+<circle cx="33.0" cy="33.0" r="13" class="num"/>
+<text x="33.0" y="37.5" class="num-t mid" font-size="12">2</text>
+<text x="56.0" y="39.8" class="t" font-size="16"><tspan class="b">First run</tspan></text>
+<text x="20.0" y="70.2" class="t m" font-size="13.5">Run from any repo to capture its source graph and preview the layout. Next, ask about a goal with remember.py investigate GOAL</text>
+<text x="20.0" y="90.4" class="t m" font-size="13.5">--format table.</text>
 </svg>

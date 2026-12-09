@@ -1,20 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 628" width="100%" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 509" width="100%" role="img" aria-labelledby="t d">
 <title id="t">Pipeline: audit -&gt; propose -&gt; wire -&gt; verify</title>
-<desc id="d">SKILL.md drives a fixed four-step workflow. Both scripts are run from the project root with --root.
-
-audit - propose - wire - verify
+<desc id="d">audit - propose - wire - verify
 
 1. audit - Run check_convictions.py --root . --json and read .agents/foundation.json if present. Read-only.
-2. propose - Group failing convictions by impact, propose the smallest fix with tools the repo already uses, and ask which fixes to apply and which convictions to mark na.
-3. wire - Apply only approved items from assets/ templates, record na, must_not_change and topology in .agents/foundation.json, and run topology.py --write for cellular repos.
-4. verify - Re-run check_convictions.py and approved commands such as mise run check. Report what passed and what remains; never claim green on a skipped check.
+2. propose - Group failing guardrails by impact and propose the smallest fix using tools your repo already uses. Ask which fixes to apply or mark na.
+3. wire - Apply only the items you approved from assets/ templates, record decisions in .agents/foundation.json, and generate maps if cellular.
+4. verify - Re-run check_convictions.py and approved repo checks such as mise run check. Report what passed and what remains.
 
- The key idea: a rule only counts if a real command enforces it in mise run check or CI. A config file nobody runs, or an echo placeholder, fails.</desc>
+ The core idea: a guardrail only passes if a real command enforces it in check or CI. An unwired config file or placeholder command fails.</desc>
 <style>
-.canvas{fill:#f6f7f9;stroke:#e5e7eb}
 .card{fill:#ffffff;stroke:#e5e7eb}
 .inset{fill:#f0f2f6}
-.t,.th,.kicker,.label-accent,.num-t{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.t,.th,.label-accent,.num-t{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
 .t{fill:#111827}
 .m{fill:#4b5563}
 .h1{letter-spacing:-0.02em}
@@ -23,7 +20,6 @@ audit - propose - wire - verify
 .c{font-size:0.92em;fill:#1d4ed8}
 .mid{text-anchor:middle}
 .up{letter-spacing:0.05em;font-weight:700}
-.kicker{font-weight:800;letter-spacing:0.08em;fill:#0f766e}
 .label-accent{font-weight:800;letter-spacing:0.08em;fill:#1d4ed8}
 .th{font-weight:700;letter-spacing:0.06em;fill:#4b5563}
 .rule{stroke:#e5e7eb;stroke-width:1}
@@ -42,6 +38,7 @@ audit - propose - wire - verify
 .soft-teal{fill:#f0fdfa;stroke:#ccfbf1}
 .bar-accent{fill:#1d4ed8}
 .bar-teal{fill:#0f766e}
+.bar-neutral{fill:#4b5563}
 .chip{fill:#ffffff;stroke:#e5e7eb;stroke-width:1.5;animation:hi 5.6s ease infinite}
 .wire{stroke:#e5e7eb;stroke-width:2;stroke-linecap:round}
 .head{fill:none;stroke:#4b5563;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -49,14 +46,12 @@ audit - propose - wire - verify
 @keyframes hi{0%,25.0%,100%{fill:#ffffff;stroke:#e5e7eb}3.8%,18.8%{fill:#eff6ff;stroke:#1d4ed8}}
 @keyframes flow{0%{stroke-dashoffset:10;opacity:1}12.5%{stroke-dashoffset:-60;opacity:1}12.6%,100%{opacity:0}}
 @media (prefers-color-scheme: dark){
-.canvas{fill:#0d1117;stroke:#30363d}
 .card{fill:#161b22;stroke:#30363d}
 .inset{fill:#1f2630}
 .t{fill:#e6edf3}
 .m{fill:#9ba5b1}
 .b{font-weight:700;fill:#e6edf3}
 .c{font-size:0.92em;fill:#6ea8fe}
-.kicker{font-weight:800;letter-spacing:0.08em;fill:#2dd4bf}
 .label-accent{font-weight:800;letter-spacing:0.08em;fill:#6ea8fe}
 .th{font-weight:700;letter-spacing:0.06em;fill:#9ba5b1}
 .rule{stroke:#30363d;stroke-width:1}
@@ -75,6 +70,7 @@ audit - propose - wire - verify
 .soft-teal{fill:#0f2a28;stroke:#134e48}
 .bar-accent{fill:#6ea8fe}
 .bar-teal{fill:#2dd4bf}
+.bar-neutral{fill:#9ba5b1}
 .chip{fill:#161b22;stroke:#30363d;stroke-width:1.5;animation:hi 5.6s ease infinite}
 .wire{stroke:#30363d;stroke-width:2;stroke-linecap:round}
 .head{fill:none;stroke:#9ba5b1;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -83,54 +79,50 @@ audit - propose - wire - verify
 }
 @media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}
 </style>
-<rect x="0.5" y="0.5" width="879" height="627" rx="12" class="canvas"/>
-<text x="20.0" y="32.0" class="kicker" font-size="12">PART 1 - THE PROCESS</text>
-<text x="20.0" y="59.8" class="t m" font-size="15"><tspan class="c">SKILL.md</tspan> drives a fixed four-step workflow. Both scripts are run from the project root with <tspan class="c">--root</tspan>.</text>
-<rect x="20.0" y="82.5" width="840.0" height="84.0" rx="12" class="card"/>
-<rect x="222.8" y="106.5" width="71.7" height="36" rx="18" class="chip" style="animation-delay:0.00s;animation-duration:5.6s"/>
-<text x="258.6" y="129.2" class="t mono mid" font-size="13.0">audit</text>
-<line x1="300.4" y1="124.5" x2="332.4" y2="124.5" class="wire"/>
-<line x1="300.4" y1="124.5" x2="332.4" y2="124.5" class="signal" style="animation-delay:0.70s;animation-duration:5.6s"/>
-<path d="M326.4 119.5 L332.4 124.5 L326.4 129.5" class="head"/>
-<rect x="338.4" y="106.5" width="87.5" height="36" rx="18" class="chip" style="animation-delay:1.40s;animation-duration:5.6s"/>
-<text x="382.2" y="129.2" class="t mono mid" font-size="13.0">propose</text>
-<line x1="431.9" y1="124.5" x2="463.9" y2="124.5" class="wire"/>
-<line x1="431.9" y1="124.5" x2="463.9" y2="124.5" class="signal" style="animation-delay:2.10s;animation-duration:5.6s"/>
-<path d="M457.9 119.5 L463.9 124.5 L457.9 129.5" class="head"/>
-<rect x="469.9" y="106.5" width="63.7" height="36" rx="18" class="chip" style="animation-delay:2.80s;animation-duration:5.6s"/>
-<text x="501.8" y="129.2" class="t mono mid" font-size="13.0">wire</text>
-<line x1="539.6" y1="124.5" x2="571.6" y2="124.5" class="wire"/>
-<line x1="539.6" y1="124.5" x2="571.6" y2="124.5" class="signal" style="animation-delay:3.50s;animation-duration:5.6s"/>
-<path d="M565.6 119.5 L571.6 124.5 L565.6 129.5" class="head"/>
-<rect x="577.6" y="106.5" width="79.6" height="36" rx="18" class="chip" style="animation-delay:4.20s;animation-duration:5.6s"/>
-<text x="617.4" y="129.2" class="t mono mid" font-size="13.0">verify</text>
-<rect x="20.0" y="182.5" width="413.0" height="146.9" rx="12" class="card"/>
-<text x="38.0" y="211.5" class="label-accent" font-size="11">STEP 1</text>
-<text x="38.0" y="238.3" class="t" font-size="17"><tspan class="b">audit</tspan></text>
-<text x="38.0" y="262.8" class="t m" font-size="13.5">Run <tspan class="c">check_convictions.py --root . --json</tspan> and read</text>
-<text x="38.0" y="283.7" class="t m" font-size="13.5"><tspan class="c">.agents/foundation.json</tspan> if present. Read-only.</text>
-<rect x="447.0" y="182.5" width="413.0" height="146.9" rx="12" class="card"/>
-<text x="465.0" y="211.5" class="label-accent" font-size="11">STEP 2</text>
-<text x="465.0" y="238.3" class="t" font-size="17"><tspan class="b">propose</tspan></text>
-<text x="465.0" y="262.8" class="t m" font-size="13.5">Group failing convictions by impact, propose the smallest fix</text>
-<text x="465.0" y="283.7" class="t m" font-size="13.5">with tools the repo already uses, and ask which fixes to</text>
-<text x="465.0" y="304.6" class="t m" font-size="13.5">apply and which convictions to mark <tspan class="c">na</tspan>.</text>
-<rect x="20.0" y="343.4" width="413.0" height="167.8" rx="12" class="card"/>
-<text x="38.0" y="372.4" class="label-accent" font-size="11">STEP 3</text>
-<text x="38.0" y="399.2" class="t" font-size="17"><tspan class="b">wire</tspan></text>
-<text x="38.0" y="423.7" class="t m" font-size="13.5">Apply only approved items from <tspan class="c">assets/</tspan> templates, record</text>
-<text x="38.0" y="444.6" class="t m" font-size="13.5"><tspan class="c">na</tspan>, <tspan class="c">must_not_change</tspan> and <tspan class="c">topology</tspan> in</text>
-<text x="38.0" y="465.5" class="t m" font-size="13.5"><tspan class="c">.agents/foundation.json</tspan>, and run <tspan class="c">topology.py</tspan></text>
-<text x="38.0" y="486.4" class="t m" font-size="13.5"><tspan class="c">--write</tspan> for cellular repos.</text>
-<rect x="447.0" y="343.4" width="413.0" height="167.8" rx="12" class="card"/>
-<text x="465.0" y="372.4" class="label-accent" font-size="11">STEP 4</text>
-<text x="465.0" y="399.2" class="t" font-size="17"><tspan class="b">verify</tspan></text>
-<text x="465.0" y="423.7" class="t m" font-size="13.5">Re-run <tspan class="c">check_convictions.py</tspan> and approved commands</text>
-<text x="465.0" y="444.6" class="t m" font-size="13.5">such as <tspan class="c">mise run check</tspan>. Report what passed and what</text>
-<text x="465.0" y="465.5" class="t m" font-size="13.5">remains; never claim green on a skipped check.</text>
-<rect x="20.0" y="527.2" width="840.0" height="81.0" rx="10" class="soft-accent"/>
-<defs><clipPath id="clip1"><rect x="20.0" y="527.2" width="840.0" height="81.0" rx="12"/></clipPath></defs>
-<rect x="20.0" y="527.2" width="4" height="81.0" class="bar-accent" clip-path="url(#clip1)"/>
-<text x="42.0" y="560.4" class="t" font-size="14.5"><tspan class="b">The key idea:</tspan> a rule only counts if a real command enforces it in <tspan class="c">mise run check</tspan> or CI. A config file nobody runs, or</text>
-<text x="42.0" y="582.9" class="t" font-size="14.5">an <tspan class="c">echo</tspan> placeholder, fails.</text>
+<rect x="2.0" y="2.0" width="876.0" height="84.0" rx="12" class="card"/>
+<rect x="222.8" y="26.0" width="71.7" height="36" rx="18" class="chip" style="animation-delay:0.00s;animation-duration:5.6s"/>
+<text x="258.6" y="48.7" class="t mono mid" font-size="13.0">audit</text>
+<line x1="300.4" y1="44.0" x2="332.4" y2="44.0" class="wire"/>
+<line x1="300.4" y1="44.0" x2="332.4" y2="44.0" class="signal" style="animation-delay:0.70s;animation-duration:5.6s"/>
+<path d="M326.4 39.0 L332.4 44.0 L326.4 49.0" class="head"/>
+<rect x="338.4" y="26.0" width="87.5" height="36" rx="18" class="chip" style="animation-delay:1.40s;animation-duration:5.6s"/>
+<text x="382.2" y="48.7" class="t mono mid" font-size="13.0">propose</text>
+<line x1="431.9" y1="44.0" x2="463.9" y2="44.0" class="wire"/>
+<line x1="431.9" y1="44.0" x2="463.9" y2="44.0" class="signal" style="animation-delay:2.10s;animation-duration:5.6s"/>
+<path d="M457.9 39.0 L463.9 44.0 L457.9 49.0" class="head"/>
+<rect x="469.9" y="26.0" width="63.7" height="36" rx="18" class="chip" style="animation-delay:2.80s;animation-duration:5.6s"/>
+<text x="501.8" y="48.7" class="t mono mid" font-size="13.0">wire</text>
+<line x1="539.6" y1="44.0" x2="571.6" y2="44.0" class="wire"/>
+<line x1="539.6" y1="44.0" x2="571.6" y2="44.0" class="signal" style="animation-delay:3.50s;animation-duration:5.6s"/>
+<path d="M565.6 39.0 L571.6 44.0 L565.6 49.0" class="head"/>
+<rect x="577.6" y="26.0" width="79.6" height="36" rx="18" class="chip" style="animation-delay:4.20s;animation-duration:5.6s"/>
+<text x="617.4" y="48.7" class="t mono mid" font-size="13.0">verify</text>
+<rect x="2.0" y="102.0" width="431.0" height="146.9" rx="12" class="card"/>
+<text x="20.0" y="131.0" class="label-accent" font-size="11">STEP 1</text>
+<text x="20.0" y="157.8" class="t" font-size="17"><tspan class="b">audit</tspan></text>
+<text x="20.0" y="182.3" class="t m" font-size="13.5">Run <tspan class="c">check_convictions.py --root . --json</tspan> and read</text>
+<text x="20.0" y="203.2" class="t m" font-size="13.5"><tspan class="c">.agents/foundation.json</tspan> if present. Read-only.</text>
+<rect x="447.0" y="102.0" width="431.0" height="146.9" rx="12" class="card"/>
+<text x="465.0" y="131.0" class="label-accent" font-size="11">STEP 2</text>
+<text x="465.0" y="157.8" class="t" font-size="17"><tspan class="b">propose</tspan></text>
+<text x="465.0" y="182.3" class="t m" font-size="13.5">Group failing guardrails by impact and propose the smallest fix</text>
+<text x="465.0" y="203.2" class="t m" font-size="13.5">using tools your repo already uses. Ask which fixes to apply or</text>
+<text x="465.0" y="224.1" class="t m" font-size="13.5">mark <tspan class="c">na</tspan>.</text>
+<rect x="2.0" y="262.9" width="431.0" height="146.9" rx="12" class="card"/>
+<text x="20.0" y="291.9" class="label-accent" font-size="11">STEP 3</text>
+<text x="20.0" y="318.7" class="t" font-size="17"><tspan class="b">wire</tspan></text>
+<text x="20.0" y="343.2" class="t m" font-size="13.5">Apply only the items you approved from <tspan class="c">assets/</tspan> templates,</text>
+<text x="20.0" y="364.1" class="t m" font-size="13.5">record decisions in <tspan class="c">.agents/foundation.json</tspan>, and</text>
+<text x="20.0" y="385.0" class="t m" font-size="13.5">generate maps if cellular.</text>
+<rect x="447.0" y="262.9" width="431.0" height="146.9" rx="12" class="card"/>
+<text x="465.0" y="291.9" class="label-accent" font-size="11">STEP 4</text>
+<text x="465.0" y="318.7" class="t" font-size="17"><tspan class="b">verify</tspan></text>
+<text x="465.0" y="343.2" class="t m" font-size="13.5">Re-run <tspan class="c">check_convictions.py</tspan> and approved repo checks</text>
+<text x="465.0" y="364.1" class="t m" font-size="13.5">such as <tspan class="c">mise run check</tspan>. Report what passed and what</text>
+<text x="465.0" y="385.0" class="t m" font-size="13.5">remains.</text>
+<rect x="2.0" y="425.8" width="876.0" height="81.0" rx="10" class="soft-accent"/>
+<defs><clipPath id="clip1"><rect x="2.0" y="425.8" width="876.0" height="81.0" rx="10"/></clipPath></defs>
+<rect x="2.0" y="425.8" width="4" height="81.0" class="bar-accent" clip-path="url(#clip1)"/>
+<text x="24.0" y="459.0" class="t" font-size="14.5"><tspan class="b">The core idea:</tspan> a guardrail only passes if a real command enforces it in <tspan class="c">check</tspan> or CI. An unwired config file or placeholder</text>
+<text x="24.0" y="481.5" class="t" font-size="14.5">command fails.</text>
 </svg>

@@ -1,20 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 370" width="100%" role="img" aria-labelledby="t d">
-<title id="t">3. README writer</title>
-<desc id="d">3. README writer
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 390" width="100%" role="img" aria-labelledby="t d">
+<title id="t">3. readme</title>
+<desc id="d">3. readme (README writer)
 
 Source: readme
 Touches: readmeflow.py, svgcards.py, brief.json, body.md
 
-What it does. Writes a project README as SVG explainer cards plus copyable commands, through a five-step pipeline.
+What it does. Guides an agent through a five-step pipeline to write a README with GitHub-safe SVG cards and real, tested commands.
 
-Why it matters. An agent left alone declares a README done early. A script that refuses to advance turns "done" into something testable.
+Why it matters. Left to themselves, agents invent commands, skip verification, and produce generic prose. A script that blocks each step until checks pass keeps the README accurate.
 
 How it works.
 
-- Steps: inspect, outline, render, draft, verify.
-- One temporary brief feeds every card; stale renders fail the check.
-- Commands are rendered verbatim; any not run get an untested pill.
-- Run state lives in the OS temp dir and is deleted on success.</desc>
+- Enforces five steps in order: inspect the repo, outline a brief, render SVG cards, draft the README, and verify.
+- One JSON brief generates every light/dark SVG card; stale renders or missing file paths fail the gate.
+- Commands are copied verbatim into the README, and any command not actually run gets an untested badge.
+- Temporary run files live in the OS temp dir and are deleted automatically when verification passes.</desc>
 <style>
 .card{fill:#ffffff;stroke:#e5e7eb}
 .inset{fill:#f0f2f6}
@@ -86,12 +86,12 @@ How it works.
 }
 @media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}
 </style>
-<rect x="2.0" y="2.0" width="876.0" height="366.5" rx="12" class="card"/>
+<rect x="2.0" y="2.0" width="876.0" height="386.0" rx="12" class="card"/>
 <circle cx="39.0" cy="39.0" r="15" class="num"/>
 <text x="39.0" y="43.5" class="num-t mid" font-size="13">3</text>
-<text x="64.0" y="46.2" class="t" font-size="18"><tspan class="b">README writer</tspan></text>
-<rect x="792.1" y="27.0" width="63.9" height="24.0" rx="12.0" class="pill-teal"/>
-<text x="802.1" y="42.5" class="pt-teal mono" font-size="12">readme</text>
+<text x="64.0" y="46.2" class="t" font-size="18"><tspan class="b">readme</tspan></text>
+<rect x="740.8" y="27.0" width="115.2" height="24.0" rx="12.0" class="pill-teal"/>
+<text x="750.8" y="42.5" class="pt-teal mono" font-size="12">README writer</text>
 <rect x="24.0" y="68.0" width="111.2" height="23.5" rx="11.75" class="pill-neutral"/>
 <text x="34.0" y="83.0" class="pt-neutral mono" font-size="11.5">readmeflow.py</text>
 <rect x="143.2" y="68.0" width="97.2" height="23.5" rx="11.75" class="pill-neutral"/>
@@ -100,22 +100,24 @@ How it works.
 <text x="258.4" y="83.0" class="pt-neutral mono" font-size="11.5">brief.json</text>
 <rect x="346.5" y="68.0" width="69.1" height="23.5" rx="11.75" class="pill-neutral"/>
 <text x="356.5" y="83.0" class="pt-neutral mono" font-size="11.5">body.md</text>
-<rect x="24.0" y="107.5" width="410.0" height="85.0" rx="8" class="inset"/>
+<rect x="24.0" y="107.5" width="410.0" height="104.5" rx="8" class="inset"/>
 <text x="38.0" y="130.5" class="label-accent" font-size="10.5">WHAT IT DOES</text>
-<text x="38.0" y="153.2" class="t m" font-size="13">Writes a project README as SVG explainer cards plus</text>
-<text x="38.0" y="172.7" class="t m" font-size="13">copyable commands, through a five-step pipeline.</text>
-<rect x="446.0" y="107.5" width="410.0" height="85.0" rx="8" class="inset"/>
+<text x="38.0" y="153.2" class="t m" font-size="13">Guides an agent through a five-step pipeline to write a</text>
+<text x="38.0" y="172.7" class="t m" font-size="13">README with GitHub-safe SVG cards and real, tested</text>
+<text x="38.0" y="192.2" class="t m" font-size="13">commands.</text>
+<rect x="446.0" y="107.5" width="410.0" height="104.5" rx="8" class="inset"/>
 <text x="460.0" y="130.5" class="label-accent" font-size="10.5">WHY IT MATTERS</text>
-<text x="460.0" y="153.2" class="t m" font-size="13">An agent left alone declares a README done early. A script</text>
-<text x="460.0" y="172.7" class="t m" font-size="13">that refuses to advance turns "done" into something testable.</text>
-<rect x="24.0" y="204.5" width="832.0" height="142.0" rx="8" class="inset"/>
-<text x="38.0" y="227.5" class="label-accent" font-size="10.5">HOW IT WORKS</text>
-<circle cx="41.0" cy="245.0" r="2.2" class="dot"/>
-<text x="50.0" y="250.2" class="t m" font-size="13">Steps: inspect, outline, render, draft, verify.</text>
-<circle cx="41.0" cy="270.5" r="2.2" class="dot"/>
-<text x="50.0" y="275.6" class="t m" font-size="13">One temporary brief feeds every card; stale renders fail the check.</text>
-<circle cx="41.0" cy="296.0" r="2.2" class="dot"/>
-<text x="50.0" y="301.1" class="t m" font-size="13">Commands are rendered verbatim; any not run get an <tspan class="c">untested</tspan> pill.</text>
-<circle cx="41.0" cy="321.5" r="2.2" class="dot"/>
-<text x="50.0" y="326.6" class="t m" font-size="13">Run state lives in the OS temp dir and is deleted on success.</text>
+<text x="460.0" y="153.2" class="t m" font-size="13">Left to themselves, agents invent commands, skip verification,</text>
+<text x="460.0" y="172.7" class="t m" font-size="13">and produce generic prose. A script that blocks each step until</text>
+<text x="460.0" y="192.2" class="t m" font-size="13">checks pass keeps the README accurate.</text>
+<rect x="24.0" y="224.0" width="832.0" height="142.0" rx="8" class="inset"/>
+<text x="38.0" y="247.0" class="label-accent" font-size="10.5">HOW IT WORKS</text>
+<circle cx="41.0" cy="264.5" r="2.2" class="dot"/>
+<text x="50.0" y="269.6" class="t m" font-size="13">Enforces five steps in order: inspect the repo, outline a brief, render SVG cards, draft the README, and verify.</text>
+<circle cx="41.0" cy="290.0" r="2.2" class="dot"/>
+<text x="50.0" y="295.1" class="t m" font-size="13">One JSON brief generates every light/dark SVG card; stale renders or missing file paths fail the gate.</text>
+<circle cx="41.0" cy="315.5" r="2.2" class="dot"/>
+<text x="50.0" y="320.6" class="t m" font-size="13">Commands are copied verbatim into the README, and any command not actually run gets an <tspan class="c">untested</tspan> badge.</text>
+<circle cx="41.0" cy="341.0" r="2.2" class="dot"/>
+<text x="50.0" y="346.1" class="t m" font-size="13">Temporary run files live in the OS temp dir and are deleted automatically when verification passes.</text>
 </svg>

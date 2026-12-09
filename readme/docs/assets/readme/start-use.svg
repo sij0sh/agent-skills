@@ -2,7 +2,7 @@
 <title id="t">2. First run</title>
 <desc id="d">2. First run
 
-In the agent, ask for /readme; it runs the workflow itself. To see step 1 directly:
+In an agent, ask for /readme and it drives the pipeline itself. Run start from any repo root to see step 1 directly.
 
 python3 ~/.agents/skills/readme/scripts/readmeflow.py start</desc>
 <style>
@@ -82,5 +82,5 @@ python3 ~/.agents/skills/readme/scripts/readmeflow.py start</desc>
 <circle cx="33.0" cy="33.0" r="13" class="num"/>
 <text x="33.0" y="37.5" class="num-t mid" font-size="12">2</text>
 <text x="56.0" y="39.8" class="t" font-size="16"><tspan class="b">First run</tspan></text>
-<text x="20.0" y="70.2" class="t m" font-size="13.5">In the agent, ask for <tspan class="c">/readme</tspan>; it runs the workflow itself. To see step 1 directly:</text>
+<text x="20.0" y="70.2" class="t m" font-size="13.5">In an agent, ask for /readme and it drives the pipeline itself. Run start from any repo root to see step 1 directly.</text>
 </svg>

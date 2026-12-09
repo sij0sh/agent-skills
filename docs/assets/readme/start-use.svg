@@ -2,9 +2,9 @@
 <title id="t">2. First run</title>
 <desc id="d">2. First run
 
-From the clone, audit one skill with foundation. In an agent, invoke /foundation, /readme, or let it reach for remember.
+Audit this repo with foundation from the clone root. In an agent, call /foundation, /readme, or let it use remember.
 
-python3 ~/.agents/skills/foundation/scripts/check_convictions.py --root foundation</desc>
+python3 ~/.agents/skills/foundation/scripts/check_convictions.py --root .</desc>
 <style>
 .card{fill:#ffffff;stroke:#e5e7eb}
 .inset{fill:#f0f2f6}
@@ -82,5 +82,5 @@ python3 ~/.agents/skills/foundation/scripts/check_convictions.py --root foundati
 <circle cx="33.0" cy="33.0" r="13" class="num"/>
 <text x="33.0" y="37.5" class="num-t mid" font-size="12">2</text>
 <text x="56.0" y="39.8" class="t" font-size="16"><tspan class="b">First run</tspan></text>
-<text x="20.0" y="70.2" class="t m" font-size="13.5">From the clone, audit one skill with foundation. In an agent, invoke <tspan class="c">/foundation</tspan>, <tspan class="c">/readme</tspan>, or let it reach for <tspan class="c">remember</tspan>.</text>
+<text x="20.0" y="70.2" class="t m" font-size="13.5">Audit this repo with foundation from the clone root. In an agent, call /foundation, /readme, or let it use remember.</text>
 </svg>

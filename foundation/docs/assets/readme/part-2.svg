@@ -1,26 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 491" width="100%" role="img" aria-labelledby="t d">
-<title id="t">Part 2: Topology checker and map compiler</title>
-<desc id="d">2. Topology checker and map compiler
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 390" width="100%" role="img" aria-labelledby="t d">
+<title id="t">2. topology.py</title>
+<desc id="d">2. topology.py (Size &amp; map checks)
 
 Source: scripts/topology.py
-Touches: --root, --write, --json, .agents/maps/root.map.json, cell.map.json
+Touches: --root, --write, --json, root.map.json, cell.map.json
 
-What it does. Checks file and cell size budgets, barrels and filename grammar, and compiles repo.map/1 indexes for cellular repos.
+What it does. Enforces file and module size caps and generates small JSON repo maps for modular (cellular) codebases.
+
+Why it matters. Huge files overflow an agent's context window and are hard to review. Machine-generated maps give agents a fast index that cannot drift.
 
 How it works.
 
-- Non-test files are capped at 400 LoC (max_file_loc).
-- Cells: warn at 12 children, fail over 15; warn at 5000 LoC / 35000 tokens, fail over 10000 / 65000.
-- Tokens are estimated as UTF-8 bytes / 4.
-- Allowed role suffixes: .internal, .seam.test, .contract, .test, .spec, .fixture.
-- --write rewrites maps atomically; default mode fails if committed maps are stale.
-
-Why it matters. Huge files and cells are hard to review and overflow an agent's context window. Derived maps cannot drift the way hand-written architecture docs do.</desc>
+- Caps non-test files at 400 lines by default (max_file_loc).
+- For cellular layouts, caps each module at 15 direct children, 10k lines, and 65k tokens.
+- Compiles .agents/maps/root.map.json and cell.map.json with --write.
+- Fails in default read-only mode if committed maps are out of date.</desc>
 <style>
-.canvas{fill:#f6f7f9;stroke:#e5e7eb}
 .card{fill:#ffffff;stroke:#e5e7eb}
 .inset{fill:#f0f2f6}
-.t,.th,.kicker,.label-accent,.num-t{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.t,.th,.label-accent,.num-t{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
 .t{fill:#111827}
 .m{fill:#4b5563}
 .h1{letter-spacing:-0.02em}
@@ -29,7 +27,6 @@ Why it matters. Huge files and cells are hard to review and overflow an agent's 
 .c{font-size:0.92em;fill:#1d4ed8}
 .mid{text-anchor:middle}
 .up{letter-spacing:0.05em;font-weight:700}
-.kicker{font-weight:800;letter-spacing:0.08em;fill:#0f766e}
 .label-accent{font-weight:800;letter-spacing:0.08em;fill:#1d4ed8}
 .th{font-weight:700;letter-spacing:0.06em;fill:#4b5563}
 .rule{stroke:#e5e7eb;stroke-width:1}
@@ -48,6 +45,7 @@ Why it matters. Huge files and cells are hard to review and overflow an agent's 
 .soft-teal{fill:#f0fdfa;stroke:#ccfbf1}
 .bar-accent{fill:#1d4ed8}
 .bar-teal{fill:#0f766e}
+.bar-neutral{fill:#4b5563}
 .chip{fill:#ffffff;stroke:#e5e7eb;stroke-width:1.5;animation:hi 5.6s ease infinite}
 .wire{stroke:#e5e7eb;stroke-width:2;stroke-linecap:round}
 .head{fill:none;stroke:#4b5563;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -55,14 +53,12 @@ Why it matters. Huge files and cells are hard to review and overflow an agent's 
 @keyframes hi{0%,100.0%,100%{fill:#ffffff;stroke:#e5e7eb}15.0%,75.0%{fill:#eff6ff;stroke:#1d4ed8}}
 @keyframes flow{0%{stroke-dashoffset:10;opacity:1}50.0%{stroke-dashoffset:-60;opacity:1}50.1%,100%{opacity:0}}
 @media (prefers-color-scheme: dark){
-.canvas{fill:#0d1117;stroke:#30363d}
 .card{fill:#161b22;stroke:#30363d}
 .inset{fill:#1f2630}
 .t{fill:#e6edf3}
 .m{fill:#9ba5b1}
 .b{font-weight:700;fill:#e6edf3}
 .c{font-size:0.92em;fill:#6ea8fe}
-.kicker{font-weight:800;letter-spacing:0.08em;fill:#2dd4bf}
 .label-accent{font-weight:800;letter-spacing:0.08em;fill:#6ea8fe}
 .th{font-weight:700;letter-spacing:0.06em;fill:#9ba5b1}
 .rule{stroke:#30363d;stroke-width:1}
@@ -81,6 +77,7 @@ Why it matters. Huge files and cells are hard to review and overflow an agent's 
 .soft-teal{fill:#0f2a28;stroke:#134e48}
 .bar-accent{fill:#6ea8fe}
 .bar-teal{fill:#2dd4bf}
+.bar-neutral{fill:#9ba5b1}
 .chip{fill:#161b22;stroke:#30363d;stroke-width:1.5;animation:hi 5.6s ease infinite}
 .wire{stroke:#30363d;stroke-width:2;stroke-linecap:round}
 .head{fill:none;stroke:#9ba5b1;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -89,54 +86,39 @@ Why it matters. Huge files and cells are hard to review and overflow an agent's 
 }
 @media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}
 </style>
-<rect x="0.5" y="0.5" width="879" height="490" rx="12" class="canvas"/>
-<rect x="20.0" y="20.0" width="840.0" height="451.0" rx="12" class="card"/>
-<circle cx="57.0" cy="57.0" r="15" class="num"/>
-<text x="57.0" y="61.5" class="num-t mid" font-size="13">2</text>
-<text x="82.0" y="64.2" class="t" font-size="18"><tspan class="b">Topology checker and map compiler</tspan></text>
-<rect x="678.9" y="45.0" width="159.1" height="24.0" rx="12.0" class="pill-teal"/>
-<text x="688.9" y="60.5" class="pt-teal mono" font-size="12">scripts/topology.py</text>
-<rect x="42.0" y="86.0" width="62.1" height="23.5" rx="11.75" class="pill-neutral"/>
-<text x="52.0" y="101.0" class="pt-neutral mono" font-size="11.5">--root</text>
-<rect x="112.1" y="86.0" width="69.1" height="23.5" rx="11.75" class="pill-neutral"/>
-<text x="122.1" y="101.0" class="pt-neutral mono" font-size="11.5">--write</text>
-<rect x="189.2" y="86.0" width="62.1" height="23.5" rx="11.75" class="pill-neutral"/>
-<text x="199.2" y="101.0" class="pt-neutral mono" font-size="11.5">--json</text>
-<rect x="259.3" y="86.0" width="202.4" height="23.5" rx="11.75" class="pill-neutral"/>
-<text x="269.3" y="101.0" class="pt-neutral mono" font-size="11.5">.agents/maps/root.map.json</text>
-<rect x="469.7" y="86.0" width="111.2" height="23.5" rx="11.75" class="pill-neutral"/>
-<text x="479.7" y="101.0" class="pt-neutral mono" font-size="11.5">cell.map.json</text>
-<rect x="42.0" y="125.5" width="257.3" height="323.5" rx="8" class="inset"/>
-<text x="56.0" y="148.5" class="label-accent" font-size="10.5">WHAT IT DOES</text>
-<text x="56.0" y="171.2" class="t m" font-size="13">Checks file and cell size budgets,</text>
-<text x="56.0" y="190.7" class="t m" font-size="13">barrels and filename grammar, and</text>
-<text x="56.0" y="210.2" class="t m" font-size="13">compiles <tspan class="c">repo.map/1</tspan> indexes for</text>
-<text x="56.0" y="229.7" class="t m" font-size="13">cellular repos.</text>
-<rect x="311.3" y="125.5" width="257.3" height="323.5" rx="8" class="inset"/>
-<text x="325.3" y="148.5" class="label-accent" font-size="10.5">HOW IT WORKS</text>
-<circle cx="328.3" cy="166.0" r="2.2" class="dot"/>
-<text x="337.3" y="171.2" class="t m" font-size="13">Non-test files are capped at <tspan class="c">400</tspan></text>
-<text x="337.3" y="190.7" class="t m" font-size="13">LoC (<tspan class="c">max_file_loc</tspan>).</text>
-<circle cx="328.3" cy="211.0" r="2.2" class="dot"/>
-<text x="337.3" y="216.2" class="t m" font-size="13">Cells: warn at <tspan class="c">12</tspan> children, fail over</text>
-<text x="337.3" y="235.7" class="t m" font-size="13"><tspan class="c">15</tspan>; warn at <tspan class="c">5000</tspan> LoC / <tspan class="c">35000</tspan></text>
-<text x="337.3" y="255.2" class="t m" font-size="13">tokens, fail over <tspan class="c">10000</tspan> / <tspan class="c">65000</tspan>.</text>
-<circle cx="328.3" cy="275.5" r="2.2" class="dot"/>
-<text x="337.3" y="280.6" class="t m" font-size="13">Tokens are estimated as UTF-8</text>
-<text x="337.3" y="300.1" class="t m" font-size="13">bytes / 4.</text>
-<circle cx="328.3" cy="320.5" r="2.2" class="dot"/>
-<text x="337.3" y="325.6" class="t m" font-size="13">Allowed role suffixes: <tspan class="c">.internal</tspan>,</text>
-<text x="337.3" y="345.1" class="t m" font-size="13"><tspan class="c">.seam.test</tspan>, <tspan class="c">.contract</tspan>, <tspan class="c">.test</tspan>,</text>
-<text x="337.3" y="364.6" class="t m" font-size="13"><tspan class="c">.spec</tspan>, <tspan class="c">.fixture</tspan>.</text>
-<circle cx="328.3" cy="385.0" r="2.2" class="dot"/>
-<text x="337.3" y="390.1" class="t m" font-size="13"><tspan class="c">--write</tspan> rewrites maps atomically;</text>
-<text x="337.3" y="409.6" class="t m" font-size="13">default mode fails if committed</text>
-<text x="337.3" y="429.1" class="t m" font-size="13">maps are stale.</text>
-<rect x="580.7" y="125.5" width="257.3" height="323.5" rx="8" class="inset"/>
-<text x="594.7" y="148.5" class="label-accent" font-size="10.5">WHY IT MATTERS</text>
-<text x="594.7" y="171.2" class="t m" font-size="13">Huge files and cells are hard to</text>
-<text x="594.7" y="190.7" class="t m" font-size="13">review and overflow an agent's</text>
-<text x="594.7" y="210.2" class="t m" font-size="13">context window. Derived maps cannot</text>
-<text x="594.7" y="229.7" class="t m" font-size="13">drift the way hand-written</text>
-<text x="594.7" y="249.2" class="t m" font-size="13">architecture docs do.</text>
+<rect x="2.0" y="2.0" width="876.0" height="386.0" rx="12" class="card"/>
+<circle cx="39.0" cy="39.0" r="15" class="num"/>
+<text x="39.0" y="43.5" class="num-t mid" font-size="13">2</text>
+<text x="64.0" y="46.2" class="t" font-size="18"><tspan class="b">topology.py</tspan></text>
+<rect x="711.6" y="27.0" width="144.4" height="24.0" rx="12.0" class="pill-teal"/>
+<text x="721.6" y="42.5" class="pt-teal mono" font-size="12">Size &amp; map checks</text>
+<rect x="24.0" y="68.0" width="62.1" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="34.0" y="83.0" class="pt-neutral mono" font-size="11.5">--root</text>
+<rect x="94.1" y="68.0" width="69.1" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="104.1" y="83.0" class="pt-neutral mono" font-size="11.5">--write</text>
+<rect x="171.2" y="68.0" width="62.1" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="181.2" y="83.0" class="pt-neutral mono" font-size="11.5">--json</text>
+<rect x="241.3" y="68.0" width="111.2" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="251.3" y="83.0" class="pt-neutral mono" font-size="11.5">root.map.json</text>
+<rect x="360.5" y="68.0" width="111.2" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="370.5" y="83.0" class="pt-neutral mono" font-size="11.5">cell.map.json</text>
+<rect x="24.0" y="107.5" width="410.0" height="104.5" rx="8" class="inset"/>
+<text x="38.0" y="130.5" class="label-accent" font-size="10.5">WHAT IT DOES</text>
+<text x="38.0" y="153.2" class="t m" font-size="13">Enforces file and module size caps and generates small JSON</text>
+<text x="38.0" y="172.7" class="t m" font-size="13">repo maps for modular (cellular) codebases.</text>
+<rect x="446.0" y="107.5" width="410.0" height="104.5" rx="8" class="inset"/>
+<text x="460.0" y="130.5" class="label-accent" font-size="10.5">WHY IT MATTERS</text>
+<text x="460.0" y="153.2" class="t m" font-size="13">Huge files overflow an agent's context window and are hard to</text>
+<text x="460.0" y="172.7" class="t m" font-size="13">review. Machine-generated maps give agents a fast index that</text>
+<text x="460.0" y="192.2" class="t m" font-size="13">cannot drift.</text>
+<rect x="24.0" y="224.0" width="832.0" height="142.0" rx="8" class="inset"/>
+<text x="38.0" y="247.0" class="label-accent" font-size="10.5">HOW IT WORKS</text>
+<circle cx="41.0" cy="264.5" r="2.2" class="dot"/>
+<text x="50.0" y="269.6" class="t m" font-size="13">Caps non-test files at 400 lines by default (<tspan class="c">max_file_loc</tspan>).</text>
+<circle cx="41.0" cy="290.0" r="2.2" class="dot"/>
+<text x="50.0" y="295.1" class="t m" font-size="13">For cellular layouts, caps each module at 15 direct children, 10k lines, and 65k tokens.</text>
+<circle cx="41.0" cy="315.5" r="2.2" class="dot"/>
+<text x="50.0" y="320.6" class="t m" font-size="13">Compiles <tspan class="c">.agents/maps/root.map.json</tspan> and <tspan class="c">cell.map.json</tspan> with <tspan class="c">--write</tspan>.</text>
+<circle cx="41.0" cy="341.0" r="2.2" class="dot"/>
+<text x="50.0" y="346.1" class="t m" font-size="13">Fails in default read-only mode if committed maps are out of date.</text>
 </svg>

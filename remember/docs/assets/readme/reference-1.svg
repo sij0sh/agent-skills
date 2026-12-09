@@ -1,27 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 597" width="100%" role="img" aria-labelledby="t d">
-<title id="t">Which operation</title>
-<desc id="d">Defaults from settings.json, references/runtime.md and source.
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 349" width="100%" role="img" aria-labelledby="t d">
+<title id="t">Which command to start with</title>
+<desc id="d">Which command to start with
 
-Which operation
-
- Question  Start with 
+ Question  Command 
 ------
- What pitfalls, limits, task state and decisions apply?  investigate GOAL --path PATH --error TEXT 
- What went wrong around this file before?  signals TARGET 
- What is in this repository?  map 
- Where does this name appear?  find TEXT 
- What could changing this affect?  inspect TARGET 
- What did an agent read, edit or run here?  activity TARGET 
- What happened around this failure or commit?  trace REF 
- What evidence backs this result?  show REF 
- Which past slices discussed this?  slices GOAL --path PATH 
-
-Pass --format table for readable output.</desc>
+ What pitfalls, rules, or decisions apply here?  investigate GOAL --path PATH --format table 
+ What could changing this file affect, and what broke before?  inspect TARGET --format table 
+ What failed around this file in past sessions?  signals TARGET --format table 
+ What happened around this commit or session ref?  trace REF --format table or show REF --format table 
+ What is the layout of this repo, or where is a symbol?  map --format table or find TEXT --format table 
+ Which past session slices discussed this goal?  slices GOAL --path PATH</desc>
 <style>
-.canvas{fill:#f6f7f9;stroke:#e5e7eb}
 .card{fill:#ffffff;stroke:#e5e7eb}
 .inset{fill:#f0f2f6}
-.t,.th,.kicker,.label-accent,.num-t{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.t,.th,.label-accent,.num-t{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
 .t{fill:#111827}
 .m{fill:#4b5563}
 .h1{letter-spacing:-0.02em}
@@ -30,7 +22,6 @@ Pass --format table for readable output.</desc>
 .c{font-size:0.92em;fill:#1d4ed8}
 .mid{text-anchor:middle}
 .up{letter-spacing:0.05em;font-weight:700}
-.kicker{font-weight:800;letter-spacing:0.08em;fill:#0f766e}
 .label-accent{font-weight:800;letter-spacing:0.08em;fill:#1d4ed8}
 .th{font-weight:700;letter-spacing:0.06em;fill:#4b5563}
 .rule{stroke:#e5e7eb;stroke-width:1}
@@ -49,6 +40,7 @@ Pass --format table for readable output.</desc>
 .soft-teal{fill:#f0fdfa;stroke:#ccfbf1}
 .bar-accent{fill:#1d4ed8}
 .bar-teal{fill:#0f766e}
+.bar-neutral{fill:#4b5563}
 .chip{fill:#ffffff;stroke:#e5e7eb;stroke-width:1.5;animation:hi 5.6s ease infinite}
 .wire{stroke:#e5e7eb;stroke-width:2;stroke-linecap:round}
 .head{fill:none;stroke:#4b5563;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -56,14 +48,12 @@ Pass --format table for readable output.</desc>
 @keyframes hi{0%,100.0%,100%{fill:#ffffff;stroke:#e5e7eb}15.0%,75.0%{fill:#eff6ff;stroke:#1d4ed8}}
 @keyframes flow{0%{stroke-dashoffset:10;opacity:1}50.0%{stroke-dashoffset:-60;opacity:1}50.1%,100%{opacity:0}}
 @media (prefers-color-scheme: dark){
-.canvas{fill:#0d1117;stroke:#30363d}
 .card{fill:#161b22;stroke:#30363d}
 .inset{fill:#1f2630}
 .t{fill:#e6edf3}
 .m{fill:#9ba5b1}
 .b{font-weight:700;fill:#e6edf3}
 .c{font-size:0.92em;fill:#6ea8fe}
-.kicker{font-weight:800;letter-spacing:0.08em;fill:#2dd4bf}
 .label-accent{font-weight:800;letter-spacing:0.08em;fill:#6ea8fe}
 .th{font-weight:700;letter-spacing:0.06em;fill:#9ba5b1}
 .rule{stroke:#30363d;stroke-width:1}
@@ -82,6 +72,7 @@ Pass --format table for readable output.</desc>
 .soft-teal{fill:#0f2a28;stroke:#134e48}
 .bar-accent{fill:#6ea8fe}
 .bar-teal{fill:#2dd4bf}
+.bar-neutral{fill:#9ba5b1}
 .chip{fill:#161b22;stroke:#30363d;stroke-width:1.5;animation:hi 5.6s ease infinite}
 .wire{stroke:#30363d;stroke-width:2;stroke-linecap:round}
 .head{fill:none;stroke:#9ba5b1;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -90,40 +81,26 @@ Pass --format table for readable output.</desc>
 }
 @media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}
 </style>
-<rect x="0.5" y="0.5" width="879" height="596" rx="12" class="canvas"/>
-<text x="20.0" y="32.0" class="kicker" font-size="12">PART 3 - QUICK REFERENCE</text>
-<text x="20.0" y="59.8" class="t m" font-size="15">Defaults from <tspan class="c">settings.json</tspan>, <tspan class="c">references/runtime.md</tspan> and source.</text>
-<rect x="20.0" y="82.5" width="840.0" height="494.5" rx="12" class="card"/>
-<text x="40.0" y="119.3" class="t" font-size="16"><tspan class="b">Which operation</tspan></text>
-<rect x="40.0" y="135.3" width="800.0" height="35.4" rx="6" class="inset"/>
-<text x="50.0" y="156.9" class="th" font-size="11">QUESTION</text>
-<text x="474.7" y="156.9" class="th" font-size="11">START WITH</text>
-<text x="50.0" y="194.4" class="t" font-size="13">What pitfalls, limits, task state and decisions apply?</text>
-<text x="474.7" y="194.4" class="t" font-size="13"><tspan class="c">investigate GOAL --path PATH --error TEXT</tspan></text>
-<line x1="40.0" y1="210.2" x2="840.0" y2="210.2" class="rule"/>
-<text x="50.0" y="233.9" class="t" font-size="13">What went wrong around this file before?</text>
-<text x="474.7" y="233.9" class="t" font-size="13"><tspan class="c">signals TARGET</tspan></text>
-<line x1="40.0" y1="249.7" x2="840.0" y2="249.7" class="rule"/>
-<text x="50.0" y="273.4" class="t" font-size="13">What is in this repository?</text>
-<text x="474.7" y="273.4" class="t" font-size="13"><tspan class="c">map</tspan></text>
-<line x1="40.0" y1="289.2" x2="840.0" y2="289.2" class="rule"/>
-<text x="50.0" y="312.9" class="t" font-size="13">Where does this name appear?</text>
-<text x="474.7" y="312.9" class="t" font-size="13"><tspan class="c">find TEXT</tspan></text>
-<line x1="40.0" y1="328.7" x2="840.0" y2="328.7" class="rule"/>
-<text x="50.0" y="352.4" class="t" font-size="13">What could changing this affect?</text>
-<text x="474.7" y="352.4" class="t" font-size="13"><tspan class="c">inspect TARGET</tspan></text>
-<line x1="40.0" y1="368.2" x2="840.0" y2="368.2" class="rule"/>
-<text x="50.0" y="391.9" class="t" font-size="13">What did an agent read, edit or run here?</text>
-<text x="474.7" y="391.9" class="t" font-size="13"><tspan class="c">activity TARGET</tspan></text>
-<line x1="40.0" y1="407.7" x2="840.0" y2="407.7" class="rule"/>
-<text x="50.0" y="431.4" class="t" font-size="13">What happened around this failure or commit?</text>
-<text x="474.7" y="431.4" class="t" font-size="13"><tspan class="c">trace REF</tspan></text>
-<line x1="40.0" y1="447.2" x2="840.0" y2="447.2" class="rule"/>
-<text x="50.0" y="470.9" class="t" font-size="13">What evidence backs this result?</text>
-<text x="474.7" y="470.9" class="t" font-size="13"><tspan class="c">show REF</tspan></text>
-<line x1="40.0" y1="486.7" x2="840.0" y2="486.7" class="rule"/>
-<text x="50.0" y="510.4" class="t" font-size="13">Which past slices discussed this?</text>
-<text x="474.7" y="510.4" class="t" font-size="13"><tspan class="c">slices GOAL --path PATH</tspan></text>
-<line x1="40.0" y1="526.2" x2="840.0" y2="526.2" class="rule"/>
-<text x="40.0" y="551.3" class="t m" font-size="12.5">Pass <tspan class="c">--format table</tspan> for readable output.</text>
+<rect x="2.0" y="2.0" width="876.0" height="345.2" rx="12" class="card"/>
+<text x="22.0" y="38.8" class="t" font-size="16"><tspan class="b">Which command to start with</tspan></text>
+<rect x="22.0" y="54.8" width="836.0" height="35.4" rx="6" class="inset"/>
+<text x="32.0" y="76.3" class="th" font-size="11">QUESTION</text>
+<text x="454.5" y="76.3" class="th" font-size="11">COMMAND</text>
+<text x="32.0" y="113.8" class="t" font-size="13">What pitfalls, rules, or decisions apply here?</text>
+<text x="454.5" y="113.8" class="t" font-size="13"><tspan class="c">investigate GOAL --path PATH --format table</tspan></text>
+<line x1="22.0" y1="129.7" x2="858.0" y2="129.7" class="rule"/>
+<text x="32.0" y="153.3" class="t" font-size="13">What could changing this file affect, and what broke before?</text>
+<text x="454.5" y="153.3" class="t" font-size="13"><tspan class="c">inspect TARGET --format table</tspan></text>
+<line x1="22.0" y1="169.2" x2="858.0" y2="169.2" class="rule"/>
+<text x="32.0" y="192.8" class="t" font-size="13">What failed around this file in past sessions?</text>
+<text x="454.5" y="192.8" class="t" font-size="13"><tspan class="c">signals TARGET --format table</tspan></text>
+<line x1="22.0" y1="208.7" x2="858.0" y2="208.7" class="rule"/>
+<text x="32.0" y="232.3" class="t" font-size="13">What happened around this commit or session ref?</text>
+<text x="454.5" y="232.3" class="t" font-size="13"><tspan class="c">trace REF --format table</tspan> or <tspan class="c">show REF --format table</tspan></text>
+<line x1="22.0" y1="248.2" x2="858.0" y2="248.2" class="rule"/>
+<text x="32.0" y="271.8" class="t" font-size="13">What is the layout of this repo, or where is a symbol?</text>
+<text x="454.5" y="271.8" class="t" font-size="13"><tspan class="c">map --format table</tspan> or <tspan class="c">find TEXT --format table</tspan></text>
+<line x1="22.0" y1="287.7" x2="858.0" y2="287.7" class="rule"/>
+<text x="32.0" y="311.3" class="t" font-size="13">Which past session slices discussed this goal?</text>
+<text x="454.5" y="311.3" class="t" font-size="13"><tspan class="c">slices GOAL --path PATH</tspan></text>
 </svg>

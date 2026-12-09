@@ -1,24 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 342" width="100%" role="img" aria-labelledby="t d">
-<title id="t">Part 3: Git history</title>
-<desc id="d">3. Git history
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 345" width="100%" role="img" aria-labelledby="t d">
+<title id="t">3. query</title>
+<desc id="d">3. query (SQL &amp; presets)
 
-Source: scripts/helper/git/commands.py
-Touches: commits, changes, file_history.py
+Source: scripts/helper/query/engine.py
+Touches: query, describe, --preset
 
-What it does. Read-only Git resolution: commits, per-file changes and renames.
+What it does. Lets the agent run read-only SQL over code, commits, and session tables, or invoke built-in test-hygiene presets.
+
+Why it matters. Agents already cobble together grep and git log. One joined SQLite schema gives that habit a faster, more reliable target.
 
 How it works.
 
-- Fills commits and changes tables.
-- Standard budget reads 200 commits; deep reads 2,000.
-- Commit observations note object_resolved and reachable_from_head.
-
-Why it matters. Commits are the durable record. Linking them to session events separates what was asked from what landed.</desc>
+- Loads only the tables a query references and drops the in-memory database right after.
+- Rejects writes, ATTACH, and PRAGMA; never modifies the repository it inspects.
+- Built-in presets flag untested_hotspots, orphan_tests, vision_drift_tests, and test_weakening_sessions.</desc>
 <style>
-.canvas{fill:#f6f7f9;stroke:#e5e7eb}
 .card{fill:#ffffff;stroke:#e5e7eb}
 .inset{fill:#f0f2f6}
-.t,.th,.kicker,.label-accent,.num-t{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.t,.th,.label-accent,.num-t{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
 .t{fill:#111827}
 .m{fill:#4b5563}
 .h1{letter-spacing:-0.02em}
@@ -27,7 +26,6 @@ Why it matters. Commits are the durable record. Linking them to session events s
 .c{font-size:0.92em;fill:#1d4ed8}
 .mid{text-anchor:middle}
 .up{letter-spacing:0.05em;font-weight:700}
-.kicker{font-weight:800;letter-spacing:0.08em;fill:#0f766e}
 .label-accent{font-weight:800;letter-spacing:0.08em;fill:#1d4ed8}
 .th{font-weight:700;letter-spacing:0.06em;fill:#4b5563}
 .rule{stroke:#e5e7eb;stroke-width:1}
@@ -46,6 +44,7 @@ Why it matters. Commits are the durable record. Linking them to session events s
 .soft-teal{fill:#f0fdfa;stroke:#ccfbf1}
 .bar-accent{fill:#1d4ed8}
 .bar-teal{fill:#0f766e}
+.bar-neutral{fill:#4b5563}
 .chip{fill:#ffffff;stroke:#e5e7eb;stroke-width:1.5;animation:hi 5.6s ease infinite}
 .wire{stroke:#e5e7eb;stroke-width:2;stroke-linecap:round}
 .head{fill:none;stroke:#4b5563;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -53,14 +52,12 @@ Why it matters. Commits are the durable record. Linking them to session events s
 @keyframes hi{0%,100.0%,100%{fill:#ffffff;stroke:#e5e7eb}15.0%,75.0%{fill:#eff6ff;stroke:#1d4ed8}}
 @keyframes flow{0%{stroke-dashoffset:10;opacity:1}50.0%{stroke-dashoffset:-60;opacity:1}50.1%,100%{opacity:0}}
 @media (prefers-color-scheme: dark){
-.canvas{fill:#0d1117;stroke:#30363d}
 .card{fill:#161b22;stroke:#30363d}
 .inset{fill:#1f2630}
 .t{fill:#e6edf3}
 .m{fill:#9ba5b1}
 .b{font-weight:700;fill:#e6edf3}
 .c{font-size:0.92em;fill:#6ea8fe}
-.kicker{font-weight:800;letter-spacing:0.08em;fill:#2dd4bf}
 .label-accent{font-weight:800;letter-spacing:0.08em;fill:#6ea8fe}
 .th{font-weight:700;letter-spacing:0.06em;fill:#9ba5b1}
 .rule{stroke:#30363d;stroke-width:1}
@@ -79,6 +76,7 @@ Why it matters. Commits are the durable record. Linking them to session events s
 .soft-teal{fill:#0f2a28;stroke:#134e48}
 .bar-accent{fill:#6ea8fe}
 .bar-teal{fill:#2dd4bf}
+.bar-neutral{fill:#9ba5b1}
 .chip{fill:#161b22;stroke:#30363d;stroke-width:1.5;animation:hi 5.6s ease infinite}
 .wire{stroke:#30363d;stroke-width:2;stroke-linecap:round}
 .head{fill:none;stroke:#9ba5b1;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -87,38 +85,32 @@ Why it matters. Commits are the durable record. Linking them to session events s
 }
 @media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}
 </style>
-<rect x="0.5" y="0.5" width="879" height="342" rx="12" class="canvas"/>
-<rect x="20.0" y="20.0" width="840.0" height="302.5" rx="12" class="card"/>
-<circle cx="57.0" cy="57.0" r="15" class="num"/>
-<text x="57.0" y="61.5" class="num-t mid" font-size="13">3</text>
-<text x="82.0" y="64.2" class="t" font-size="18"><tspan class="b">Git history</tspan></text>
-<rect x="598.4" y="45.0" width="239.6" height="24.0" rx="12.0" class="pill-teal"/>
-<text x="608.4" y="60.5" class="pt-teal mono" font-size="12">scripts/helper/git/commands.py</text>
-<rect x="42.0" y="86.0" width="69.1" height="23.5" rx="11.75" class="pill-neutral"/>
-<text x="52.0" y="101.0" class="pt-neutral mono" font-size="11.5">commits</text>
-<rect x="119.1" y="86.0" width="69.1" height="23.5" rx="11.75" class="pill-neutral"/>
-<text x="129.1" y="101.0" class="pt-neutral mono" font-size="11.5">changes</text>
-<rect x="196.2" y="86.0" width="125.2" height="23.5" rx="11.75" class="pill-neutral"/>
-<text x="206.2" y="101.0" class="pt-neutral mono" font-size="11.5">file_history.py</text>
-<rect x="42.0" y="125.5" width="257.3" height="175.0" rx="8" class="inset"/>
-<text x="56.0" y="148.5" class="label-accent" font-size="10.5">WHAT IT DOES</text>
-<text x="56.0" y="171.2" class="t m" font-size="13">Read-only Git resolution: commits,</text>
-<text x="56.0" y="190.7" class="t m" font-size="13">per-file changes and renames.</text>
-<rect x="311.3" y="125.5" width="257.3" height="175.0" rx="8" class="inset"/>
-<text x="325.3" y="148.5" class="label-accent" font-size="10.5">HOW IT WORKS</text>
-<circle cx="328.3" cy="166.0" r="2.2" class="dot"/>
-<text x="337.3" y="171.2" class="t m" font-size="13">Fills <tspan class="c">commits</tspan> and <tspan class="c">changes</tspan> tables.</text>
-<circle cx="328.3" cy="191.5" r="2.2" class="dot"/>
-<text x="337.3" y="196.7" class="t m" font-size="13">Standard budget reads 200</text>
-<text x="337.3" y="216.2" class="t m" font-size="13">commits; deep reads 2,000.</text>
-<circle cx="328.3" cy="236.5" r="2.2" class="dot"/>
-<text x="337.3" y="241.7" class="t m" font-size="13">Commit observations note</text>
-<text x="337.3" y="261.1" class="t m" font-size="13"><tspan class="c">object_resolved</tspan> and</text>
-<text x="337.3" y="280.6" class="t m" font-size="13"><tspan class="c">reachable_from_head</tspan>.</text>
-<rect x="580.7" y="125.5" width="257.3" height="175.0" rx="8" class="inset"/>
-<text x="594.7" y="148.5" class="label-accent" font-size="10.5">WHY IT MATTERS</text>
-<text x="594.7" y="171.2" class="t m" font-size="13">Commits are the durable record.</text>
-<text x="594.7" y="190.7" class="t m" font-size="13">Linking them to session events</text>
-<text x="594.7" y="210.2" class="t m" font-size="13">separates what was asked from what</text>
-<text x="594.7" y="229.7" class="t m" font-size="13">landed.</text>
+<rect x="2.0" y="2.0" width="876.0" height="341.0" rx="12" class="card"/>
+<circle cx="39.0" cy="39.0" r="15" class="num"/>
+<text x="39.0" y="43.5" class="num-t mid" font-size="13">3</text>
+<text x="64.0" y="46.2" class="t" font-size="18"><tspan class="b">query</tspan></text>
+<rect x="740.8" y="27.0" width="115.2" height="24.0" rx="12.0" class="pill-teal"/>
+<text x="750.8" y="42.5" class="pt-teal mono" font-size="12">SQL &amp; presets</text>
+<rect x="24.0" y="68.0" width="55.1" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="34.0" y="83.0" class="pt-neutral mono" font-size="11.5">query</text>
+<rect x="87.1" y="68.0" width="76.1" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="97.1" y="83.0" class="pt-neutral mono" font-size="11.5">describe</text>
+<rect x="171.2" y="68.0" width="76.1" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="181.2" y="83.0" class="pt-neutral mono" font-size="11.5">--preset</text>
+<rect x="24.0" y="107.5" width="410.0" height="85.0" rx="8" class="inset"/>
+<text x="38.0" y="130.5" class="label-accent" font-size="10.5">WHAT IT DOES</text>
+<text x="38.0" y="153.2" class="t m" font-size="13">Lets the agent run read-only SQL over code, commits, and</text>
+<text x="38.0" y="172.7" class="t m" font-size="13">session tables, or invoke built-in test-hygiene presets.</text>
+<rect x="446.0" y="107.5" width="410.0" height="85.0" rx="8" class="inset"/>
+<text x="460.0" y="130.5" class="label-accent" font-size="10.5">WHY IT MATTERS</text>
+<text x="460.0" y="153.2" class="t m" font-size="13">Agents already cobble together grep and git log. One joined</text>
+<text x="460.0" y="172.7" class="t m" font-size="13">SQLite schema gives that habit a faster, more reliable target.</text>
+<rect x="24.0" y="204.5" width="832.0" height="116.5" rx="8" class="inset"/>
+<text x="38.0" y="227.5" class="label-accent" font-size="10.5">HOW IT WORKS</text>
+<circle cx="41.0" cy="245.0" r="2.2" class="dot"/>
+<text x="50.0" y="250.2" class="t m" font-size="13">Loads only the tables a query references and drops the in-memory database right after.</text>
+<circle cx="41.0" cy="270.5" r="2.2" class="dot"/>
+<text x="50.0" y="275.6" class="t m" font-size="13">Rejects writes, <tspan class="c">ATTACH</tspan>, and <tspan class="c">PRAGMA</tspan>; never modifies the repository it inspects.</text>
+<circle cx="41.0" cy="296.0" r="2.2" class="dot"/>
+<text x="50.0" y="301.1" class="t m" font-size="13">Built-in presets flag <tspan class="c">untested_hotspots</tspan>, <tspan class="c">orphan_tests</tspan>, <tspan class="c">vision_drift_tests</tspan>, and <tspan class="c">test_weakening_sessions</tspan>.</text>
 </svg>

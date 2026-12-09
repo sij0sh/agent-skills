@@ -1,19 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 345" width="100%" role="img" aria-labelledby="t d">
-<title id="t">4. Tests</title>
-<desc id="d">4. Tests
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 116" width="100%" role="img" aria-labelledby="t d">
+<title id="t">2. First run</title>
+<desc id="d">2. First run
 
-Source: tests
-Touches: test_readmeflow.py, test_svgcards.py, fixtures/explainer.json
+Run from the agent-skills clone root (or point --root at any repo). Exits 0 when nothing fails, 1 otherwise; add --json for structured output.
 
-What it does. Drive the real scripts in a temp project: a full run, every refusal, and the renderer's output.
-
-Why it matters. The checks are the product. If one stops refusing bad input, nothing else notices.
-
-How it works.
-
-- Workflow tests call the CLI as a subprocess, step by step.
-- Renderer tests parse every SVG as XML and check ASCII, escaping, and dark mode.
-- The fixture is this skill's own explainer.</desc>
+python3 ~/.agents/skills/foundation/scripts/check_convictions.py --root .</desc>
 <style>
 .card{fill:#ffffff;stroke:#e5e7eb}
 .inset{fill:#f0f2f6}
@@ -85,32 +76,12 @@ How it works.
 }
 @media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}
 </style>
-<rect x="2.0" y="2.0" width="876.0" height="341.0" rx="12" class="card"/>
-<circle cx="39.0" cy="39.0" r="15" class="num"/>
-<text x="39.0" y="43.5" class="num-t mid" font-size="13">4</text>
-<text x="64.0" y="46.2" class="t" font-size="18"><tspan class="b">Tests</tspan></text>
-<rect x="799.4" y="27.0" width="56.6" height="24.0" rx="12.0" class="pill-teal"/>
-<text x="809.4" y="42.5" class="pt-teal mono" font-size="12">tests</text>
-<rect x="24.0" y="68.0" width="146.3" height="23.5" rx="11.75" class="pill-neutral"/>
-<text x="34.0" y="83.0" class="pt-neutral mono" font-size="11.5">test_readmeflow.py</text>
-<rect x="178.3" y="68.0" width="132.2" height="23.5" rx="11.75" class="pill-neutral"/>
-<text x="188.3" y="83.0" class="pt-neutral mono" font-size="11.5">test_svgcards.py</text>
-<rect x="318.5" y="68.0" width="181.3" height="23.5" rx="11.75" class="pill-neutral"/>
-<text x="328.5" y="83.0" class="pt-neutral mono" font-size="11.5">fixtures/explainer.json</text>
-<rect x="24.0" y="107.5" width="410.0" height="85.0" rx="8" class="inset"/>
-<text x="38.0" y="130.5" class="label-accent" font-size="10.5">WHAT IT DOES</text>
-<text x="38.0" y="153.2" class="t m" font-size="13">Drive the real scripts in a temp project: a full run, every</text>
-<text x="38.0" y="172.7" class="t m" font-size="13">refusal, and the renderer's output.</text>
-<rect x="446.0" y="107.5" width="410.0" height="85.0" rx="8" class="inset"/>
-<text x="460.0" y="130.5" class="label-accent" font-size="10.5">WHY IT MATTERS</text>
-<text x="460.0" y="153.2" class="t m" font-size="13">The checks are the product. If one stops refusing bad input,</text>
-<text x="460.0" y="172.7" class="t m" font-size="13">nothing else notices.</text>
-<rect x="24.0" y="204.5" width="832.0" height="116.5" rx="8" class="inset"/>
-<text x="38.0" y="227.5" class="label-accent" font-size="10.5">HOW IT WORKS</text>
-<circle cx="41.0" cy="245.0" r="2.2" class="dot"/>
-<text x="50.0" y="250.2" class="t m" font-size="13">Workflow tests call the CLI as a subprocess, step by step.</text>
-<circle cx="41.0" cy="270.5" r="2.2" class="dot"/>
-<text x="50.0" y="275.6" class="t m" font-size="13">Renderer tests parse every SVG as XML and check ASCII, escaping, and dark mode.</text>
-<circle cx="41.0" cy="296.0" r="2.2" class="dot"/>
-<text x="50.0" y="301.1" class="t m" font-size="13">The fixture is this skill's own explainer.</text>
+<rect x="2.0" y="2.0" width="876.0" height="112.5" rx="12" class="card"/>
+<defs><clipPath id="clip1"><rect x="2.0" y="2.0" width="876.0" height="112.5" rx="12"/></clipPath></defs>
+<rect x="2.0" y="2.0" width="4" height="112.5" class="bar-teal" clip-path="url(#clip1)"/>
+<circle cx="33.0" cy="33.0" r="13" class="num"/>
+<text x="33.0" y="37.5" class="num-t mid" font-size="12">2</text>
+<text x="56.0" y="39.8" class="t" font-size="16"><tspan class="b">First run</tspan></text>
+<text x="20.0" y="70.2" class="t m" font-size="13.5">Run from the agent-skills clone root (or point --root at any repo). Exits 0 when nothing fails, 1 otherwise; add --json for structured</text>
+<text x="20.0" y="90.4" class="t m" font-size="13.5">output.</text>
 </svg>

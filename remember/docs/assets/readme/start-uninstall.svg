@@ -1,13 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 268" width="100%" role="img" aria-labelledby="t d">
-<title id="t">What the README gets</title>
-<desc id="d">Section  Source  Form  Purpose 
-------------
- Hero + nav  title, tag, lead  SVG card + nav  Introduces the project. 
- How it works  how  Animated flow + steps  Shows lifecycle order. 
- Key terms  terms  SVG cards  Unpacks concepts before the parts. 
- The parts  parts.items  One SVG card per part  What, How, and Why per module. 
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 96" width="100%" role="img" aria-labelledby="t d">
+<title id="t">3. Uninstall</title>
+<desc id="d">3. Uninstall
 
-Getting started follows: one compact card per command, each above a copyable code block.</desc>
+Removes the symlinks and local cache. With default settings, remember writes nothing into the repos it inspects.
+
+rm ~/.agents/skills/remember ~/.claude/skills/remember
+rm -rf ~/.cache/remember</desc>
 <style>
 .card{fill:#ffffff;stroke:#e5e7eb}
 .inset{fill:#f0f2f6}
@@ -79,31 +77,13 @@ Getting started follows: one compact card per command, each above a copyable cod
 }
 @media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}
 </style>
-<rect x="2.0" y="2.0" width="876.0" height="264.1" rx="12" class="card"/>
-<rect x="22.0" y="22.0" width="836.0" height="35.4" rx="6" class="inset"/>
-<text x="32.0" y="43.5" class="th" font-size="11">SECTION</text>
-<text x="178.6" y="43.5" class="th" font-size="11">SOURCE</text>
-<text x="406.3" y="43.5" class="th" font-size="11">FORM</text>
-<text x="596.8" y="43.5" class="th" font-size="11">PURPOSE</text>
-<text x="32.0" y="81.1" class="t" font-size="13">Hero + nav</text>
-<text x="178.6" y="81.1" class="t" font-size="13"><tspan class="c">title</tspan>, <tspan class="c">tag</tspan>, <tspan class="c">lead</tspan></text>
-<text x="406.3" y="81.1" class="t" font-size="13">SVG card + nav</text>
-<text x="596.8" y="81.1" class="t" font-size="13">Introduces the project.</text>
-<line x1="22.0" y1="96.9" x2="858.0" y2="96.9" class="rule"/>
-<text x="32.0" y="120.6" class="t" font-size="13">How it works</text>
-<text x="178.6" y="120.6" class="t" font-size="13"><tspan class="c">how</tspan></text>
-<text x="406.3" y="120.6" class="t" font-size="13">Animated flow + steps</text>
-<text x="596.8" y="120.6" class="t" font-size="13">Shows lifecycle order.</text>
-<line x1="22.0" y1="136.4" x2="858.0" y2="136.4" class="rule"/>
-<text x="32.0" y="160.1" class="t" font-size="13">Key terms</text>
-<text x="178.6" y="160.1" class="t" font-size="13"><tspan class="c">terms</tspan></text>
-<text x="406.3" y="160.1" class="t" font-size="13">SVG cards</text>
-<text x="596.8" y="160.1" class="t" font-size="13">Unpacks concepts before the parts.</text>
-<line x1="22.0" y1="175.9" x2="858.0" y2="175.9" class="rule"/>
-<text x="32.0" y="199.6" class="t" font-size="13">The parts</text>
-<text x="178.6" y="199.6" class="t" font-size="13"><tspan class="c">parts.items</tspan></text>
-<text x="406.3" y="199.6" class="t" font-size="13">One SVG card per part</text>
-<text x="596.8" y="199.6" class="t" font-size="13">What, How, and Why per module.</text>
-<line x1="22.0" y1="215.4" x2="858.0" y2="215.4" class="rule"/>
-<text x="22.0" y="240.5" class="t m" font-size="12.5">Getting started follows: one compact card per command, each above a copyable code block.</text>
+<rect x="2.0" y="2.0" width="876.0" height="92.2" rx="12" class="card"/>
+<defs><clipPath id="clip1"><rect x="2.0" y="2.0" width="876.0" height="92.2" rx="12"/></clipPath></defs>
+<rect x="2.0" y="2.0" width="4" height="92.2" class="bar-neutral" clip-path="url(#clip1)"/>
+<circle cx="33.0" cy="33.0" r="13" class="num"/>
+<text x="33.0" y="37.5" class="num-t mid" font-size="12">3</text>
+<text x="56.0" y="39.8" class="t" font-size="16"><tspan class="b">Uninstall</tspan></text>
+<rect x="786.3" y="21.5" width="73.7" height="23.0" rx="11.5" class="pill-amber"/>
+<text x="796.3" y="36.0" class="pt-amber mono" font-size="11">untested</text>
+<text x="20.0" y="70.2" class="t m" font-size="13.5">Removes the symlinks and local cache. With default settings, remember writes nothing into the repos it inspects.</text>
 </svg>
