@@ -2,6 +2,16 @@
 
 One entry per release. A release bumps `VERSION` and adds one entry here.
 
+## [0.5.45] - unreleased
+
+Module boundary pass, tooling and docs refresh. Entry points are unchanged; this is an internal split plus repository plumbing.
+
+- Oversized modules split into focused siblings behind their existing names: `facts/slice_index` (+ `slice_index_schema`, `slice_index_query`), `facts/summaries` (+ `summary_parsers`, `summary_markdown`), `graph/import_targets` (+ `import_target_es`), `graph/queries` (+ `impact`), `ingest/reader` (+ `reader_link`), `ops/investigate` (+ `investigate_packet`, `investigate_text`), `ops/runtime` (+ `runtime_ops`, `runtime_inspect`), `ops/signals` (+ `signal_chains`), `ops/target_history` (+ `target_history_format`), `ops/trace` (+ `trace_episode`, `trace_commit`), `query/providers` (+ `recording_providers`).
+- `tests/test_layout.py` → `tests/test_imports.py`: AST guard against upward imports and stray top-level modules, now also covering lazy imports and the `core`/`ingest`/`git`/`graph`/`facts`/`query`/`ops` DAG.
+- `Makefile` and `.python-version` replaced by `mise.toml` + `mise.lock` (Python 3.14, gitleaks, `setup`/`arch`/`lint`/`test`/`secrets`/`check` tasks). CI runs one `check` job through `jdx/mise-action` beside the version matrix, with `permissions: contents: read` and per-ref concurrency.
+- README rebuilt around SVG diagrams (`docs/assets/readme/`); `references/architecture.md` points at the new import guard.
+- `.github/CODEOWNERS` and `.agents/foundation.json` guard the boundary, lint, runtime and CI files; `.agents/artifacts/` is ignored, design notes under `.agents/design/` and `.agents/sbd/` are removed.
+
 ## [0.5.44] - unreleased
 
 `references/history.md` gains worked handoff, resume-recording, and handoff-evaluation sections; the leaf-size guard is raised to match. No code change.

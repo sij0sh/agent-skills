@@ -7,480 +7,51 @@ physical occurrence (``summaries``), its original item/subfield text
 Nothing here promotes a summary claim to a recorded outcome, user authority or
 canonical installation; lifecycle evidence stays a separate dimension.
 """
-import json
 import re
 
-from ..ingest.profiles import pointer
 from . import lineage
-
-PARSER_VERSION = "1"
-SUMMARY_GRAIN = "one recorded summary occurrence; join events USING(recording_id)"
-ITEM_GRAIN = "one original summary item or continuation subfield; join summaries USING(summary_id)"
-REF_GRAIN = "one cited label on one summary item"
-SUMMARY_COLUMNS = {
-    "summary_id": "VARCHAR", "recording_id": "VARCHAR", "session": "VARCHAR",
-    "independent_session": "VARCHAR", "harness": "VARCHAR", "lane": "VARCHAR", "branch": "VARCHAR",
-    "order": "BIGINT", "timestamp": "VARCHAR", "event_id": "VARCHAR", "ref": "JSON",
-    "physical_kind": "VARCHAR", "purpose": "VARCHAR", "representation": "VARCHAR",
-    "producer": "VARCHAR", "producer_basis": "VARCHAR", "producer_id": "VARCHAR",
-    "twin_key": "VARCHAR", "twin_status": "VARCHAR",
-    "schema_version": "VARCHAR", "parser_version": "VARCHAR",
-    "coverage_start_id": "VARCHAR", "coverage_end_id": "VARCHAR", "coverage_status": "VARCHAR",
-    "coverage_basis": "VARCHAR", "prepared_leaf_id": "VARCHAR", "published_leaf_id": "VARCHAR",
-    "first_kept_id": "VARCHAR", "retained_anchor": "VARCHAR", "anchor_id": "VARCHAR",
-    "logical_parent_id": "VARCHAR", "retained_ids": "JSON",
-    "compact_trigger": "VARCHAR", "pre_tokens": "BIGINT", "duration_ms": "BIGINT",
-    "preserved_head_id": "VARCHAR", "preserved_tail_id": "VARCHAR",
-    "citation_availability": "VARCHAR", "snapshot_id": "VARCHAR",
-    "acceptance": "VARCHAR", "acceptance_ref": "JSON", "verification": "VARCHAR",
-    "verification_ref": "JSON", "installation": "VARCHAR",
-    "lifecycle_basis": "VARCHAR", "installation_ref": "JSON", "parse_status": "VARCHAR",
-    "text_chars": "BIGINT", "source": "VARCHAR",
-}
-ITEM_COLUMNS = {
-    "item_id": "VARCHAR", "summary_id": "VARCHAR", "ordinal": "BIGINT",
-    "section": "VARCHAR", "subfield": "VARCHAR", "scope": "VARCHAR", "kind": "VARCHAR",
-    "text": "VARCHAR", "status": "VARCHAR", "attribution": "VARCHAR", "pointer": "VARCHAR",
-    "parse_status": "VARCHAR",
-}
-REF_COLUMNS = {
-    "ref_id": "VARCHAR", "item_id": "VARCHAR", "summary_id": "VARCHAR", "label": "VARCHAR",
-    "snapshot_id": "VARCHAR", "resolved_id": "VARCHAR", "resolved_ref": "JSON",
-    "status": "VARCHAR", "basis": "VARCHAR",
-}
-STRUCTURED_SECTIONS = (
-    ("objective", "objective"), ("constraints", "constraint"), ("completedWork", "completed"),
-    ("currentState", "current_state"), ("decisions", "decision"), ("openIssues", "open_issue"),
-    ("nextActions", "next_action"), ("criticalContext", "context"),
-    ("modifiedFiles", "modified_path"), ("referencedFiles", "referenced_path"),
-    ("verificationState", "verification"),
+from .summary_markdown import (  # noqa: F401
+    CHECKBOX,
+    CLAUDE_FOOTER,
+    CLAUDE_HEADING,
+    CLAUDE_TITLE,
+    CLAUDE_TITLES,
+    FENCE,
+    LIST_ITEM,
+    NUMBERED_ITEM,
+    PI_SUBTITLE,
+    PI_TITLE,
+    PI_TITLES,
+    REF_LABEL,
+    SENTINEL_EMPTY,
+    SHADOW_TITLES,
+    SPLIT_MARK,
+    VERIFY_TAG,
+    _Markdown,
+    _claude_items,
+    _claude_section,
+    _parse,
+    _pi_items,
+    _shadow_items,
+    _strip_checkbox,
 )
-CONTINUATION_FIELDS = {
-    "currentGoal": ("objective", "objective"), "currentApproach": ("approach", "approach"),
-    "immediateNextStep": ("next_action", "next_action"),
-}
-SHADOW_TITLES = {
-    "objective": ("objective", "objective"), "constraints": ("constraints", "constraint"),
-    "completed work": ("completedWork", "completed"), "current state": ("currentState", "current_state"),
-    "decisions": ("decisions", "decision"), "open issues": ("openIssues", "open_issue"),
-    "next actions": ("nextActions", "next_action"), "critical context": ("criticalContext", "context"),
-    "modified files": ("modifiedFiles", "modified_path"),
-    "referenced files": ("referencedFiles", "referenced_path"),
-    "verification state": ("verificationState", "verification"), "continuation": ("continuation", "unknown"),
-}
-PI_TITLES = {
-    "goal": ("Goal", "objective"), "constraints & preferences": ("Constraints & Preferences", "constraint"),
-    "progress": ("Progress", "progress"), "key decisions": ("Key Decisions", "decision"),
-    "next steps": ("Next Steps", "next_action"), "critical context": ("Critical Context", "context"),
-    "turn context (split turn)": ("Turn Context", "split"),
-    "original request": ("Original Request", "objective"),
-    "progress so far": ("Progress So Far", "completed"),
-    "context needed to continue": ("Context Needed to Continue", "context"),
-    "verification state": ("verificationState", "verification"),
-    "modified files": ("modifiedFiles", "modified_path"),
-    "referenced files": ("referencedFiles", "referenced_path"),
-}
-CLAUDE_TITLES = {
-    "what this work is for": ("what this work is for", "context"),
-    "primary request and intent": ("Primary Request and Intent", "objective"),
-    "key technical concepts": ("Key Technical Concepts", "context"),
-    "files and code sections": ("Files and Code Sections", "context"),
-    "errors and fixes": ("Errors and fixes", "pitfall"),
-    "problem solving": ("Problem Solving", "decision"),
-    "all user messages": ("All user messages", "reported_user_message"),
-    "pending tasks": ("Pending Tasks", "open_issue"),
-    "current work": ("Current Work", "current_state"),
-    "optional next step": ("Optional Next Step", "next_action"),
-}
-REF_LABEL = re.compile(r"^E(\d{4,})$")
-PI_TITLE = re.compile(r"^##\s+(.+?)\s*#*\s*$")
-PI_SUBTITLE = re.compile(r"^###\s+(.+?)\s*#*\s*$")
-CLAUDE_TITLE = re.compile(r"^(\d+)[.)]\s*(.+?):?\s*$")
-CLAUDE_HEADING = re.compile(r"^##\s+(.+?)\s*#*\s*$")
-LIST_ITEM = re.compile(r"^(\s*)[-*+]\s+(.*)$")
-NUMBERED_ITEM = re.compile(r"^(\s*)\d+[.)]\s+(.*)$")
-CHECKBOX = re.compile(r"^\[[ xX]\]\s*(.*)$")
-VERIFY_TAG = re.compile(r"^\[(verified|unverified|blocked|done|in_progress|unknown)\]\s*(.*)$", re.IGNORECASE)
-FENCE = re.compile(r"^\s*(```|~~~)")
-SPLIT_MARK = re.compile(r"^\*\*Turn Context \(split turn\):\*\*\s*$")
-CLAUDE_FOOTER = re.compile(r"^If you need specific details from before compaction", re.IGNORECASE)
-SENTINEL_EMPTY = re.compile(r"^\(none\)$", re.IGNORECASE)
-STATUSES = {"verified", "unverified", "blocked", "done", "in_progress", "unknown"}
-
-
-def _payload(event, cache):
-    """The original decoded record for one event; text fallback keeps partial data visible."""
-    try:
-        return pointer(cache.get(event["ref"]), event.get("payload_pointer", ""))
-    except (KeyError, IndexError, TypeError, ValueError, OSError):
-        text = event.get("text")
-        if isinstance(text, str):
-            try:
-                return json.loads(text)
-            except ValueError:
-                return text
-        return None
-
-
-def _json_text(value):
-    return json.dumps(value, ensure_ascii=True) if isinstance(value, (dict, list)) else str(value)
-
-
-def _normalize(text):
-    return " ".join(str(text or "").split())
-
-
-def _label_list(value):
-    if not isinstance(value, list):
-        return []
-    return [item for item in value if isinstance(item, str) and item]
-
-
-def structured_items(structured, base="#/structured"):
-    """Original section items and continuation subfields from one structured checkpoint.
-
-    Each recognized item keeps its exact recorded text. A nested ``{text,
-    evidenceRefs, status}`` object is the documented v3 shape; older flat strings
-    stay readable and are marked ``legacy``. Unknown keys are preserved as
-    unknown-kind items rather than silently dropped.
-    """
-    if not isinstance(structured, dict):
-        return []
-    items = []
-
-    def item(section, subfield, kind, text, status=None, labels=(), pointer_path="", shape="documented",
-             scope="history"):
-        text = text if isinstance(text, str) else _json_text(text)
-        items.append({"section": section, "subfield": subfield, "kind": kind, "text": text, "scope": scope,
-                      "status": status if status in STATUSES else "unknown",
-                      "labels": list(dict.fromkeys(labels)), "pointer": pointer_path,
-                      "parse_status": "complete" if shape == "documented" else "partial"})
-
-    for key, kind in STRUCTURED_SECTIONS:
-        value = structured.get(key)
-        if value in (None, "", [], {}):
-            continue
-        values = value if isinstance(value, list) else [value]
-        for index, entry in enumerate(values):
-            location = f"{base}/{key}/{index}"
-            if isinstance(entry, dict) and isinstance(entry.get("text"), str):
-                status = entry.get("status") if isinstance(entry.get("status"), str) else None
-                item(key, None, kind, entry["text"], status, _label_list(entry.get("evidenceRefs")), location)
-            elif isinstance(entry, str):
-                item(key, None, kind, entry, None, (), location, "legacy")
-            else:
-                item(key, None, kind, entry, None, (), location, "malformed")
-    continuation = structured.get("continuationState")
-    if isinstance(continuation, dict):
-        for key, value in continuation.items():
-            kind = CONTINUATION_FIELDS.get(key, ("unknown", "unknown"))[1]
-            if isinstance(value, dict) and isinstance(value.get("text"), str):
-                status = value.get("status") if isinstance(value.get("status"), str) else None
-                item("continuationState", key, kind, value["text"], status,
-                     _label_list(value.get("evidenceRefs")), f"{base}/continuationState/{key}",
-                     scope="continuation")
-            elif isinstance(value, str):
-                if value.strip():
-                    item("continuationState", key, kind, value, None, (),
-                         f"{base}/continuationState/{key}", scope="continuation")
-            elif value not in (None, "", [], {}):
-                item("continuationState", key, kind, value, None, (),
-                     f"{base}/continuationState/{key}", "malformed", "continuation")
-    known = {key for key, _ in STRUCTURED_SECTIONS} | {"continuationState", "version"}
-    for key, value in structured.items():
-        if key in known or value in (None, "", [], {}):
-            continue
-        values = value if isinstance(value, list) else [value]
-        for index, entry in enumerate(values):
-            location = f"{base}/{key}/{index}" if isinstance(value, list) else f"{base}/{key}"
-            if isinstance(entry, dict) and isinstance(entry.get("text"), str):
-                status = entry.get("status") if isinstance(entry.get("status"), str) else None
-                item(key, None, "unknown", entry["text"], status,
-                     _label_list(entry.get("evidenceRefs")), location)
-            else:
-                item(key, None, "unknown", entry, None, (), location,
-                     "documented" if isinstance(entry, str) else "malformed")
-    return items
-
-
-class _Markdown:
-    """Block-level Markdown state shared by the recognized summary layouts.
-
-    Headings and list markers inside fenced code stay text. Blocks keep their
-    original lines; a nested list entry is its own item, not a rewrite of its
-    parent. Unknown headings remain visible with ``kind=unknown``.
-    """
-
-    def __init__(self, text, first_line):
-        self.text = str(text or "").replace("\r\n", "\n").replace("\r", "\n")
-        self.first_line = first_line or 0
-        self.items = []
-        self.unknown = False
-        self.fence = False
-        self.block = None
-        self.scope = "wrapper"
-        self.section = "preamble"
-        self.subfield = None
-        self.kind = "context"
-        self.status = "unknown"
-        self.section_status = "unknown"
-        self.attribution = "rendered"
-        self.file_tag = False
-
-    def line(self, index):
-        """Absolute recorded line for a zero-based text line."""
-        return (self.first_line or 0) + index
-
-    def flush(self):
-        if not self.block:
-            return
-        text = "\n".join(self.block["lines"]).strip()
-        start, end = self.block["start"], self.block["end"]
-        if text and not SENTINEL_EMPTY.match(text):
-            self.items.append({"section": self.section, "subfield": self.subfield,
-                               "scope": self.block.get("scope", self.scope), "kind": self.block.get("kind", self.kind),
-                               "text": text, "status": self.block.get("status", self.status),
-                               "pointer": f"line:{start}-{end}" if end > start else f"line:{start}",
-                               "parse_status": self.block.get("parse_status", "complete"),
-                               "attribution": self.attribution})
-        self.block = None
-
-    def start(self, text, line, kind=None, status=None, scope=None):
-        self.flush()
-        self.block = {"lines": [text], "start": line, "end": line, "kind": kind or self.kind,
-                      "status": status or self.status, "scope": scope or self.scope,
-                      "parse_status": "complete"}
-
-    def append(self, text, line):
-        if self.block is None:
-            self.start(text, line)
-        else:
-            self.block["lines"].append(text)
-            self.block["end"] = line
-
-    def finish(self):
-        self.flush()
-        return self.items
-
-
-def _strip_checkbox(text):
-    found = CHECKBOX.match(text.strip())
-    return found.group(1) if found else text
-
-
-def _shadow_items(text, first_line):
-    md = _Markdown(text, first_line)
-    md.attribution = "rendered"
-    for index, raw in enumerate(md.text.split("\n")):
-        line = md.line(index)
-        if FENCE.match(raw):
-            md.fence = not md.fence
-            md.append(raw, line)
-            continue
-        if md.fence:
-            md.append(raw, line)
-            continue
-        heading = re.match(r"^##\s+(.+?)\s*#*\s*$", raw)
-        if heading:
-            md.flush()
-            md.scope = "history"
-            title = _normalize(heading.group(1)).casefold()
-            found = SHADOW_TITLES.get(title)
-            if found is None:
-                md.unknown = True
-                md.section, md.kind = "unknown", "unknown"
-            else:
-                md.section, md.kind = found
-            md.subfield = None
-            md.status = md.section_status = "unknown"
-            continue
-        if raw.strip() == "# Continuation Checkpoint":
-            md.flush()
-            continue
-        listed = LIST_ITEM.match(raw)
-        if listed:
-            content = listed.group(2).strip()
-            status = "unknown"
-            if md.section == "verificationState":
-                found = VERIFY_TAG.match(content)
-                if found:
-                    status = found.group(1).casefold()
-                    content = found.group(2)
-            if md.section == "continuation":
-                for prefix, subfield, kind in (("Goal:", "currentGoal", "objective"),
-                                               ("Approach:", "currentApproach", "approach"),
-                                               ("Next:", "immediateNextStep", "next_action")):
-                    if content.startswith(prefix):
-                        md.flush()
-                        md.subfield, md.kind = subfield, kind
-                        md.start(content[len(prefix):].strip(), line, kind, status, "continuation")
-                        break
-                else:
-                    md.start(content, line, "unknown", status, "continuation")
-                continue
-            kind = "verification" if md.section == "verificationState" else md.kind
-            md.start(content, line, kind, status)
-            continue
-        if not raw.strip():
-            md.flush()
-            continue
-        md.append(raw, line)
-    return md.finish(), md.unknown
-
-
-def _pi_items(text, first_line):
-    md = _Markdown(text, first_line)
-    md.attribution = "native"
-    for index, raw in enumerate(md.text.split("\n")):
-        line = md.line(index)
-        if FENCE.match(raw):
-            md.fence = not md.fence
-            md.append(raw, line)
-            continue
-        if md.fence:
-            md.append(raw, line)
-            continue
-        if SPLIT_MARK.match(raw):
-            md.flush()
-            md.scope, md.section, md.kind, md.subfield = "turn_prefix", "turn_prefix", "context", None
-            continue
-        if re.match(r"^-{3,}\s*$", raw):
-            md.flush()
-            continue
-        opened = re.match(r"^<(read|modified)-files>\s*$", raw)
-        if opened:
-            md.flush()
-            md.section = "readFiles" if opened.group(1) == "read" else "modifiedFiles"
-            md.kind = "referenced_path" if opened.group(1) == "read" else "modified_path"
-            md.scope, md.subfield, md.file_tag = "history", None, True
-            continue
-        if re.match(r"^</(read|modified)-files>\s*$", raw):
-            md.flush()
-            md.file_tag = False
-            continue
-        if md.file_tag:
-            if raw.strip():
-                md.start(raw.strip(), line, md.kind, "unknown")
-            continue
-        heading = PI_TITLE.match(raw)
-        if heading:
-            md.flush()
-            md.scope = "history"
-            title = _normalize(heading.group(1)).casefold()
-            found = PI_TITLES.get(title)
-            if found is None:
-                md.unknown = True
-                md.section, md.kind = "unknown", "unknown"
-            elif found[1] == "split":
-                md.scope, md.section, md.kind = "turn_prefix", "turn_prefix", "context"
-            else:
-                md.section, md.kind = found
-                if md.section in ("Original Request", "Progress So Far", "Context Needed to Continue"):
-                    md.scope = "turn_prefix"
-            md.subfield, md.status, md.section_status = None, "unknown", "unknown"
-            continue
-        subtitle = PI_SUBTITLE.match(raw)
-        if subtitle:
-            md.flush()
-            title = _normalize(subtitle.group(1)).casefold()
-            if title in ("done", "in progress", "blocked"):
-                md.subfield = title
-                md.section_status = {"done": "done", "in progress": "in_progress", "blocked": "blocked"}[title]
-                md.kind = {"done": "completed", "in progress": "in_progress", "blocked": "blocked"}[title]
-            else:
-                md.unknown = True
-                md.subfield = title
-                md.kind = "unknown"
-            md.status = md.section_status
-            continue
-        listed = LIST_ITEM.match(raw)
-        if listed:
-            content = _strip_checkbox(listed.group(2).strip())
-            status = md.section_status
-            kind = md.kind
-            if md.section == "verificationState":
-                found = VERIFY_TAG.match(content)
-                if found:
-                    status = found.group(1).casefold()
-                    content = found.group(2)
-                kind = "verification"
-            md.start(content, line, kind, status)
-            continue
-        numbered = NUMBERED_ITEM.match(raw)
-        if numbered and not numbered.group(1):
-            md.start(numbered.group(2).strip(), line, md.kind, md.section_status)
-            continue
-        if not raw.strip():
-            md.flush()
-            continue
-        md.append(raw, line)
-    return md.finish(), md.unknown
-
-
-def _claude_section(raw):
-    """Known Claude section title from a heading or top-level numbered label."""
-    match = CLAUDE_HEADING.match(raw)
-    body = match.group(1) if match else None
-    if body is None:
-        match = CLAUDE_TITLE.match(raw)
-        body = match.group(2) if match else None
-    if body is None:
-        return None
-    body = re.sub(r"^\d+[.)]\s+", "", body.strip())
-    body = body.strip().rstrip(":").strip().strip("*").strip()
-    return CLAUDE_TITLES.get(_normalize(body).casefold())
-
-
-def _claude_items(text, first_line):
-    md = _Markdown(text, first_line)
-    md.attribution = "native"
-    in_preamble = True
-    for index, raw in enumerate(md.text.split("\n")):
-        line = md.line(index)
-        if FENCE.match(raw):
-            md.fence = not md.fence
-            md.append(raw, line)
-            continue
-        if md.fence:
-            md.append(raw, line)
-            continue
-        if CLAUDE_FOOTER.match(raw.strip()):
-            md.flush()
-            md.section, md.kind, md.subfield = "footer", "context", None
-            md.scope = "wrapper"
-            md.start(raw.strip(), line, "context", "unknown", "wrapper")
-            continue
-        found = _claude_section(raw)
-        if found is not None:
-            md.flush()
-            in_preamble = False
-            md.section, md.kind = found
-            md.scope, md.subfield, md.status, md.section_status = "history", None, "unknown", "unknown"
-            continue
-        if re.match(r"^\d+[.)]\s+\*\*.+\*\*\s*:?\s*$", raw):
-            md.flush()
-            in_preamble = False
-            md.unknown = True
-            md.section, md.kind = "unknown", "unknown"
-            md.scope, md.subfield, md.status, md.section_status = "history", None, "unknown", "unknown"
-            continue
-        if in_preamble:
-            md.section, md.kind = "preamble", "context"
-            md.scope = "wrapper"
-        listed = LIST_ITEM.match(raw)
-        if listed:
-            md.start(_strip_checkbox(listed.group(2).strip()), line, md.kind, md.section_status)
-            continue
-        numbered_item = NUMBERED_ITEM.match(raw)
-        if numbered_item and not numbered_item.group(1):
-            md.start(numbered_item.group(2).strip(), line, md.kind, md.section_status)
-            continue
-        if not raw.strip():
-            md.flush()
-            continue
-        md.append(raw, line)
-    return md.finish(), md.unknown
-
+from .summary_parsers import (  # noqa: F401
+    CONTINUATION_FIELDS,
+    ITEM_COLUMNS,
+    ITEM_GRAIN,
+    PARSER_VERSION,
+    REF_COLUMNS,
+    REF_GRAIN,
+    STATUSES,
+    STRUCTURED_SECTIONS,
+    SUMMARY_COLUMNS,
+    SUMMARY_GRAIN,
+    _json_text,
+    _label_list,
+    _normalize,
+    _payload,
+    structured_items,
+)
 
 _ancestry, _branch = lineage.ancestry, lineage.branch
 
@@ -531,16 +102,6 @@ def _representation(event, text, physical):
     if event.get("harness") == "claude-code" and any(_claude_section(line) for line in body.splitlines()):
         return "native_markdown", "harness_native", "recognized_claude_layout"
     return "opaque", "unknown", "unrecognized_layout"
-
-
-def _parse(event, text, representation):
-    """(items, unknown_section) for a recognized Markdown representation."""
-    first_line = (event.get("ref") or {}).get("line") or 0
-    if representation == "rendered_markdown":
-        return _shadow_items(text, first_line)
-    if event.get("harness") == "claude-code":
-        return _claude_items(text, first_line)
-    return _pi_items(text, first_line)
 
 
 def _prior_checkpoint(rows, recording_id, order, lane):

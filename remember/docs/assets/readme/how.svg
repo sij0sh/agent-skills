@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 692" width="100%" role="img" aria-labelledby="t d">
+<title id="t">Pipeline: parse -&gt; load -&gt; build -&gt; answer -&gt; deliver -&gt; drop</title>
+<desc id="d">Every command runs the same short life: plan, load only the tables it needs, answer, drop everything except the source snapshot.
+
+parse - load - build - answer - deliver - drop
+
+1. parse - remember.py hands argv to ops/runtime.py; ops/operations.py declares each command and its recipe.
+2. load - query/providers.py loads only the providers the request names: graph, git, recordings, operations, links, digests. Each is bounded by the standard or deep budget.
+3. build - query/engine.py fills an in-memory SQLite database. SQL is one read-only SELECT or WITH; data changes, ATTACH and PRAGMA are rejected.
+4. answer - A recipe such as investigate, inspect or trace runs fixed queries, or the agent's own query runs.
+5. deliver - core/envelope.py adds coverage and gaps; core/delivery.py pages and byte-fits rows and emits next refs.
+6. drop - The database is discarded. Only the source snapshot and the slice index stay in the cache; transcript text never enters the snapshot.
+
+ The key idea: memory is a query over evidence that already exists, rebuilt per call, so there is no second system to maintain and no note to go stale.</desc>
+<style>
+.canvas{fill:#f6f7f9;stroke:#e5e7eb}
+.card{fill:#ffffff;stroke:#e5e7eb}
+.inset{fill:#f0f2f6}
+.t,.th,.kicker,.label-accent,.num-t{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.t{fill:#111827}
+.m{fill:#4b5563}
+.h1{letter-spacing:-0.02em}
+.b{font-weight:700;fill:#111827}
+.c,.mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.c{font-size:0.92em;fill:#1d4ed8}
+.mid{text-anchor:middle}
+.up{letter-spacing:0.05em;font-weight:700}
+.kicker{font-weight:800;letter-spacing:0.08em;fill:#0f766e}
+.label-accent{font-weight:800;letter-spacing:0.08em;fill:#1d4ed8}
+.th{font-weight:700;letter-spacing:0.06em;fill:#4b5563}
+.rule{stroke:#e5e7eb;stroke-width:1}
+.dot{fill:#1d4ed8}
+.num{fill:#1d4ed8}
+.num-t{font-weight:800;fill:#ffffff}
+.pill-accent{fill:#eff6ff;stroke:#dbe7fe}
+.pill-teal{fill:#f0fdfa;stroke:#ccfbf1}
+.pill-amber{fill:#fffbeb;stroke:#fde68a}
+.pill-neutral{fill:#f0f2f6;stroke:#e5e7eb}
+.pt-accent{fill:#1d4ed8;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.pt-teal{fill:#0f766e;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.pt-amber{fill:#b45309;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.pt-neutral{fill:#111827;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.soft-accent{fill:#eff6ff;stroke:#dbe7fe}
+.soft-teal{fill:#f0fdfa;stroke:#ccfbf1}
+.bar-accent{fill:#1d4ed8}
+.bar-teal{fill:#0f766e}
+.chip{fill:#ffffff;stroke:#e5e7eb;stroke-width:1.5;animation:hi 5.6s ease infinite}
+.wire{stroke:#e5e7eb;stroke-width:2;stroke-linecap:round}
+.head{fill:none;stroke:#4b5563;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.signal{stroke:#1d4ed8;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:10 60;opacity:0;animation:flow 5.6s linear infinite}
+@keyframes hi{0%,16.7%,100%{fill:#ffffff;stroke:#e5e7eb}2.5%,12.5%{fill:#eff6ff;stroke:#1d4ed8}}
+@keyframes flow{0%{stroke-dashoffset:10;opacity:1}8.3%{stroke-dashoffset:-60;opacity:1}8.4%,100%{opacity:0}}
+@media (prefers-color-scheme: dark){
+.canvas{fill:#0d1117;stroke:#30363d}
+.card{fill:#161b22;stroke:#30363d}
+.inset{fill:#1f2630}
+.t{fill:#e6edf3}
+.m{fill:#9ba5b1}
+.b{font-weight:700;fill:#e6edf3}
+.c{font-size:0.92em;fill:#6ea8fe}
+.kicker{font-weight:800;letter-spacing:0.08em;fill:#2dd4bf}
+.label-accent{font-weight:800;letter-spacing:0.08em;fill:#6ea8fe}
+.th{font-weight:700;letter-spacing:0.06em;fill:#9ba5b1}
+.rule{stroke:#30363d;stroke-width:1}
+.dot{fill:#6ea8fe}
+.num{fill:#6ea8fe}
+.num-t{font-weight:800;fill:#0d1117}
+.pill-accent{fill:#152238;stroke:#1f3a68}
+.pill-teal{fill:#0f2a28;stroke:#134e48}
+.pill-amber{fill:#2b2112;stroke:#5c4214}
+.pill-neutral{fill:#1f2630;stroke:#30363d}
+.pt-accent{fill:#6ea8fe;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.pt-teal{fill:#2dd4bf;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.pt-amber{fill:#f0b45a;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.pt-neutral{fill:#e6edf3;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.soft-accent{fill:#152238;stroke:#1f3a68}
+.soft-teal{fill:#0f2a28;stroke:#134e48}
+.bar-accent{fill:#6ea8fe}
+.bar-teal{fill:#2dd4bf}
+.chip{fill:#161b22;stroke:#30363d;stroke-width:1.5;animation:hi 5.6s ease infinite}
+.wire{stroke:#30363d;stroke-width:2;stroke-linecap:round}
+.head{fill:none;stroke:#9ba5b1;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.signal{stroke:#6ea8fe;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:10 60;opacity:0;animation:flow 5.6s linear infinite}
+@keyframes hi{0%,16.7%,100%{fill:#161b22;stroke:#30363d}2.5%,12.5%{fill:#152238;stroke:#6ea8fe}}
+}
+@media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}
+</style>
+<rect x="0.5" y="0.5" width="879" height="691" rx="12" class="canvas"/>
+<text x="20.0" y="32.0" class="kicker" font-size="12">PART 1 - THE PROCESS</text>
+<text x="20.0" y="59.8" class="t m" font-size="15">Every command runs the same short life: plan, load only the tables it needs, answer, drop everything except the source</text>
+<text x="20.0" y="82.2" class="t m" font-size="15">snapshot.</text>
+<rect x="20.0" y="105.0" width="840.0" height="84.0" rx="12" class="card"/>
+<rect x="111.1" y="129.0" width="71.7" height="36" rx="18" class="chip" style="animation-delay:0.00s;animation-duration:8.4s"/>
+<text x="146.9" y="151.7" class="t mono mid" font-size="13.0">parse</text>
+<line x1="188.7" y1="147.0" x2="220.7" y2="147.0" class="wire"/>
+<line x1="188.7" y1="147.0" x2="220.7" y2="147.0" class="signal" style="animation-delay:0.70s;animation-duration:8.4s"/>
+<path d="M214.7 142.0 L220.7 147.0 L214.7 152.0" class="head"/>
+<rect x="226.7" y="129.0" width="63.7" height="36" rx="18" class="chip" style="animation-delay:1.40s;animation-duration:8.4s"/>
+<text x="258.6" y="151.7" class="t mono mid" font-size="13.0">load</text>
+<line x1="296.5" y1="147.0" x2="328.5" y2="147.0" class="wire"/>
+<line x1="296.5" y1="147.0" x2="328.5" y2="147.0" class="signal" style="animation-delay:2.10s;animation-duration:8.4s"/>
+<path d="M322.5 142.0 L328.5 147.0 L322.5 152.0" class="head"/>
+<rect x="334.5" y="129.0" width="71.7" height="36" rx="18" class="chip" style="animation-delay:2.80s;animation-duration:8.4s"/>
+<text x="370.3" y="151.7" class="t mono mid" font-size="13.0">build</text>
+<line x1="412.1" y1="147.0" x2="444.1" y2="147.0" class="wire"/>
+<line x1="412.1" y1="147.0" x2="444.1" y2="147.0" class="signal" style="animation-delay:3.50s;animation-duration:8.4s"/>
+<path d="M438.1 142.0 L444.1 147.0 L438.1 152.0" class="head"/>
+<rect x="450.1" y="129.0" width="79.6" height="36" rx="18" class="chip" style="animation-delay:4.20s;animation-duration:8.4s"/>
+<text x="489.9" y="151.7" class="t mono mid" font-size="13.0">answer</text>
+<line x1="535.7" y1="147.0" x2="567.7" y2="147.0" class="wire"/>
+<line x1="535.7" y1="147.0" x2="567.7" y2="147.0" class="signal" style="animation-delay:4.90s;animation-duration:8.4s"/>
+<path d="M561.7 142.0 L567.7 147.0 L561.7 152.0" class="head"/>
+<rect x="573.7" y="129.0" width="87.5" height="36" rx="18" class="chip" style="animation-delay:5.60s;animation-duration:8.4s"/>
+<text x="617.4" y="151.7" class="t mono mid" font-size="13.0">deliver</text>
+<line x1="667.2" y1="147.0" x2="699.2" y2="147.0" class="wire"/>
+<line x1="667.2" y1="147.0" x2="699.2" y2="147.0" class="signal" style="animation-delay:6.30s;animation-duration:8.4s"/>
+<path d="M693.2 142.0 L699.2 147.0 L693.2 152.0" class="head"/>
+<rect x="705.2" y="129.0" width="63.7" height="36" rx="18" class="chip" style="animation-delay:7.00s;animation-duration:8.4s"/>
+<text x="737.1" y="151.7" class="t mono mid" font-size="13.0">drop</text>
+<rect x="20.0" y="205.0" width="270.7" height="188.7" rx="12" class="card"/>
+<text x="38.0" y="234.0" class="label-accent" font-size="11">STEP 1</text>
+<text x="38.0" y="260.9" class="t" font-size="17"><tspan class="b">parse</tspan></text>
+<text x="38.0" y="285.3" class="t m" font-size="13.5"><tspan class="c">remember.py</tspan> hands argv to</text>
+<text x="38.0" y="306.2" class="t m" font-size="13.5"><tspan class="c">ops/runtime.py</tspan>;</text>
+<text x="38.0" y="327.1" class="t m" font-size="13.5"><tspan class="c">ops/operations.py</tspan> declares each</text>
+<text x="38.0" y="348.1" class="t m" font-size="13.5">command and its recipe.</text>
+<rect x="304.7" y="205.0" width="270.7" height="188.7" rx="12" class="card"/>
+<text x="322.7" y="234.0" class="label-accent" font-size="11">STEP 2</text>
+<text x="322.7" y="260.9" class="t" font-size="17"><tspan class="b">load</tspan></text>
+<text x="322.7" y="285.3" class="t m" font-size="13.5"><tspan class="c">query/providers.py</tspan> loads only</text>
+<text x="322.7" y="306.2" class="t m" font-size="13.5">the providers the request names:</text>
+<text x="322.7" y="327.1" class="t m" font-size="13.5">graph, git, recordings, operations,</text>
+<text x="322.7" y="348.1" class="t m" font-size="13.5">links, digests. Each is bounded by</text>
+<text x="322.7" y="369.0" class="t m" font-size="13.5">the standard or deep budget.</text>
+<rect x="589.3" y="205.0" width="270.7" height="188.7" rx="12" class="card"/>
+<text x="607.3" y="234.0" class="label-accent" font-size="11">STEP 3</text>
+<text x="607.3" y="260.9" class="t" font-size="17"><tspan class="b">build</tspan></text>
+<text x="607.3" y="285.3" class="t m" font-size="13.5"><tspan class="c">query/engine.py</tspan> fills an</text>
+<text x="607.3" y="306.2" class="t m" font-size="13.5">in-memory SQLite database. SQL is</text>
+<text x="607.3" y="327.1" class="t m" font-size="13.5">one read-only <tspan class="c">SELECT</tspan> or <tspan class="c">WITH</tspan>; data</text>
+<text x="607.3" y="348.1" class="t m" font-size="13.5">changes, ATTACH and PRAGMA are</text>
+<text x="607.3" y="369.0" class="t m" font-size="13.5">rejected.</text>
+<rect x="20.0" y="407.7" width="270.7" height="167.8" rx="12" class="card"/>
+<text x="38.0" y="436.7" class="label-accent" font-size="11">STEP 4</text>
+<text x="38.0" y="463.6" class="t" font-size="17"><tspan class="b">answer</tspan></text>
+<text x="38.0" y="488.0" class="t m" font-size="13.5">A recipe such as <tspan class="c">investigate</tspan>,</text>
+<text x="38.0" y="508.9" class="t m" font-size="13.5"><tspan class="c">inspect</tspan> or <tspan class="c">trace</tspan> runs fixed</text>
+<text x="38.0" y="529.9" class="t m" font-size="13.5">queries, or the agent's own <tspan class="c">query</tspan></text>
+<text x="38.0" y="550.8" class="t m" font-size="13.5">runs.</text>
+<rect x="304.7" y="407.7" width="270.7" height="167.8" rx="12" class="card"/>
+<text x="322.7" y="436.7" class="label-accent" font-size="11">STEP 5</text>
+<text x="322.7" y="463.6" class="t" font-size="17"><tspan class="b">deliver</tspan></text>
+<text x="322.7" y="488.0" class="t m" font-size="13.5"><tspan class="c">core/envelope.py</tspan> adds coverage</text>
+<text x="322.7" y="508.9" class="t m" font-size="13.5">and gaps; <tspan class="c">core/delivery.py</tspan></text>
+<text x="322.7" y="529.9" class="t m" font-size="13.5">pages and byte-fits rows and emits</text>
+<text x="322.7" y="550.8" class="t m" font-size="13.5"><tspan class="c">next</tspan> refs.</text>
+<rect x="589.3" y="407.7" width="270.7" height="167.8" rx="12" class="card"/>
+<text x="607.3" y="436.7" class="label-accent" font-size="11">STEP 6</text>
+<text x="607.3" y="463.6" class="t" font-size="17"><tspan class="b">drop</tspan></text>
+<text x="607.3" y="488.0" class="t m" font-size="13.5">The database is discarded. Only the</text>
+<text x="607.3" y="508.9" class="t m" font-size="13.5">source snapshot and the slice index</text>
+<text x="607.3" y="529.9" class="t m" font-size="13.5">stay in the cache; transcript text</text>
+<text x="607.3" y="550.8" class="t m" font-size="13.5">never enters the snapshot.</text>
+<rect x="20.0" y="591.5" width="840.0" height="81.0" rx="10" class="soft-accent"/>
+<defs><clipPath id="clip1"><rect x="20.0" y="591.5" width="840.0" height="81.0" rx="12"/></clipPath></defs>
+<rect x="20.0" y="591.5" width="4" height="81.0" class="bar-accent" clip-path="url(#clip1)"/>
+<text x="42.0" y="624.8" class="t" font-size="14.5"><tspan class="b">The key idea:</tspan> memory is a query over evidence that already exists, rebuilt per call, so there is no second system to</text>
+<text x="42.0" y="647.2" class="t" font-size="14.5">maintain and no note to go stale.</text>
+</svg>

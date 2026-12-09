@@ -19,7 +19,7 @@ and the incremental `slice-index/` sidecar (`index.sqlite` + optional `embedding
 
 ## Packages (`scripts/helper/`)
 
-Imports point down only; `tests/test_layout.py` enforces it.
+Imports point down only; `tests/test_imports.py` enforces it.
 
 | Package | May import | Role |
 |---|---|---|

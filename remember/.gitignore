@@ -4,7 +4,10 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .agents/*
-.agents/
+!.agents/foundation.json
+!.agents/design/
+!.agents/sbd/
 state/
 .env
 .env.*
+.agents/artifacts/
