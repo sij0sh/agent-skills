@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 382" width="100%" role="img" aria-labelledby="t d">
+<title id="t">Part 3: Templates</title>
+<desc id="d">3. Templates
+
+Source: assets/
+Touches: mise.toml, ci.yml, biome.json, dependency-cruiser.cjs, ruff.toml, tach.toml, AGENTS.cellular.md
+
+What it does. Starter configs the wire step adapts into the target repo: task runner, CI, linters, boundary rules and an agent guide for cellular repos.
+
+How it works.
+
+- assets/js-ts/ holds biome.json and dependency-cruiser.cjs.
+- assets/python/ holds ruff.toml and tach.toml.
+- AGENTS.cellular.md states the one-way DAG, filename grammar and required agent workflow.
+
+Why it matters. Fixes reuse standard ecosystem tools instead of bespoke scripts, so the target repo keeps working without this skill.</desc>
+<style>
+.canvas{fill:#f6f7f9;stroke:#e5e7eb}
+.card{fill:#ffffff;stroke:#e5e7eb}
+.inset{fill:#f0f2f6}
+.t,.th,.kicker,.label-accent,.num-t{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.t{fill:#111827}
+.m{fill:#4b5563}
+.h1{letter-spacing:-0.02em}
+.b{font-weight:700;fill:#111827}
+.c,.mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.c{font-size:0.92em;fill:#1d4ed8}
+.mid{text-anchor:middle}
+.up{letter-spacing:0.05em;font-weight:700}
+.kicker{font-weight:800;letter-spacing:0.08em;fill:#0f766e}
+.label-accent{font-weight:800;letter-spacing:0.08em;fill:#1d4ed8}
+.th{font-weight:700;letter-spacing:0.06em;fill:#4b5563}
+.rule{stroke:#e5e7eb;stroke-width:1}
+.dot{fill:#1d4ed8}
+.num{fill:#1d4ed8}
+.num-t{font-weight:800;fill:#ffffff}
+.pill-accent{fill:#eff6ff;stroke:#dbe7fe}
+.pill-teal{fill:#f0fdfa;stroke:#ccfbf1}
+.pill-amber{fill:#fffbeb;stroke:#fde68a}
+.pill-neutral{fill:#f0f2f6;stroke:#e5e7eb}
+.pt-accent{fill:#1d4ed8;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.pt-teal{fill:#0f766e;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.pt-amber{fill:#b45309;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.pt-neutral{fill:#111827;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.soft-accent{fill:#eff6ff;stroke:#dbe7fe}
+.soft-teal{fill:#f0fdfa;stroke:#ccfbf1}
+.bar-accent{fill:#1d4ed8}
+.bar-teal{fill:#0f766e}
+.chip{fill:#ffffff;stroke:#e5e7eb;stroke-width:1.5;animation:hi 5.6s ease infinite}
+.wire{stroke:#e5e7eb;stroke-width:2;stroke-linecap:round}
+.head{fill:none;stroke:#4b5563;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.signal{stroke:#1d4ed8;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:10 60;opacity:0;animation:flow 5.6s linear infinite}
+@keyframes hi{0%,100.0%,100%{fill:#ffffff;stroke:#e5e7eb}15.0%,75.0%{fill:#eff6ff;stroke:#1d4ed8}}
+@keyframes flow{0%{stroke-dashoffset:10;opacity:1}50.0%{stroke-dashoffset:-60;opacity:1}50.1%,100%{opacity:0}}
+@media (prefers-color-scheme: dark){
+.canvas{fill:#0d1117;stroke:#30363d}
+.card{fill:#161b22;stroke:#30363d}
+.inset{fill:#1f2630}
+.t{fill:#e6edf3}
+.m{fill:#9ba5b1}
+.b{font-weight:700;fill:#e6edf3}
+.c{font-size:0.92em;fill:#6ea8fe}
+.kicker{font-weight:800;letter-spacing:0.08em;fill:#2dd4bf}
+.label-accent{font-weight:800;letter-spacing:0.08em;fill:#6ea8fe}
+.th{font-weight:700;letter-spacing:0.06em;fill:#9ba5b1}
+.rule{stroke:#30363d;stroke-width:1}
+.dot{fill:#6ea8fe}
+.num{fill:#6ea8fe}
+.num-t{font-weight:800;fill:#0d1117}
+.pill-accent{fill:#152238;stroke:#1f3a68}
+.pill-teal{fill:#0f2a28;stroke:#134e48}
+.pill-amber{fill:#2b2112;stroke:#5c4214}
+.pill-neutral{fill:#1f2630;stroke:#30363d}
+.pt-accent{fill:#6ea8fe;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.pt-teal{fill:#2dd4bf;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.pt-amber{fill:#f0b45a;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.pt-neutral{fill:#e6edf3;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.soft-accent{fill:#152238;stroke:#1f3a68}
+.soft-teal{fill:#0f2a28;stroke:#134e48}
+.bar-accent{fill:#6ea8fe}
+.bar-teal{fill:#2dd4bf}
+.chip{fill:#161b22;stroke:#30363d;stroke-width:1.5;animation:hi 5.6s ease infinite}
+.wire{stroke:#30363d;stroke-width:2;stroke-linecap:round}
+.head{fill:none;stroke:#9ba5b1;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.signal{stroke:#6ea8fe;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:10 60;opacity:0;animation:flow 5.6s linear infinite}
+@keyframes hi{0%,100.0%,100%{fill:#161b22;stroke:#30363d}15.0%,75.0%{fill:#152238;stroke:#6ea8fe}}
+}
+@media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}
+</style>
+<rect x="0.5" y="0.5" width="879" height="380" rx="12" class="canvas"/>
+<rect x="20.0" y="20.0" width="840.0" height="341.5" rx="12" class="card"/>
+<circle cx="57.0" cy="57.0" r="15" class="num"/>
+<text x="57.0" y="61.5" class="num-t mid" font-size="13">3</text>
+<text x="82.0" y="64.2" class="t" font-size="18"><tspan class="b">Templates</tspan></text>
+<rect x="766.8" y="45.0" width="71.2" height="24.0" rx="12.0" class="pill-teal"/>
+<text x="776.8" y="60.5" class="pt-teal mono" font-size="12">assets/</text>
+<rect x="42.0" y="86.0" width="83.1" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="52.0" y="101.0" class="pt-neutral mono" font-size="11.5">mise.toml</text>
+<rect x="133.1" y="86.0" width="62.1" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="143.1" y="101.0" class="pt-neutral mono" font-size="11.5">ci.yml</text>
+<rect x="203.2" y="86.0" width="90.1" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="213.2" y="101.0" class="pt-neutral mono" font-size="11.5">biome.json</text>
+<rect x="301.4" y="86.0" width="174.3" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="311.4" y="101.0" class="pt-neutral mono" font-size="11.5">dependency-cruiser.cjs</text>
+<rect x="483.7" y="86.0" width="83.1" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="493.7" y="101.0" class="pt-neutral mono" font-size="11.5">ruff.toml</text>
+<rect x="574.8" y="86.0" width="83.1" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="584.8" y="101.0" class="pt-neutral mono" font-size="11.5">tach.toml</text>
+<rect x="666.0" y="86.0" width="146.3" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="676.0" y="101.0" class="pt-neutral mono" font-size="11.5">AGENTS.cellular.md</text>
+<rect x="42.0" y="125.5" width="257.3" height="214.0" rx="8" class="inset"/>
+<text x="56.0" y="148.5" class="label-accent" font-size="10.5">WHAT IT DOES</text>
+<text x="56.0" y="171.2" class="t m" font-size="13">Starter configs the wire step adapts</text>
+<text x="56.0" y="190.7" class="t m" font-size="13">into the target repo: task runner, CI,</text>
+<text x="56.0" y="210.2" class="t m" font-size="13">linters, boundary rules and an agent</text>
+<text x="56.0" y="229.7" class="t m" font-size="13">guide for cellular repos.</text>
+<rect x="311.3" y="125.5" width="257.3" height="214.0" rx="8" class="inset"/>
+<text x="325.3" y="148.5" class="label-accent" font-size="10.5">HOW IT WORKS</text>
+<circle cx="328.3" cy="166.0" r="2.2" class="dot"/>
+<text x="337.3" y="171.2" class="t m" font-size="13"><tspan class="c">assets/js-ts/</tspan> holds</text>
+<text x="337.3" y="190.7" class="t m" font-size="13"><tspan class="c">biome.json</tspan> and</text>
+<text x="337.3" y="210.2" class="t m" font-size="13"><tspan class="c">dependency-cruiser.cjs</tspan>.</text>
+<circle cx="328.3" cy="230.5" r="2.2" class="dot"/>
+<text x="337.3" y="235.7" class="t m" font-size="13"><tspan class="c">assets/python/</tspan> holds</text>
+<text x="337.3" y="255.2" class="t m" font-size="13"><tspan class="c">ruff.toml</tspan> and <tspan class="c">tach.toml</tspan>.</text>
+<circle cx="328.3" cy="275.5" r="2.2" class="dot"/>
+<text x="337.3" y="280.6" class="t m" font-size="13"><tspan class="c">AGENTS.cellular.md</tspan> states the</text>
+<text x="337.3" y="300.1" class="t m" font-size="13">one-way DAG, filename grammar</text>
+<text x="337.3" y="319.6" class="t m" font-size="13">and required agent workflow.</text>
+<rect x="580.7" y="125.5" width="257.3" height="214.0" rx="8" class="inset"/>
+<text x="594.7" y="148.5" class="label-accent" font-size="10.5">WHY IT MATTERS</text>
+<text x="594.7" y="171.2" class="t m" font-size="13">Fixes reuse standard ecosystem tools</text>
+<text x="594.7" y="190.7" class="t m" font-size="13">instead of bespoke scripts, so the</text>
+<text x="594.7" y="210.2" class="t m" font-size="13">target repo keeps working without</text>
+<text x="594.7" y="229.7" class="t m" font-size="13">this skill.</text>
+</svg>

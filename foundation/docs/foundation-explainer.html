@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Foundation Skill 101 — Stack, Architecture, and Guardrails</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-alt: #f0f2f6;
+      --ink: #111827;
+      --ink-muted: #4b5563;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --teal: #0f766e;
+      --teal-soft: #f0fdfa;
+      --border: #e5e7eb;
+      --code-bg: #f3f4f6;
+      --radius: 12px;
+      --shadow: 0 2px 12px rgba(17, 24, 39, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.86em;
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #1f2937;
+    }
+
+    /* Header */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 5px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 36px 36px 32px;
+      box-shadow: var(--shadow);
+      margin-bottom: 36px;
+    }
+
+    .course-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: clamp(1.85rem, 3.5vw, 2.5rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .lead {
+      font-size: 1.08rem;
+      color: var(--ink-muted);
+      max-width: 780px;
+    }
+
+    .key-terms {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .term {
+      background: var(--surface-alt);
+      padding: 14px 16px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+
+    .term strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
+
+    .term span {
+      color: var(--ink-muted);
+    }
+
+    /* Section headings */
+    section {
+      margin-bottom: 44px;
+    }
+
+    .section-kicker {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 4px;
+    }
+
+    h2 {
+      font-size: 1.55rem;
+      letter-spacing: -0.015em;
+      margin-bottom: 10px;
+    }
+
+    .section-intro {
+      color: var(--ink-muted);
+      font-size: 1rem;
+      max-width: 800px;
+      margin-bottom: 20px;
+    }
+
+    /* Workflow steps */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 16px;
+    }
+
+    .step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .step-num {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .step h3 {
+      font-size: 1.06rem;
+      margin-bottom: 8px;
+    }
+
+    .step p {
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+    }
+
+    /* Stack Modules (7 Convictions) */
+    .module-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .module {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .module-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .module-title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .module-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 0.92rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .module h3 {
+      font-size: 1.22rem;
+    }
+
+    .conviction-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      color: var(--teal);
+      background: var(--teal-soft);
+      border: 1px solid #ccfbf1;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .tools-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .tool-pill {
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .whw-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .whw-box {
+      background: var(--surface-alt);
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .whw-label {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .whw-box p,
+    .whw-box ul {
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+    }
+
+    .whw-box ul {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Summary table */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Rules box */
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .rule-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .rule-card h3 {
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+
+    .rule-card p {
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+    }
+
+    footer {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 640px) {
+      .hero, .module {
+        padding: 22px 18px;
+      }
+      .container {
+        padding: 24px 14px 60px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <!-- HEADER -->
+    <header class="hero">
+      <span class="course-tag">Software Engineering 101</span>
+      <h1>The "Foundation" Skill: Stack, Tools, and Guardrails</h1>
+      <p class="lead">
+        <strong>Foundation</strong> is an automated auditing and setup skill for software repositories. It inspects a project against seven engineering standards ("convictions"), configures standard open-source tools to enforce them, and ensures that both human developers and AI coding agents work within clear, automated rules.
+      </p>
+
+      <div class="key-terms">
+        <div class="term">
+          <strong>What does "Deterministic" mean?</strong>
+          <span>Running the same check on the same code always produces the exact same pass/fail result—no guesswork or subjective opinion.</span>
+        </div>
+        <div class="term">
+          <strong>What does "Stateless" mean?</strong>
+          <span>Rules are verified directly from the current files and configurations in the repository, rather than relying on manually updated spreadsheets or human memory.</span>
+        </div>
+        <div class="term">
+          <strong>What is a "Cellular" layout?</strong>
+          <span>A way of organizing code where each feature lives in its own self-contained folder ("cell") with one public entry file and strict rules on what it can import.</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- WORKFLOW -->
+    <section>
+      <div class="section-kicker">Part 1 — The Process</div>
+      <h2>How Foundation Works (4-Step Workflow)</h2>
+      <p class="section-intro">
+        Foundation never modifies a repository without permission. It follows a strict four-step sequence using two built-in Python scripts (<code>scripts/check_convictions.py</code> and <code>scripts/topology.py</code>) and starter templates in <code>assets/</code>.
+      </p>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">Step 1</div>
+          <h3>Audit</h3>
+          <p>
+            Runs <code>check_convictions.py --root . --json</code> and reads <code>.agents/foundation.json</code> if present. This step is read-only and never executes the project's own code.
+          </p>
+        </div>
+        <div class="step">
+          <div class="step-num">Step 2</div>
+          <h3>Propose &amp; Agree</h3>
+          <p>
+            Lists every failing check grouped by impact and proposes the smallest fix using tools the project already uses. The user approves which fixes to apply and which rules (if any) are Not Applicable (<code>na</code>).
+          </p>
+        </div>
+        <div class="step">
+          <div class="step-num">Step 3</div>
+          <h3>Wire</h3>
+          <p>
+            Applies only approved configurations using templates from <code>assets/</code>, records settings in <code>.agents/foundation.json</code>, and runs <code>topology.py --write</code> to generate repository maps if the project uses a cellular layout.
+          </p>
+        </div>
+        <div class="step">
+          <div class="step-num">Step 4</div>
+          <h3>Verify</h3>
+          <p>
+            Re-runs <code>check_convictions.py</code> and approved repository commands (such as <code>mise run check</code>), then reports exactly what passed and what remains unresolved.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- THE 7 STACK MODULES -->
+    <section>
+      <div class="section-kicker">Part 2 — The Stack</div>
+      <h2>Each Piece of the Stack: What, How, and Why</h2>
+      <p class="section-intro">
+        Below are the seven areas Foundation checks for and sets up, along with the specific tools and files used for each.
+      </p>
+
+      <div class="module-list">
+        <!-- 1. Runtime Parity -->
+        <article class="module">
+          <div class="module-header">
+            <div class="module-title-group">
+              <span class="module-num">1</span>
+              <h3>Runtime Parity &amp; Task Runner</h3>
+            </div>
+            <span class="conviction-id">runtime-parity</span>
+          </div>
+
+          <div class="tools-row">
+            <span class="tool-pill"><code>mise.toml</code> / <code>.mise.toml</code></span>
+            <span class="tool-pill"><code>mise.lock</code></span>
+            <span class="tool-pill">CI Workflow (<code>.github/workflows/ci.yml</code>)</span>
+          </div>
+
+          <div class="whw-grid">
+            <div class="whw-box">
+              <div class="whw-label">What it does</div>
+              <p>
+                <strong>mise</strong> is a tool that installs exact versions of programming languages (like Python or Node.js) and runs standardized project commands (<code>setup</code>, <code>lint</code>, <code>test</code>, <code>check</code>). <strong>CI</strong> (Continuous Integration) is the automated server that runs those same commands whenever code is pushed.
+              </p>
+            </div>
+            <div class="whw-box">
+              <div class="whw-label">How it's checked &amp; set up</div>
+              <ul>
+                <li>Verifies <code>mise.toml</code> pins exact tool versions under <code>[tools]</code> (never <code>latest</code>) and sets <code>lockfile = true</code> under <code>[settings]</code>.</li>
+                <li>Requires a committed <code>mise.lock</code> file.</li>
+                <li>Checks that <code>setup</code>, <code>lint</code>, <code>test</code>, and <code>check</code> tasks run real commands (not placeholders like <code>echo</code>).</li>
+                <li>Verifies CI workflows invoke <code>mise run check</code> (or both <code>mise run lint</code> and <code>mise run test</code>).</li>
+              </ul>
+            </div>
+            <div class="whw-box">
+              <div class="whw-label">Why it matters</div>
+              <p>
+                Without pinned versions and a shared task runner, code can pass on one person's laptop and fail on a teammate's machine or in production. Running the exact same <code>mise run check</code> command locally and in CI eliminates environment drift.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- 2. Hexagonal Boundaries -->
+        <article class="module">
+          <div class="module-header">
+            <div class="module-title-group">
+              <span class="module-num">2</span>
+              <h3>Architectural &amp; Import Boundaries</h3>
+            </div>
+            <span class="conviction-id">hexagonal-boundaries</span>
+          </div>
+
+          <div class="tools-row">
+            <span class="tool-pill">JS/TS: <code>dependency-cruiser</code> (<code>.dependency-cruiser.cjs</code>)</span>
+            <span class="tool-pill">Python: <code>tach</code> (<code>tach.toml</code>)</span>
+            <span class="tool-pill">Python: <code>import-linter</code> (<code>.importlinter</code>)</span>
+            <span class="tool-pill">Import tests (<code>tests/test_imports.py</code>)</span>
+          </div>
+
+          <div class="whw-grid">
+            <div class="whw-box">
+              <div class="whw-label">What it does</div>
+              <p>
+                Enforces a one-way dependency architecture: <code>shell &rarr; flows &rarr; cells &rarr; kernel/contracts</code>. Feature cells cannot import from one another directly; they can only expose a single public entry file (a "barrel" like <code>index.ts</code> or <code>__init__.py</code>) and communicate through shared <code>contracts</code>.
+              </p>
+            </div>
+            <div class="whw-box">
+              <div class="whw-label">How it's checked &amp; set up</div>
+              <ul>
+                <li>Detects a boundary config for the project's language (using templates in <code>assets/js-ts/dependency-cruiser.cjs</code> or <code>assets/python/tach.toml</code>).</li>
+                <li>Verifies the boundary tool is actively wired into <code>mise run arch</code>, <code>mise run check</code>, or <code>mise run test</code> so it runs automatically.</li>
+              </ul>
+            </div>
+            <div class="whw-box">
+              <div class="whw-label">Why it matters</div>
+              <p>
+                When modules freely import from each other, a small change in one feature can cause unexpected failures across the entire application. Enforcing one-way boundaries keeps features isolated, easier to test, and safe to modify independently.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3. Topology Budgets -->
+        <article class="module">
+          <div class="module-header">
+            <div class="module-title-group">
+              <span class="module-num">3</span>
+              <h3>Code Size &amp; Structure Budgets</h3>
+            </div>
+            <span class="conviction-id">topology-budgets</span>
+          </div>
+
+          <div class="tools-row">
+            <span class="tool-pill"><code>scripts/topology.py</code></span>
+            <span class="tool-pill"><code>.agents/foundation.json</code></span>
+            <span class="tool-pill">Filename Grammar</span>
+          </div>
+
+          <div class="whw-grid">
+            <div class="whw-box">
+              <div class="whw-label">What it does</div>
+              <p>
+                <code>scripts/topology.py</code> measures file sizes and directory structure. It enforces a maximum of 400 lines of code (LoC) per non-test file. In cellular layouts, it also checks directory branching (<code>&le; 15</code> direct children), cell size budgets (<code>&le; 10,000</code> LoC and <code>&le; 65,000</code> tokens), public barrels, and filename conventions (<code>*.internal.*</code>, <code>*.seam.test.*</code>, <code>*.fixture.*</code>).
+              </p>
+            </div>
+            <div class="whw-box">
+              <div class="whw-label">How it's checked &amp; set up</div>
+              <ul>
+                <li><code>check_convictions.py</code> runs <code>topology.py</code> in-process and verifies that cellular repos wire <code>topology.py</code> into <code>arch</code> or <code>check</code>.</li>
+                <li>For older ("brownfield") codebases, <code>.agents/foundation.json</code> can quarantine legacy code under a <code>legacy_root</code> with a <code>max_legacy_loc</code> ceiling while forbidding new cells from importing it.</li>
+              </ul>
+            </div>
+            <div class="whw-box">
+              <div class="whw-label">Why it matters</div>
+              <p>
+                Files that grow to thousands of lines are hard for humans to review and consume too much of an AI assistant's context window. Size budgets force code to stay modular, and brownfield ratchets let legacy projects adopt clean rules gradually.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- 4. Derived Maps -->
+        <article class="module">
+          <div class="module-header">
+            <div class="module-title-group">
+              <span class="module-num">4</span>
+              <h3>Machine-Generated Repository Maps</h3>
+            </div>
+            <span class="conviction-id">derived-maps</span>
+          </div>
+
+          <div class="tools-row">
+            <span class="tool-pill"><code>.agents/maps/root.map.json</code></span>
+            <span class="tool-pill"><code>cell.map.json</code></span>
+            <span class="tool-pill"><code>mise run maps:write</code></span>
+            <span class="tool-pill"><code>repo.map/1</code></span>
+          </div>
+
+          <div class="whw-grid">
+            <div class="whw-box">
+              <div class="whw-label">What it does</div>
+              <p>
+                Generates structured JSON index files (<code>repo.map/1</code> format) that list the project's top-level cells (<code>root.map.json</code>) and each cell's files and public exports (<code>cell.map.json</code>). Applies to cellular repositories.
+              </p>
+            </div>
+            <div class="whw-box">
+              <div class="whw-label">How it's checked &amp; set up</div>
+              <ul>
+                <li><code>python3 scripts/topology.py --write</code> generates the map files atomically.</li>
+                <li><code>mise.toml</code> must define a <code>maps:write</code> task to regenerate them.</li>
+                <li><code>topology.py</code> checks in CI that committed map files match the current code and are not stale.</li>
+              </ul>
+            </div>
+            <div class="whw-box">
+              <div class="whw-label">Why it matters</div>
+              <p>
+                Manually written architecture docs quickly become outdated. Compiler-derived maps stay accurate automatically and allow AI coding agents to locate the exact files they need by reading two small JSON indexes instead of scanning the entire codebase.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- 5. Static Hygiene -->
+        <article class="module">
+          <div class="module-header">
+            <div class="module-title-group">
+              <span class="module-num">5</span>
+              <h3>Formatters, Linters, Type-Checkers &amp; Dead-Code Tools</h3>
+            </div>
+            <span class="conviction-id">static-hygiene</span>
+          </div>
+
+          <div class="tools-row">
+            <span class="tool-pill">JS/TS: <code>biome</code> (<code>biome.json</code>)</span>
+            <span class="tool-pill">TS: <code>tsc --noEmit</code></span>
+            <span class="tool-pill">TS: <code>knip</code></span>
+            <span class="tool-pill">Python: <code>ruff</code> (<code>ruff.toml</code>)</span>
+            <span class="tool-pill">Also recognized: <code>eslint</code>, <code>oxlint</code>, <code>clippy</code>, <code>golangci-lint</code></span>
+          </div>
+
+          <div class="whw-grid">
+            <div class="whw-box">
+              <div class="whw-label">What it does</div>
+              <p>
+                Checks code quality without running the program: <strong>formatters/linters</strong> (<code>biome</code> for JS/TS, <code>ruff</code> for Python) enforce consistent style and catch common bugs; <code>tsc --noEmit</code> checks TypeScript types; <code>knip</code> finds unused files, exports, and dependencies.
+              </p>
+            </div>
+            <div class="whw-box">
+              <div class="whw-label">How it's checked &amp; set up</div>
+              <ul>
+                <li>Templates in <code>assets/js-ts/biome.json</code> and <code>assets/python/ruff.toml</code> provide fast default configurations.</li>
+                <li><code>check_convictions.py</code> verifies a recognized linter is wired into <code>lint</code>/<code>check</code>/<code>test</code>.</li>
+                <li>If <code>tsconfig.json</code> exists, it also requires both <code>tsc</code> and <code>knip</code> in <code>check</code>/<code>build</code>/<code>lint</code>.</li>
+              </ul>
+            </div>
+            <div class="whw-box">
+              <div class="whw-label">Why it matters</div>
+              <p>
+                Automated static checks catch syntax errors, type mismatches, formatting disputes, and leftover dead code in seconds—before human code review or runtime testing.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- 6. Secrets Hygiene -->
+        <article class="module">
+          <div class="module-header">
+            <div class="module-title-group">
+              <span class="module-num">6</span>
+              <h3>Secret &amp; Credential Protection</h3>
+            </div>
+            <span class="conviction-id">secrets-hygiene</span>
+          </div>
+
+          <div class="tools-row">
+            <span class="tool-pill"><code>.gitignore</code> (<code>.env*</code>)</span>
+            <span class="tool-pill"><code>gitleaks</code> / <code>gitleaks-action</code></span>
+            <span class="tool-pill">Also recognized: <code>trufflehog</code>, <code>detect-secrets</code></span>
+          </div>
+
+          <div class="whw-grid">
+            <div class="whw-box">
+              <div class="whw-label">What it does</div>
+              <p>
+                Prevents passwords, API keys, and private credentials from being committed to Git version history, and scans file contents for accidentally hardcoded secrets.
+              </p>
+            </div>
+            <div class="whw-box">
+              <div class="whw-label">How it's checked &amp; set up</div>
+              <ul>
+                <li>Verifies <code>.gitignore</code> ignores <code>.env*</code> files.</li>
+                <li>Confirms zero <code>.env</code> files or <code>.agents/artifacts/</code> files are currently tracked by Git.</li>
+                <li>Verifies a content-level secret scanner (such as <code>gitleaks</code>) is wired into <code>mise</code> tasks (<code>secrets</code>/<code>check</code>) or CI workflows.</li>
+              </ul>
+            </div>
+            <div class="whw-box">
+              <div class="whw-label">Why it matters</div>
+              <p>
+                Once a secret is committed to Git history, anyone with access to the repository can extract it. Automated ignoring plus content-level scanning catches leaks before they leave a developer's machine or pass CI.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- 7. Tamper Resistance -->
+        <article class="module">
+          <div class="module-header">
+            <div class="module-title-group">
+              <span class="module-num">7</span>
+              <h3>Configuration &amp; Guardrail Protection</h3>
+            </div>
+            <span class="conviction-id">tamper-resistance</span>
+          </div>
+
+          <div class="tools-row">
+            <span class="tool-pill"><code>mise run guard</code> / <code>ci-guard</code></span>
+            <span class="tool-pill"><code>.github/CODEOWNERS</code> / <code>CODEOWNERS</code></span>
+          </div>
+
+          <div class="whw-grid">
+            <div class="whw-box">
+              <div class="whw-label">What it does</div>
+              <p>
+                Protects critical guardrail files—such as <code>mise.toml</code>, <code>dependency-cruiser</code>, <code>tach.toml</code>, <code>ruff.toml</code>, <code>biome.json</code>, <code>topology.py</code>, and <code>.github/workflows</code>—from unapproved edits.
+              </p>
+            </div>
+            <div class="whw-box">
+              <div class="whw-label">How it's checked &amp; set up</div>
+              <ul>
+                <li>Requires either a real <code>guard</code> task in <code>mise.toml</code> invoked in CI (<code>mise run guard</code> / <code>ci-guard</code> diff gate), or a <code>CODEOWNERS</code> file covering protected config paths.</li>
+                <li>Verifies there are no tracked gate-bypass artifacts in the repository.</li>
+              </ul>
+            </div>
+            <div class="whw-box">
+              <div class="whw-label">Why it matters</div>
+              <p>
+                When an AI coding agent or a rushed contributor hits a failing linter or boundary check, they might be tempted to weaken the rule file to make the check pass. Tamper resistance ensures rule changes require explicit review.
+              </p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- QUICK REFERENCE TABLE -->
+    <section>
+      <div class="section-kicker">Part 3 — Quick Reference</div>
+      <h2>Stack Summary by Language &amp; Purpose</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Layer / Purpose</th>
+              <th>Tool / File</th>
+              <th>Primary Role</th>
+              <th>Where It Runs</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Runtimes &amp; Tasks</td>
+              <td><code>mise.toml</code> + <code>mise.lock</code></td>
+              <td>Pins tool versions and defines <code>setup</code>, <code>lint</code>, <code>test</code>, <code>check</code></td>
+              <td>Local &amp; CI (<code>mise run check</code>)</td>
+            </tr>
+            <tr>
+              <td>JS/TS Boundaries</td>
+              <td><code>dependency-cruiser</code></td>
+              <td>Blocks cross-cell and circular imports</td>
+              <td><code>mise run arch</code> / <code>check</code></td>
+            </tr>
+            <tr>
+              <td>Python Boundaries</td>
+              <td><code>tach</code> / <code>import-linter</code> / <code>test_imports.py</code></td>
+              <td>Enforces module layering and public interfaces</td>
+              <td><code>mise run arch</code> / <code>check</code> / <code>test</code></td>
+            </tr>
+            <tr>
+              <td>Size &amp; Maps</td>
+              <td><code>scripts/topology.py</code> + <code>.agents/maps/*.json</code></td>
+              <td>Enforces LoC/token budgets and generates <code>repo.map/1</code></td>
+              <td><code>maps:write</code> &amp; CI freshness check</td>
+            </tr>
+            <tr>
+              <td>JS/TS Hygiene</td>
+              <td><code>biome</code>, <code>tsc --noEmit</code>, <code>knip</code></td>
+              <td>Formatting, linting, type-checking, dead-code removal</td>
+              <td><code>mise run lint</code> / <code>check</code></td>
+            </tr>
+            <tr>
+              <td>Python Hygiene</td>
+              <td><code>ruff</code></td>
+              <td>Fast linting and formatting</td>
+              <td><code>mise run lint</code> / <code>check</code></td>
+            </tr>
+            <tr>
+              <td>Secrets Scanning</td>
+              <td><code>.gitignore</code> + <code>gitleaks</code></td>
+              <td>Excludes <code>.env*</code> and scans file contents for keys</td>
+              <td><code>mise run secrets</code> / CI</td>
+            </tr>
+            <tr>
+              <td>Tamper Resistance</td>
+              <td><code>ci-guard</code> / <code>CODEOWNERS</code></td>
+              <td>Protects boundary, linter, and CI configs from silent edits</td>
+              <td>CI pull-request gates</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CORE RULES -->
+    <section>
+      <div class="section-kicker">Part 4 — Operating Rules</div>
+      <h2>Design Principles of the Skill</h2>
+      <div class="rules-grid">
+        <div class="rule-card">
+          <h3>Binary Evidence, Not Presence</h3>
+          <p>
+            Having a config file or a placeholder command does not pass a check. Every tool must be actively wired into <code>mise</code> tasks or CI workflows.
+          </p>
+        </div>
+        <div class="rule-card">
+          <h3>Stateless Over Hand-Maintained</h3>
+          <p>
+            Prefers compiler-derived maps, static import rules, and automated scanners over manual inventories or waiver spreadsheets.
+          </p>
+        </div>
+        <div class="rule-card">
+          <h3>Brownfield Ratchet</h3>
+          <p>
+            Existing messy code can be isolated under one <code>legacy_root</code> with a <code>max_legacy_loc</code> cap, preventing new cells from depending on legacy code.
+          </p>
+        </div>
+        <div class="rule-card">
+          <h3>Sandbox Safety</h3>
+          <p>
+            Inspection scripts never execute unread repository scripts or installers, and the skill never deploys, provisions paid infrastructure, or touches production.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Foundation Skill 101 Reference • Derived from <code>SKILL.md</code>, <code>README.md</code>, <code>scripts/check_convictions.py</code>, and <code>scripts/topology.py</code>.
+    </footer>
+  </main>
+</body>
+</html>
