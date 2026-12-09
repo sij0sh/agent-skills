@@ -217,8 +217,8 @@ def check_topology_budgets(root: Path, mise: dict[str, Any], pkg: dict[str, str]
                 errs.append(f'File ceiling exceeded: {rel} has {loc} LoC (max {cfg["max_file_loc"]}).')
         return errs
     wired = ' && '.join(effective_task(n, mise['tasks'], pkg) for n in ('arch', 'check')).lower()
-    if 'topology.py' not in wired and 'repo-topo' not in wired:
-        errs.append('Cellular layout detected, but `topology.py` (or `repo-topo`) is not wired into `arch` or `check`.')
+    if 'topology.py' not in wired:
+        errs.append('Cellular layout detected, but `topology.py` is not wired into `arch` or `check`.')
     return errs
 
 

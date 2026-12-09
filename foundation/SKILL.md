@@ -1,6 +1,6 @@
 ---
 name: foundation
-description: Audit, plan, and bootstrap a repository's project foundation (toolchain versions, local services, CI, dependency updates, migrations, IaC, ADRs, architecture docs, secrets, onboarding) for greenfield or brownfield projects.
+description: Audit and wire deterministic, stateless guardrails (runtime parity, hexagonal boundaries, topology budgets, derived maps, static hygiene, secrets hygiene, tamper resistance) for greenfield or brownfield repositories.
 disable-model-invocation: true
 ---
 
