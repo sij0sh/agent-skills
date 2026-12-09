@@ -1,8 +1,0 @@
-.agents/artifacts/
-mise.local.toml
-.env
-.env.*
-!.env.example
-__pycache__/
-*.pyc
-.ruff_cache/

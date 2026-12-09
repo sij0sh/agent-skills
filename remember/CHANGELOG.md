@@ -2,6 +2,10 @@
 
 One entry per release. A release bumps `VERSION` and adds one entry here.
 
+## [0.5.46] - 2026-12-09
+
+- Per-skill `mise`, `ruff`, CI, CODEOWNERS, foundation record moved to monorepo root.
+
 ## [0.5.45] - unreleased
 
 Module boundary pass, tooling and docs refresh. Entry points are unchanged; this is an internal split plus repository plumbing.

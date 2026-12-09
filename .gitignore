@@ -1,1 +1,25 @@
 .agents/artifacts/
+mise.local.toml
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+node_modules/
+dist/
+build/
+coverage/
+*.log
+.DS_Store
+state/
+# per-skill agent scratch (was in per-skill .gitignore files)
+**/.agents/artifacts/
+/foundation/.agents/
+/readme/.agents/
+/remember/.agents/
+.import_linter_cache/
+.mypy_cache/
+*.egg-info/

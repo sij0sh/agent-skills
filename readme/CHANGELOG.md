@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.5 - 2026-12-09
+
+- Split `svgcards.py` into `svgtext.py`, `svgblocks.py`, `svgvalidate.py` (400 LoC budget); per-skill tooling moved to monorepo root.
+
 ## 0.1.4 - 2026-12-09
 
 - Images emitted as `<a><img ...></a>` so GitHub no longer opens the raw SVG on click; lint checks `<img src>` targets.

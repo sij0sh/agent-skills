@@ -1,4 +1,4 @@
-target-version = "py311"
+target-version = "py39"
 line-length = 120
 extend-exclude = [".agents"]
 
@@ -8,3 +8,4 @@ select = ["E4", "E7", "E9", "F"]
 [lint.per-file-ignores]
 # Fixture-heavy tests keep imports after sys.path edits and compact one-line fixtures.
 "tests/*" = ["E402", "E701", "E702", "E731", "E741"]
+"*/tests/*" = ["E402", "E701", "E702", "E731", "E741"]

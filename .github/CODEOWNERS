@@ -5,4 +5,6 @@
 /.github/workflows/ @sij0sh
 /.github/CODEOWNERS @sij0sh
 /tests/test_imports.py @sij0sh
+/foundation/scripts/topology.py @sij0sh
+/foundation/scripts/check_convictions.py @sij0sh
 /.agents/foundation.json @sij0sh

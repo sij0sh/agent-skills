@@ -1,0 +1,29 @@
+# Pin exact runtimes; never "latest". Commit mise.lock. Local overrides go in mise.local.toml.
+[tools]
+python = "3.14"
+ruff = "0.17"
+gitleaks = "8.24"
+
+[settings]
+lockfile = true
+
+[tasks.setup]
+run = "mise install"
+
+[tasks.arch]
+run = "python3 -m unittest tests/test_imports.py foundation/tests/test_imports.py remember/tests/test_imports.py -v"
+
+[tasks.lint]
+run = "ruff check ."
+
+[tasks.test]
+run = "python3 -m unittest discover -s tests -v && python3 -m unittest discover -s foundation/tests -v && python3 -m unittest discover -s readme/tests -v && python3 -m unittest discover -s remember/tests -v"
+
+[tasks.secrets]
+run = "gitleaks detect --no-banner --redact"
+
+[tasks.convictions]
+run = "python3 foundation/scripts/check_convictions.py --root ."
+
+[tasks.check]
+depends = ["arch", "lint", "test", "secrets", "convictions"]
