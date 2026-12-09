@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 487" width="100%" role="img" aria-labelledby="t d">
+<title id="t">Design principles</title>
+<desc id="d">Rules the checks enforce or the step instructions require.
+
+- Never invent a command (verbatim): Install, first use and removal commands come from the repo and must appear in the README word for word. Commands that could not be run are marked untested.
+- Generated means untouched (single source): Cards and body.md are never edited by hand. Change the brief and render again; the render and verify checks fail on drift.
+- ASCII only (ascii): Brief, README and SVG text use straight quotes and plain dashes. Non-ASCII characters are listed and refused.
+- No dependencies (stdlib): Both scripts use the Python 3.9+ standard library only. Nothing to install beyond Python.
+
+ Script owns the state: the agent edits the brief; only done moves the workflow forward.</desc>
+<style>
+svg{--bg:#f6f7f9;--surface:#ffffff;--inset:#f0f2f6;--border:#e5e7eb;--ink:#111827;--muted:#4b5563;--accent:#1d4ed8;--accent-soft:#eff6ff;--accent-border:#dbe7fe;--teal:#0f766e;--teal-soft:#f0fdfa;--teal-border:#ccfbf1;--amber:#b45309;--amber-soft:#fffbeb;--amber-border:#fde68a;--on-accent:#ffffff}
+@media (prefers-color-scheme: dark){svg{--bg:#0d1117;--surface:#161b22;--inset:#1f2630;--border:#30363d;--ink:#e6edf3;--muted:#9ba5b1;--accent:#6ea8fe;--accent-soft:#152238;--accent-border:#1f3a68;--teal:#2dd4bf;--teal-soft:#0f2a28;--teal-border:#134e48;--amber:#f0b45a;--amber-soft:#2b2112;--amber-border:#5c4214;--on-accent:#0d1117}}
+.canvas{fill:var(--bg);stroke:var(--border)}
+.card{fill:var(--surface);stroke:var(--border)}
+.inset{fill:var(--inset)}
+.t,.th,.kicker,.label-accent,.num-t{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.t{fill:var(--ink)}
+.m{fill:var(--muted)}
+.h1{letter-spacing:-0.02em}
+.b{font-weight:700;fill:var(--ink)}
+.c,.mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.c{font-size:0.92em;fill:var(--accent)}
+.mid{text-anchor:middle}
+.up{letter-spacing:0.05em;font-weight:700}
+.kicker{font-weight:800;letter-spacing:0.08em;fill:var(--teal)}
+.label-accent{font-weight:800;letter-spacing:0.08em;fill:var(--accent)}
+.th{font-weight:700;letter-spacing:0.06em;fill:var(--muted)}
+.rule{stroke:var(--border);stroke-width:1}
+.dot{fill:var(--accent)}
+.num{fill:var(--accent)}
+.num-t{font-weight:800;fill:var(--on-accent)}
+.pill-accent{fill:var(--accent-soft);stroke:var(--accent-border)}
+.pill-teal{fill:var(--teal-soft);stroke:var(--teal-border)}
+.pill-amber{fill:var(--amber-soft);stroke:var(--amber-border)}
+.pill-neutral{fill:var(--inset);stroke:var(--border)}
+.pt-accent{fill:var(--accent);font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.pt-teal{fill:var(--teal);font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.pt-amber{fill:var(--amber);font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.pt-neutral{fill:var(--ink);font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.soft-accent{fill:var(--accent-soft);stroke:var(--accent-border)}
+.soft-teal{fill:var(--teal-soft);stroke:var(--teal-border)}
+.bar-accent{fill:var(--accent)}
+.bar-teal{fill:var(--teal)}
+.chip{fill:var(--surface);stroke:var(--border);stroke-width:1.5;animation:hi 5.6s ease infinite}
+.wire{stroke:var(--border);stroke-width:2;stroke-linecap:round}
+.head{fill:none;stroke:var(--muted);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.signal{stroke:var(--accent);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:10 60;opacity:0;animation:flow 5.6s linear infinite}
+@keyframes hi{0%,100.0%,100%{fill:var(--surface);stroke:var(--border)}15.0%,75.0%{fill:var(--accent-soft);stroke:var(--accent)}}
+@keyframes flow{0%{stroke-dashoffset:10;opacity:1}50.0%{stroke-dashoffset:-60;opacity:1}50.1%,100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}
+</style>
+<rect x="0.5" y="0.5" width="879" height="486" rx="12" class="canvas"/>
+<text x="20.0" y="32.0" class="kicker" font-size="12">PART 5 - OPERATING RULES</text>
+<text x="20.0" y="59.8" class="t m" font-size="15">Rules the checks enforce or the step instructions require.</text>
+<rect x="20.0" y="82.5" width="413.0" height="158.6" rx="12" class="card"/>
+<rect x="38.0" y="100.5" width="73.7" height="23.0" rx="11.5" class="pill-amber"/>
+<text x="48.0" y="115.0" class="pt-amber mono" font-size="11">verbatim</text>
+<text x="38.0" y="150.3" class="t" font-size="16"><tspan class="b">Never invent a command</tspan></text>
+<text x="38.0" y="174.5" class="t m" font-size="13.5">Install, first use and removal commands come from the</text>
+<text x="38.0" y="195.4" class="t m" font-size="13.5">repo and must appear in the README word for word.</text>
+<text x="38.0" y="216.3" class="t m" font-size="13.5">Commands that could not be run are marked untested.</text>
+<rect x="447.0" y="82.5" width="413.0" height="158.6" rx="12" class="card"/>
+<rect x="465.0" y="100.5" width="107.2" height="23.0" rx="11.5" class="pill-amber"/>
+<text x="475.0" y="115.0" class="pt-amber mono" font-size="11">single source</text>
+<text x="465.0" y="150.3" class="t" font-size="16"><tspan class="b">Generated means untouched</tspan></text>
+<text x="465.0" y="174.5" class="t m" font-size="13.5">Cards and <tspan class="c">body.md</tspan> are never edited by hand. Change the</text>
+<text x="465.0" y="195.4" class="t m" font-size="13.5">brief and render again; the render and verify checks fail on</text>
+<text x="465.0" y="216.3" class="t m" font-size="13.5">drift.</text>
+<rect x="20.0" y="255.1" width="413.0" height="137.7" rx="12" class="card"/>
+<rect x="38.0" y="273.1" width="53.5" height="23.0" rx="11.5" class="pill-amber"/>
+<text x="48.0" y="287.6" class="pt-amber mono" font-size="11">ascii</text>
+<text x="38.0" y="322.9" class="t" font-size="16"><tspan class="b">ASCII only</tspan></text>
+<text x="38.0" y="347.1" class="t m" font-size="13.5">Brief, README and SVG text use straight quotes and plain</text>
+<text x="38.0" y="368.0" class="t m" font-size="13.5">dashes. Non-ASCII characters are listed and refused.</text>
+<rect x="447.0" y="255.1" width="413.0" height="137.7" rx="12" class="card"/>
+<rect x="465.0" y="273.1" width="60.3" height="23.0" rx="11.5" class="pill-amber"/>
+<text x="475.0" y="287.6" class="pt-amber mono" font-size="11">stdlib</text>
+<text x="465.0" y="322.9" class="t" font-size="16"><tspan class="b">No dependencies</tspan></text>
+<text x="465.0" y="347.1" class="t m" font-size="13.5">Both scripts use the Python 3.9+ standard library only.</text>
+<text x="465.0" y="368.0" class="t m" font-size="13.5">Nothing to install beyond Python.</text>
+<rect x="20.0" y="408.7" width="840.0" height="58.5" rx="10" class="soft-teal"/>
+<clipPath id="clip1"><rect x="20.0" y="408.7" width="840.0" height="58.5" rx="12"/></clipPath>
+<rect x="20.0" y="408.7" width="4" height="58.5" class="bar-teal" clip-path="url(#clip1)"/>
+<text x="42.0" y="442.0" class="t" font-size="14.5"><tspan class="b">Script owns the state:</tspan> the agent edits the brief; only <tspan class="c">done</tspan> moves the workflow forward.</text>
+</svg>

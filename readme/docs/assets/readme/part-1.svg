@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 489" width="100%" role="img" aria-labelledby="t d">
+<title id="t">Part 1: Workflow state machine</title>
+<desc id="d">Four parts. Two scripts do the work; the references tell the agent how to write.
+
+ 1. Workflow state machine
+
+Source: scripts/readmeflow.py
+Touches: start, status, done, --root, workflow.json, brief.json
+
+What it does. Drives a run step by step. It prints the current step's instructions, and on done runs that step's check before moving on. When verify passes it deletes the run state and prints what to report.
+
+How it works.
+
+- Steps run in fixed order: inspect, outline, render, draft, verify.
+- start writes a brief skeleton and replaces any unfinished run.
+- Each check names every missing field at once, e.g. install needs exactly one of command or na.
+- The brief must be ASCII; non-ASCII characters are listed and refused.
+
+Why it matters. An agent left alone declares victory early: it skips reading the project, invents commands, or forgets a section. A script with hard checks turns "done" into something that can be tested.</desc>
+<style>
+svg{--bg:#f6f7f9;--surface:#ffffff;--inset:#f0f2f6;--border:#e5e7eb;--ink:#111827;--muted:#4b5563;--accent:#1d4ed8;--accent-soft:#eff6ff;--accent-border:#dbe7fe;--teal:#0f766e;--teal-soft:#f0fdfa;--teal-border:#ccfbf1;--amber:#b45309;--amber-soft:#fffbeb;--amber-border:#fde68a;--on-accent:#ffffff}
+@media (prefers-color-scheme: dark){svg{--bg:#0d1117;--surface:#161b22;--inset:#1f2630;--border:#30363d;--ink:#e6edf3;--muted:#9ba5b1;--accent:#6ea8fe;--accent-soft:#152238;--accent-border:#1f3a68;--teal:#2dd4bf;--teal-soft:#0f2a28;--teal-border:#134e48;--amber:#f0b45a;--amber-soft:#2b2112;--amber-border:#5c4214;--on-accent:#0d1117}}
+.canvas{fill:var(--bg);stroke:var(--border)}
+.card{fill:var(--surface);stroke:var(--border)}
+.inset{fill:var(--inset)}
+.t,.th,.kicker,.label-accent,.num-t{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.t{fill:var(--ink)}
+.m{fill:var(--muted)}
+.h1{letter-spacing:-0.02em}
+.b{font-weight:700;fill:var(--ink)}
+.c,.mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.c{font-size:0.92em;fill:var(--accent)}
+.mid{text-anchor:middle}
+.up{letter-spacing:0.05em;font-weight:700}
+.kicker{font-weight:800;letter-spacing:0.08em;fill:var(--teal)}
+.label-accent{font-weight:800;letter-spacing:0.08em;fill:var(--accent)}
+.th{font-weight:700;letter-spacing:0.06em;fill:var(--muted)}
+.rule{stroke:var(--border);stroke-width:1}
+.dot{fill:var(--accent)}
+.num{fill:var(--accent)}
+.num-t{font-weight:800;fill:var(--on-accent)}
+.pill-accent{fill:var(--accent-soft);stroke:var(--accent-border)}
+.pill-teal{fill:var(--teal-soft);stroke:var(--teal-border)}
+.pill-amber{fill:var(--amber-soft);stroke:var(--amber-border)}
+.pill-neutral{fill:var(--inset);stroke:var(--border)}
+.pt-accent{fill:var(--accent);font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.pt-teal{fill:var(--teal);font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.pt-amber{fill:var(--amber);font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.pt-neutral{fill:var(--ink);font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.soft-accent{fill:var(--accent-soft);stroke:var(--accent-border)}
+.soft-teal{fill:var(--teal-soft);stroke:var(--teal-border)}
+.bar-accent{fill:var(--accent)}
+.bar-teal{fill:var(--teal)}
+.chip{fill:var(--surface);stroke:var(--border);stroke-width:1.5;animation:hi 5.6s ease infinite}
+.wire{stroke:var(--border);stroke-width:2;stroke-linecap:round}
+.head{fill:none;stroke:var(--muted);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.signal{stroke:var(--accent);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:10 60;opacity:0;animation:flow 5.6s linear infinite}
+@keyframes hi{0%,100.0%,100%{fill:var(--surface);stroke:var(--border)}15.0%,75.0%{fill:var(--accent-soft);stroke:var(--accent)}}
+@keyframes flow{0%{stroke-dashoffset:10;opacity:1}50.0%{stroke-dashoffset:-60;opacity:1}50.1%,100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}
+</style>
+<rect x="0.5" y="0.5" width="879" height="488" rx="12" class="canvas"/>
+<text x="20.0" y="32.0" class="kicker" font-size="12">PART 2 - THE PARTS</text>
+<text x="20.0" y="59.8" class="t m" font-size="15">Four parts. Two scripts do the work; the references tell the agent how to write.</text>
+<rect x="20.0" y="82.5" width="840.0" height="386.5" rx="12" class="card"/>
+<circle cx="57.0" cy="119.5" r="15" class="num"/>
+<text x="57.0" y="124.0" class="num-t mid" font-size="13">1</text>
+<text x="82.0" y="126.7" class="t" font-size="18"><tspan class="b">Workflow state machine</tspan></text>
+<rect x="664.3" y="107.5" width="173.7" height="24.0" rx="12.0" class="pill-teal"/>
+<text x="674.3" y="123.0" class="pt-teal mono" font-size="12">scripts/readmeflow.py</text>
+<rect x="42.0" y="148.5" width="55.1" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="52.0" y="163.5" class="pt-neutral mono" font-size="11.5">start</text>
+<rect x="105.1" y="148.5" width="62.1" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="115.1" y="163.5" class="pt-neutral mono" font-size="11.5">status</text>
+<rect x="175.2" y="148.5" width="48.1" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="185.2" y="163.5" class="pt-neutral mono" font-size="11.5">done</text>
+<rect x="231.2" y="148.5" width="62.1" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="241.2" y="163.5" class="pt-neutral mono" font-size="11.5">--root</text>
+<rect x="301.3" y="148.5" width="111.2" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="311.3" y="163.5" class="pt-neutral mono" font-size="11.5">workflow.json</text>
+<rect x="420.5" y="148.5" width="90.1" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="430.5" y="163.5" class="pt-neutral mono" font-size="11.5">brief.json</text>
+<rect x="42.0" y="188.0" width="257.3" height="259.0" rx="8" class="inset"/>
+<text x="56.0" y="211.0" class="label-accent" font-size="10.5">WHAT IT DOES</text>
+<text x="56.0" y="233.7" class="t m" font-size="13">Drives a run step by step. It prints</text>
+<text x="56.0" y="253.2" class="t m" font-size="13">the current step's instructions, and on</text>
+<text x="56.0" y="272.6" class="t m" font-size="13"><tspan class="c">done</tspan> runs that step's check before</text>
+<text x="56.0" y="292.1" class="t m" font-size="13">moving on. When <tspan class="c">verify</tspan> passes it</text>
+<text x="56.0" y="311.6" class="t m" font-size="13">deletes the run state and prints what</text>
+<text x="56.0" y="331.1" class="t m" font-size="13">to report.</text>
+<rect x="311.3" y="188.0" width="257.3" height="259.0" rx="8" class="inset"/>
+<text x="325.3" y="211.0" class="label-accent" font-size="10.5">HOW IT WORKS</text>
+<circle cx="328.3" cy="228.5" r="2.2" class="dot"/>
+<text x="337.3" y="233.7" class="t m" font-size="13">Steps run in fixed order: inspect,</text>
+<text x="337.3" y="253.2" class="t m" font-size="13">outline, render, draft, verify.</text>
+<circle cx="328.3" cy="273.5" r="2.2" class="dot"/>
+<text x="337.3" y="278.6" class="t m" font-size="13"><tspan class="c">start</tspan> writes a brief skeleton and</text>
+<text x="337.3" y="298.1" class="t m" font-size="13">replaces any unfinished run.</text>
+<circle cx="328.3" cy="318.5" r="2.2" class="dot"/>
+<text x="337.3" y="323.6" class="t m" font-size="13">Each check names every missing</text>
+<text x="337.3" y="343.1" class="t m" font-size="13">field at once, e.g. <tspan class="c">install</tspan> needs</text>
+<text x="337.3" y="362.6" class="t m" font-size="13">exactly one of <tspan class="c">command</tspan> or <tspan class="c">na</tspan>.</text>
+<circle cx="328.3" cy="383.0" r="2.2" class="dot"/>
+<text x="337.3" y="388.1" class="t m" font-size="13">The brief must be ASCII;</text>
+<text x="337.3" y="407.6" class="t m" font-size="13">non-ASCII characters are listed</text>
+<text x="337.3" y="427.1" class="t m" font-size="13">and refused.</text>
+<rect x="580.7" y="188.0" width="257.3" height="259.0" rx="8" class="inset"/>
+<text x="594.7" y="211.0" class="label-accent" font-size="10.5">WHY IT MATTERS</text>
+<text x="594.7" y="233.7" class="t m" font-size="13">An agent left alone declares victory</text>
+<text x="594.7" y="253.2" class="t m" font-size="13">early: it skips reading the project,</text>
+<text x="594.7" y="272.6" class="t m" font-size="13">invents commands, or forgets a</text>
+<text x="594.7" y="292.1" class="t m" font-size="13">section. A script with hard checks</text>
+<text x="594.7" y="311.6" class="t m" font-size="13">turns "done" into something that can</text>
+<text x="594.7" y="331.1" class="t m" font-size="13">be tested.</text>
+</svg>

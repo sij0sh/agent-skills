@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 362" width="100%" role="img" aria-labelledby="t d">
+<title id="t">Part 4: Tests</title>
+<desc id="d">4. Tests
+
+Source: tests
+Touches: test_readmeflow.py, test_svgcards.py, fixtures/explainer.json
+
+What it does. Drive the real scripts in a temp project: a full run, every refusal, and the renderer's output.
+
+How it works.
+
+- Workflow tests call the CLI as a subprocess, step by step.
+- Renderer tests parse every SVG as XML and check ASCII, escaping, dark mode and the motion guard.
+- The fixture is a real explainer: the pi-graft extension.
+
+Why it matters. The checks are the product. If a check stops refusing bad input, nothing else notices, so each refusal has a test.</desc>
+<style>
+svg{--bg:#f6f7f9;--surface:#ffffff;--inset:#f0f2f6;--border:#e5e7eb;--ink:#111827;--muted:#4b5563;--accent:#1d4ed8;--accent-soft:#eff6ff;--accent-border:#dbe7fe;--teal:#0f766e;--teal-soft:#f0fdfa;--teal-border:#ccfbf1;--amber:#b45309;--amber-soft:#fffbeb;--amber-border:#fde68a;--on-accent:#ffffff}
+@media (prefers-color-scheme: dark){svg{--bg:#0d1117;--surface:#161b22;--inset:#1f2630;--border:#30363d;--ink:#e6edf3;--muted:#9ba5b1;--accent:#6ea8fe;--accent-soft:#152238;--accent-border:#1f3a68;--teal:#2dd4bf;--teal-soft:#0f2a28;--teal-border:#134e48;--amber:#f0b45a;--amber-soft:#2b2112;--amber-border:#5c4214;--on-accent:#0d1117}}
+.canvas{fill:var(--bg);stroke:var(--border)}
+.card{fill:var(--surface);stroke:var(--border)}
+.inset{fill:var(--inset)}
+.t,.th,.kicker,.label-accent,.num-t{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.t{fill:var(--ink)}
+.m{fill:var(--muted)}
+.h1{letter-spacing:-0.02em}
+.b{font-weight:700;fill:var(--ink)}
+.c,.mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.c{font-size:0.92em;fill:var(--accent)}
+.mid{text-anchor:middle}
+.up{letter-spacing:0.05em;font-weight:700}
+.kicker{font-weight:800;letter-spacing:0.08em;fill:var(--teal)}
+.label-accent{font-weight:800;letter-spacing:0.08em;fill:var(--accent)}
+.th{font-weight:700;letter-spacing:0.06em;fill:var(--muted)}
+.rule{stroke:var(--border);stroke-width:1}
+.dot{fill:var(--accent)}
+.num{fill:var(--accent)}
+.num-t{font-weight:800;fill:var(--on-accent)}
+.pill-accent{fill:var(--accent-soft);stroke:var(--accent-border)}
+.pill-teal{fill:var(--teal-soft);stroke:var(--teal-border)}
+.pill-amber{fill:var(--amber-soft);stroke:var(--amber-border)}
+.pill-neutral{fill:var(--inset);stroke:var(--border)}
+.pt-accent{fill:var(--accent);font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.pt-teal{fill:var(--teal);font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.pt-amber{fill:var(--amber);font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.pt-neutral{fill:var(--ink);font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.soft-accent{fill:var(--accent-soft);stroke:var(--accent-border)}
+.soft-teal{fill:var(--teal-soft);stroke:var(--teal-border)}
+.bar-accent{fill:var(--accent)}
+.bar-teal{fill:var(--teal)}
+.chip{fill:var(--surface);stroke:var(--border);stroke-width:1.5;animation:hi 5.6s ease infinite}
+.wire{stroke:var(--border);stroke-width:2;stroke-linecap:round}
+.head{fill:none;stroke:var(--muted);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.signal{stroke:var(--accent);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:10 60;opacity:0;animation:flow 5.6s linear infinite}
+@keyframes hi{0%,100.0%,100%{fill:var(--surface);stroke:var(--border)}15.0%,75.0%{fill:var(--accent-soft);stroke:var(--accent)}}
+@keyframes flow{0%{stroke-dashoffset:10;opacity:1}50.0%{stroke-dashoffset:-60;opacity:1}50.1%,100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}
+</style>
+<rect x="0.5" y="0.5" width="879" height="361" rx="12" class="canvas"/>
+<rect x="20.0" y="20.0" width="840.0" height="322.0" rx="12" class="card"/>
+<circle cx="57.0" cy="57.0" r="15" class="num"/>
+<text x="57.0" y="61.5" class="num-t mid" font-size="13">4</text>
+<text x="82.0" y="64.2" class="t" font-size="18"><tspan class="b">Tests</tspan></text>
+<rect x="781.4" y="45.0" width="56.6" height="24.0" rx="12.0" class="pill-teal"/>
+<text x="791.4" y="60.5" class="pt-teal mono" font-size="12">tests</text>
+<rect x="42.0" y="86.0" width="146.3" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="52.0" y="101.0" class="pt-neutral mono" font-size="11.5">test_readmeflow.py</text>
+<rect x="196.3" y="86.0" width="132.2" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="206.3" y="101.0" class="pt-neutral mono" font-size="11.5">test_svgcards.py</text>
+<rect x="336.5" y="86.0" width="181.3" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="346.5" y="101.0" class="pt-neutral mono" font-size="11.5">fixtures/explainer.json</text>
+<rect x="42.0" y="125.5" width="257.3" height="194.5" rx="8" class="inset"/>
+<text x="56.0" y="148.5" class="label-accent" font-size="10.5">WHAT IT DOES</text>
+<text x="56.0" y="171.2" class="t m" font-size="13">Drive the real scripts in a temp</text>
+<text x="56.0" y="190.7" class="t m" font-size="13">project: a full run, every refusal, and</text>
+<text x="56.0" y="210.2" class="t m" font-size="13">the renderer's output.</text>
+<rect x="311.3" y="125.5" width="257.3" height="194.5" rx="8" class="inset"/>
+<text x="325.3" y="148.5" class="label-accent" font-size="10.5">HOW IT WORKS</text>
+<circle cx="328.3" cy="166.0" r="2.2" class="dot"/>
+<text x="337.3" y="171.2" class="t m" font-size="13">Workflow tests call the CLI as a</text>
+<text x="337.3" y="190.7" class="t m" font-size="13">subprocess, step by step.</text>
+<circle cx="328.3" cy="211.0" r="2.2" class="dot"/>
+<text x="337.3" y="216.2" class="t m" font-size="13">Renderer tests parse every SVG as</text>
+<text x="337.3" y="235.7" class="t m" font-size="13">XML and check ASCII, escaping,</text>
+<text x="337.3" y="255.2" class="t m" font-size="13">dark mode and the motion guard.</text>
+<circle cx="328.3" cy="275.5" r="2.2" class="dot"/>
+<text x="337.3" y="280.6" class="t m" font-size="13">The fixture is a real explainer: the</text>
+<text x="337.3" y="300.1" class="t m" font-size="13">pi-graft extension.</text>
+<rect x="580.7" y="125.5" width="257.3" height="194.5" rx="8" class="inset"/>
+<text x="594.7" y="148.5" class="label-accent" font-size="10.5">WHY IT MATTERS</text>
+<text x="594.7" y="171.2" class="t m" font-size="13">The checks are the product. If a</text>
+<text x="594.7" y="190.7" class="t m" font-size="13">check stops refusing bad input,</text>
+<text x="594.7" y="210.2" class="t m" font-size="13">nothing else notices, so each refusal</text>
+<text x="594.7" y="229.7" class="t m" font-size="13">has a test.</text>
+</svg>

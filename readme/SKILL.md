@@ -1,6 +1,6 @@
 ---
 name: readme
-description: Write or rewrite a project README.md as a 101 explainer (key terms, how it works, parts What/How/Why, reference, principles) rendered as GitHub-safe SVG cards with markdown twins, plus Install / Getting started / Uninstall. Use when a README is missing, weak, or out of date.
+description: Write or rewrite a project README.md as a 101 explainer (key terms, how it works, parts What/How/Why, reference, principles) rendered as GitHub-safe SVG cards with markdown twins. 
 disable-model-invocation: true
 ---
 

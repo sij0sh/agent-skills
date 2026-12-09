@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 491" width="100%" role="img" aria-labelledby="t d">
+<title id="t">Part 2: SVG card renderer</title>
+<desc id="d">2. SVG card renderer
+
+Source: scripts/svgcards.py
+Touches: render, validate, body.md, docs/assets/readme/
+
+What it does. Turns the brief's explainer into SVG cards (hero, terms, how it works, one per part, tables, principles) and writes body.md with each card, its md twin, and a nav line.
+
+How it works.
+
+- Fixed width 880; height grows with text. Words wrap by estimated character width.
+- code and bold in fields become mono and bold text spans.
+- A light palette switches to dark under prefers-color-scheme: dark.
+- The pipeline flow animates and stops under prefers-reduced-motion.
+- Cards from an earlier run that no longer exist are deleted.
+
+Why it matters. GitHub strips &lt;style, classes and ids from README HTML, so a styled layout only survives as an image. Generating both views from one source keeps the copyable text honest.</desc>
+<style>
+svg{--bg:#f6f7f9;--surface:#ffffff;--inset:#f0f2f6;--border:#e5e7eb;--ink:#111827;--muted:#4b5563;--accent:#1d4ed8;--accent-soft:#eff6ff;--accent-border:#dbe7fe;--teal:#0f766e;--teal-soft:#f0fdfa;--teal-border:#ccfbf1;--amber:#b45309;--amber-soft:#fffbeb;--amber-border:#fde68a;--on-accent:#ffffff}
+@media (prefers-color-scheme: dark){svg{--bg:#0d1117;--surface:#161b22;--inset:#1f2630;--border:#30363d;--ink:#e6edf3;--muted:#9ba5b1;--accent:#6ea8fe;--accent-soft:#152238;--accent-border:#1f3a68;--teal:#2dd4bf;--teal-soft:#0f2a28;--teal-border:#134e48;--amber:#f0b45a;--amber-soft:#2b2112;--amber-border:#5c4214;--on-accent:#0d1117}}
+.canvas{fill:var(--bg);stroke:var(--border)}
+.card{fill:var(--surface);stroke:var(--border)}
+.inset{fill:var(--inset)}
+.t,.th,.kicker,.label-accent,.num-t{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.t{fill:var(--ink)}
+.m{fill:var(--muted)}
+.h1{letter-spacing:-0.02em}
+.b{font-weight:700;fill:var(--ink)}
+.c,.mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.c{font-size:0.92em;fill:var(--accent)}
+.mid{text-anchor:middle}
+.up{letter-spacing:0.05em;font-weight:700}
+.kicker{font-weight:800;letter-spacing:0.08em;fill:var(--teal)}
+.label-accent{font-weight:800;letter-spacing:0.08em;fill:var(--accent)}
+.th{font-weight:700;letter-spacing:0.06em;fill:var(--muted)}
+.rule{stroke:var(--border);stroke-width:1}
+.dot{fill:var(--accent)}
+.num{fill:var(--accent)}
+.num-t{font-weight:800;fill:var(--on-accent)}
+.pill-accent{fill:var(--accent-soft);stroke:var(--accent-border)}
+.pill-teal{fill:var(--teal-soft);stroke:var(--teal-border)}
+.pill-amber{fill:var(--amber-soft);stroke:var(--amber-border)}
+.pill-neutral{fill:var(--inset);stroke:var(--border)}
+.pt-accent{fill:var(--accent);font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.pt-teal{fill:var(--teal);font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.pt-amber{fill:var(--amber);font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.pt-neutral{fill:var(--ink);font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.soft-accent{fill:var(--accent-soft);stroke:var(--accent-border)}
+.soft-teal{fill:var(--teal-soft);stroke:var(--teal-border)}
+.bar-accent{fill:var(--accent)}
+.bar-teal{fill:var(--teal)}
+.chip{fill:var(--surface);stroke:var(--border);stroke-width:1.5;animation:hi 5.6s ease infinite}
+.wire{stroke:var(--border);stroke-width:2;stroke-linecap:round}
+.head{fill:none;stroke:var(--muted);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.signal{stroke:var(--accent);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:10 60;opacity:0;animation:flow 5.6s linear infinite}
+@keyframes hi{0%,100.0%,100%{fill:var(--surface);stroke:var(--border)}15.0%,75.0%{fill:var(--accent-soft);stroke:var(--accent)}}
+@keyframes flow{0%{stroke-dashoffset:10;opacity:1}50.0%{stroke-dashoffset:-60;opacity:1}50.1%,100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}
+</style>
+<rect x="0.5" y="0.5" width="879" height="490" rx="12" class="canvas"/>
+<rect x="20.0" y="20.0" width="840.0" height="451.0" rx="12" class="card"/>
+<circle cx="57.0" cy="57.0" r="15" class="num"/>
+<text x="57.0" y="61.5" class="num-t mid" font-size="13">2</text>
+<text x="82.0" y="64.2" class="t" font-size="18"><tspan class="b">SVG card renderer</tspan></text>
+<rect x="678.9" y="45.0" width="159.1" height="24.0" rx="12.0" class="pill-teal"/>
+<text x="688.9" y="60.5" class="pt-teal mono" font-size="12">scripts/svgcards.py</text>
+<rect x="42.0" y="86.0" width="62.1" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="52.0" y="101.0" class="pt-neutral mono" font-size="11.5">render</text>
+<rect x="112.1" y="86.0" width="76.1" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="122.1" y="101.0" class="pt-neutral mono" font-size="11.5">validate</text>
+<rect x="196.2" y="86.0" width="69.1" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="206.2" y="101.0" class="pt-neutral mono" font-size="11.5">body.md</text>
+<rect x="273.3" y="86.0" width="153.3" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="283.3" y="101.0" class="pt-neutral mono" font-size="11.5">docs/assets/readme/</text>
+<rect x="42.0" y="125.5" width="257.3" height="323.5" rx="8" class="inset"/>
+<text x="56.0" y="148.5" class="label-accent" font-size="10.5">WHAT IT DOES</text>
+<text x="56.0" y="171.2" class="t m" font-size="13">Turns the brief's <tspan class="c">explainer</tspan> into</text>
+<text x="56.0" y="190.7" class="t m" font-size="13">SVG cards (hero, terms, how it</text>
+<text x="56.0" y="210.2" class="t m" font-size="13">works, one per part, tables,</text>
+<text x="56.0" y="229.7" class="t m" font-size="13">principles) and writes <tspan class="c">body.md</tspan> with</text>
+<text x="56.0" y="249.2" class="t m" font-size="13">each card, its md twin, and a nav</text>
+<text x="56.0" y="268.6" class="t m" font-size="13">line.</text>
+<rect x="311.3" y="125.5" width="257.3" height="323.5" rx="8" class="inset"/>
+<text x="325.3" y="148.5" class="label-accent" font-size="10.5">HOW IT WORKS</text>
+<circle cx="328.3" cy="166.0" r="2.2" class="dot"/>
+<text x="337.3" y="171.2" class="t m" font-size="13">Fixed width 880; height grows with</text>
+<text x="337.3" y="190.7" class="t m" font-size="13">text. Words wrap by estimated</text>
+<text x="337.3" y="210.2" class="t m" font-size="13">character width.</text>
+<circle cx="328.3" cy="230.5" r="2.2" class="dot"/>
+<text x="337.3" y="235.7" class="t m" font-size="13"><tspan class="c">code</tspan> and <tspan class="b">bold</tspan> in fields become</text>
+<text x="337.3" y="255.2" class="t m" font-size="13">mono and bold text spans.</text>
+<circle cx="328.3" cy="275.5" r="2.2" class="dot"/>
+<text x="337.3" y="280.6" class="t m" font-size="13">A light palette switches to dark</text>
+<text x="337.3" y="300.1" class="t m" font-size="13">under <tspan class="c">prefers-color-scheme:</tspan></text>
+<text x="337.3" y="319.6" class="t m" font-size="13"><tspan class="c">dark</tspan>.</text>
+<circle cx="328.3" cy="340.0" r="2.2" class="dot"/>
+<text x="337.3" y="345.1" class="t m" font-size="13">The pipeline flow animates and</text>
+<text x="337.3" y="364.6" class="t m" font-size="13">stops under</text>
+<text x="337.3" y="384.1" class="t m" font-size="13"><tspan class="c">prefers-reduced-motion</tspan>.</text>
+<circle cx="328.3" cy="404.5" r="2.2" class="dot"/>
+<text x="337.3" y="409.6" class="t m" font-size="13">Cards from an earlier run that no</text>
+<text x="337.3" y="429.1" class="t m" font-size="13">longer exist are deleted.</text>
+<rect x="580.7" y="125.5" width="257.3" height="323.5" rx="8" class="inset"/>
+<text x="594.7" y="148.5" class="label-accent" font-size="10.5">WHY IT MATTERS</text>
+<text x="594.7" y="171.2" class="t m" font-size="13">GitHub strips <tspan class="c">&lt;style&gt;</tspan>, classes and</text>
+<text x="594.7" y="190.7" class="t m" font-size="13">ids from README HTML, so a styled</text>
+<text x="594.7" y="210.2" class="t m" font-size="13">layout only survives as an image.</text>
+<text x="594.7" y="229.7" class="t m" font-size="13">Generating both views from one</text>
+<text x="594.7" y="249.2" class="t m" font-size="13">source keeps the copyable text</text>
+<text x="594.7" y="268.6" class="t m" font-size="13">honest.</text>
+</svg>
