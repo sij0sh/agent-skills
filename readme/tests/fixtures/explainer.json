@@ -1,0 +1,97 @@
+{
+  "title": "The readme skill: stateless brief, cards, and checks",
+  "tag": "Agent skills 101",
+  "lead": [
+    "**readme** is an agent skill that writes a project's `README.md` as a 101 explainer: key terms, how the project works, what each part does and why, plus Install, Getting started and Uninstall. Sections render as SVG cards that keep their design on GitHub.",
+    "The agent never decides when it is finished. A script hands out one step at a time, stores run state in an OS temp directory, and deletes those temp files once `verify` passes."
+  ],
+  "terms": [
+    {"q": "What is a \"skill\"?", "a": "A folder with a `SKILL.md` that an agent harness (Pi, Claude Code) loads on demand. This one is invoked by name; model invocation is disabled."},
+    {"q": "What is \"the brief\"?", "a": "A temporary `brief.json` in the OS temp directory for the project. The agent writes its findings and explainer content there; the scripts only read it."},
+    {"q": "What is a \"card\"?", "a": "One README section rendered as a standalone SVG. GitHub strips CSS from README HTML but keeps it inside a linked SVG, so the design survives."},
+    {"q": "What is \"body.md\"?", "a": "A temporary markdown file of every SVG card and the nav line, generated from the brief. The agent pastes it into the README unchanged."},
+    {"q": "What is a \"step check\"?", "a": "Code that runs on `done` and either advances the workflow or prints what is still missing. The agent cannot skip it."}
+  ],
+  "how": {
+    "intro": "Every run walks the same five steps in order. `start` begins a run, `done` checks the current step and prints the next one, `status` reprints it after a context reset.",
+    "steps": [
+      {"name": "inspect", "body": "Read the project: docs, manifest, source modules, config, install and removal paths. Record `sources`, `install`, `first_use` and `removal`; only commands found in the repo."},
+      {"name": "outline", "body": "Fill `explainer` in the temp brief: lead, terms, steps, parts with What/How/Why, optional output, reference and principles. Checked against field caps, ASCII, and that each part's file exists."},
+      {"name": "render", "body": "`svgcards.py render` writes one SVG per section and the temporary `body.md`. The check re-renders in memory and fails if anything on disk is missing or stale."},
+      {"name": "draft", "body": "Paste `body.md` verbatim, then add `## Install`, `## Getting started` and `## Uninstall` with the brief's commands word for word."},
+      {"name": "verify", "body": "Run install and first use when safe. The lint checks ASCII, placeholders, local links, required headings, verbatim commands, and that `body.md` is still intact, then deletes the temp dir."}
+    ],
+    "key_idea": "**The key idea:** the agent fills one temporary JSON brief and a script gates every step; when `verify` passes, the temp files disappear and only the README and SVGs remain."
+  },
+  "parts": {
+    "intro": "Four parts. Two scripts do the work; the references tell the agent how to write.",
+    "items": [
+      {
+        "name": "Workflow state machine",
+        "file": "scripts/readmeflow.py",
+        "tools": ["start", "status", "done", "--root", "workflow.json", "brief.json"],
+        "what": "Drives a run step by step. It prints the current step's instructions, and on `done` runs that step's check before moving on. When `verify` passes it deletes the temp run directory and prints what to report.",
+        "how": [
+          "Steps run in fixed order: inspect, outline, render, draft, verify.",
+          "`start` writes a brief skeleton in an OS temp dir and replaces any unfinished run.",
+          "Each check names every missing field at once, e.g. `install` needs exactly one of `command` or `na`.",
+          "The brief must be ASCII; non-ASCII characters are listed and refused."
+        ],
+        "why": "An agent left alone declares victory early: it skips reading the project, invents commands, or forgets a section. A script with hard checks turns \"done\" into something that can be tested."
+      },
+      {
+        "name": "SVG card renderer",
+        "file": "scripts/svgcards.py",
+        "tools": ["render", "validate", "body.md", "docs/assets/readme/"],
+        "what": "Turns the brief's `explainer` into SVG cards (hero, terms, how it works, one per part, tables, principles) and writes `body.md` with each card and a nav line.",
+        "how": [
+          "Fixed width 880; height grows with text. Words wrap by estimated character width.",
+          "`code` and **bold** in fields become mono and bold text spans.",
+          "A light palette switches to dark under `prefers-color-scheme: dark`.",
+          "The pipeline flow animates and stops under `prefers-reduced-motion`.",
+          "Cards from an earlier run that no longer exist are deleted."
+        ],
+        "why": "GitHub strips `<style>`, classes and ids from README HTML, so a styled layout only survives as an image. Putting `<title>` and `<desc>` inside each SVG keeps screen readers informed."
+      }
+    ]
+  },
+  "output": {
+    "heading": "What the README gets",
+    "intro": "Generated sections first, written ones after. Headings stay markdown so links and anchors work.",
+    "columns": ["Section", "Source", "Form", "Purpose"],
+    "rows": [
+      ["Hero + nav", "`title`, `tag`, `lead`", "SVG card + nav", "Introduces the project and links to every section."],
+      ["Key terms", "`terms`", "SVG card", "Defines jargon before later cards use it."],
+      ["How it works", "`how`", "Animated flow + steps", "Shows lifecycle order and the key design insight."],
+      ["The parts", "`parts.items`", "One SVG card per part", "Explains What, How, and Why for each real module."]
+    ],
+    "note": "Optional `output`, `reference`, and `principles` cards follow before plain-markdown Install, Getting started, and Uninstall."
+  },
+  "reference": {
+    "intro": "Commands and paths. Ephemeral run files live in the OS temp dir and are deleted on completion.",
+    "tables": [
+      {
+        "title": "Commands",
+        "columns": ["Command", "Effect"],
+        "rows": [
+          ["`readmeflow.py start`", "Begin a run; write the temp brief skeleton; print step 1."],
+          ["`readmeflow.py done`", "Check the current step; print the next one, or DONE."],
+          ["`readmeflow.py status`", "Reprint the current step without changing anything."],
+          ["`svgcards.py render`", "Write the SVG cards and temp `body.md` from the brief."],
+          ["`--root PATH`", "Run against another project root (both scripts)."]
+        ]
+      }
+    ]
+  },
+  "principles": {
+    "intro": "Rules the checks enforce or the step instructions require.",
+    "items": [
+      {"tag": "verbatim", "name": "Never invent a command", "body": "Install, first use and removal commands come from the repo and must appear in the README word for word. Commands that could not be run are marked untested."},
+      {"tag": "stateless", "name": "No run files in target repo", "body": "Workflow state, brief, and body live in an OS temp dir and are deleted when `verify` passes."},
+      {"tag": "ascii", "name": "ASCII only", "body": "Brief, README and SVG text use straight quotes and plain dashes. Non-ASCII characters are listed and refused."},
+      {"tag": "stdlib", "name": "No dependencies", "body": "Both scripts use the Python 3.9+ standard library only. Nothing to install beyond Python."}
+    ],
+    "closing": "**Script owns the state:** the agent edits the temp brief; only `done` moves the workflow forward."
+  },
+  "footer": "Derived from `SKILL.md`, `scripts/readmeflow.py`, `scripts/svgcards.py`, `references/`, and `tests/`."
+}

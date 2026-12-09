@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 384" width="100%" role="img" aria-labelledby="t d">
+<title id="t">Files</title>
+<desc id="d">Files
+
+ Path  Owner  Contents 
+---------
+ &lt;tmp/readme-skill-&lt;hash/workflow.json  script  Current step. Deleted when verify passes. 
+ &lt;tmp/readme-skill-&lt;hash/brief.json  agent  Findings and the explainer spec. Deleted on verify. 
+ &lt;tmp/readme-skill-&lt;hash/body.md  script  Generated README sections. Deleted on verify. 
+ docs/assets/readme/.svg  script  Cards. Folder set by assets in the brief.</desc>
+<style>
+.canvas{fill:#f6f7f9;stroke:#e5e7eb}
+.card{fill:#ffffff;stroke:#e5e7eb}
+.inset{fill:#f0f2f6}
+.t,.th,.kicker,.label-accent,.num-t{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.t{fill:#111827}
+.m{fill:#4b5563}
+.h1{letter-spacing:-0.02em}
+.b{font-weight:700;fill:#111827}
+.c,.mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.c{font-size:0.92em;fill:#1d4ed8}
+.mid{text-anchor:middle}
+.up{letter-spacing:0.05em;font-weight:700}
+.kicker{font-weight:800;letter-spacing:0.08em;fill:#0f766e}
+.label-accent{font-weight:800;letter-spacing:0.08em;fill:#1d4ed8}
+.th{font-weight:700;letter-spacing:0.06em;fill:#4b5563}
+.rule{stroke:#e5e7eb;stroke-width:1}
+.dot{fill:#1d4ed8}
+.num{fill:#1d4ed8}
+.num-t{font-weight:800;fill:#ffffff}
+.pill-accent{fill:#eff6ff;stroke:#dbe7fe}
+.pill-teal{fill:#f0fdfa;stroke:#ccfbf1}
+.pill-amber{fill:#fffbeb;stroke:#fde68a}
+.pill-neutral{fill:#f0f2f6;stroke:#e5e7eb}
+.pt-accent{fill:#1d4ed8;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.pt-teal{fill:#0f766e;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.pt-amber{fill:#b45309;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.pt-neutral{fill:#111827;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.soft-accent{fill:#eff6ff;stroke:#dbe7fe}
+.soft-teal{fill:#f0fdfa;stroke:#ccfbf1}
+.bar-accent{fill:#1d4ed8}
+.bar-teal{fill:#0f766e}
+.chip{fill:#ffffff;stroke:#e5e7eb;stroke-width:1.5;animation:hi 5.6s ease infinite}
+.wire{stroke:#e5e7eb;stroke-width:2;stroke-linecap:round}
+.head{fill:none;stroke:#4b5563;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.signal{stroke:#1d4ed8;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:10 60;opacity:0;animation:flow 5.6s linear infinite}
+@keyframes hi{0%,100.0%,100%{fill:#ffffff;stroke:#e5e7eb}15.0%,75.0%{fill:#eff6ff;stroke:#1d4ed8}}
+@keyframes flow{0%{stroke-dashoffset:10;opacity:1}50.0%{stroke-dashoffset:-60;opacity:1}50.1%,100%{opacity:0}}
+@media (prefers-color-scheme: dark){
+.canvas{fill:#0d1117;stroke:#30363d}
+.card{fill:#161b22;stroke:#30363d}
+.inset{fill:#1f2630}
+.t{fill:#e6edf3}
+.m{fill:#9ba5b1}
+.b{font-weight:700;fill:#e6edf3}
+.c{font-size:0.92em;fill:#6ea8fe}
+.kicker{font-weight:800;letter-spacing:0.08em;fill:#2dd4bf}
+.label-accent{font-weight:800;letter-spacing:0.08em;fill:#6ea8fe}
+.th{font-weight:700;letter-spacing:0.06em;fill:#9ba5b1}
+.rule{stroke:#30363d;stroke-width:1}
+.dot{fill:#6ea8fe}
+.num{fill:#6ea8fe}
+.num-t{font-weight:800;fill:#0d1117}
+.pill-accent{fill:#152238;stroke:#1f3a68}
+.pill-teal{fill:#0f2a28;stroke:#134e48}
+.pill-amber{fill:#2b2112;stroke:#5c4214}
+.pill-neutral{fill:#1f2630;stroke:#30363d}
+.pt-accent{fill:#6ea8fe;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.pt-teal{fill:#2dd4bf;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.pt-amber{fill:#f0b45a;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.pt-neutral{fill:#e6edf3;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.soft-accent{fill:#152238;stroke:#1f3a68}
+.soft-teal{fill:#0f2a28;stroke:#134e48}
+.bar-accent{fill:#6ea8fe}
+.bar-teal{fill:#2dd4bf}
+.chip{fill:#161b22;stroke:#30363d;stroke-width:1.5;animation:hi 5.6s ease infinite}
+.wire{stroke:#30363d;stroke-width:2;stroke-linecap:round}
+.head{fill:none;stroke:#9ba5b1;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.signal{stroke:#6ea8fe;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:10 60;opacity:0;animation:flow 5.6s linear infinite}
+@keyframes hi{0%,100.0%,100%{fill:#161b22;stroke:#30363d}15.0%,75.0%{fill:#152238;stroke:#6ea8fe}}
+}
+@media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}
+</style>
+<rect x="0.5" y="0.5" width="879" height="383" rx="12" class="canvas"/>
+<rect x="20.0" y="20.0" width="840.0" height="344.2" rx="12" class="card"/>
+<text x="40.0" y="56.8" class="t" font-size="16"><tspan class="b">Files</tspan></text>
+<rect x="40.0" y="72.8" width="800.0" height="35.4" rx="6" class="inset"/>
+<text x="50.0" y="94.3" class="th" font-size="11">PATH</text>
+<text x="506.2" y="94.3" class="th" font-size="11">OWNER</text>
+<text x="597.9" y="94.3" class="th" font-size="11">CONTENTS</text>
+<text x="50.0" y="131.8" class="t" font-size="13"><tspan class="c">&lt;tmp&gt;/readme-skill-&lt;hash&gt;/workflow.json</tspan></text>
+<text x="506.2" y="131.8" class="t" font-size="13">script</text>
+<text x="597.9" y="131.8" class="t" font-size="13">Current step. Deleted when <tspan class="c">verify</tspan></text>
+<text x="597.9" y="151.3" class="t" font-size="13">passes.</text>
+<line x1="40.0" y1="167.2" x2="840.0" y2="167.2" class="rule"/>
+<text x="50.0" y="190.8" class="t" font-size="13"><tspan class="c">&lt;tmp&gt;/readme-skill-&lt;hash&gt;/brief.json</tspan></text>
+<text x="506.2" y="190.8" class="t" font-size="13">agent</text>
+<text x="597.9" y="190.8" class="t" font-size="13">Findings and the explainer spec.</text>
+<text x="597.9" y="210.3" class="t" font-size="13">Deleted on <tspan class="c">verify</tspan>.</text>
+<line x1="40.0" y1="226.2" x2="840.0" y2="226.2" class="rule"/>
+<text x="50.0" y="249.8" class="t" font-size="13"><tspan class="c">&lt;tmp&gt;/readme-skill-&lt;hash&gt;/body.md</tspan></text>
+<text x="506.2" y="249.8" class="t" font-size="13">script</text>
+<text x="597.9" y="249.8" class="t" font-size="13">Generated README sections. Deleted</text>
+<text x="597.9" y="269.4" class="t" font-size="13">on <tspan class="c">verify</tspan>.</text>
+<line x1="40.0" y1="285.2" x2="840.0" y2="285.2" class="rule"/>
+<text x="50.0" y="308.8" class="t" font-size="13"><tspan class="c">docs/assets/readme/*.svg</tspan></text>
+<text x="506.2" y="308.8" class="t" font-size="13">script</text>
+<text x="597.9" y="308.8" class="t" font-size="13">Cards. Folder set by <tspan class="c">assets</tspan> in the</text>
+<text x="597.9" y="328.3" class="t" font-size="13">brief.</text>
+<line x1="40.0" y1="344.2" x2="840.0" y2="344.2" class="rule"/>
+</svg>
