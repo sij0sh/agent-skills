@@ -1,0 +1,27 @@
+# Cellular/hexagonal Python module boundaries enforced by `tach check`.
+# Direction: shell -> flows -> features/<cell> -> kernel, contracts
+source_roots = ["src"]
+exact = true
+forbid_circular_dependencies = true
+
+[[modules]]
+path = "contracts"
+depends_on = []
+
+[[modules]]
+path = "kernel"
+depends_on = []
+
+[[modules]]
+path = "flows"
+depends_on = ["features", "kernel", "contracts"]
+
+[[modules]]
+path = "shell"
+depends_on = ["flows", "features", "kernel", "contracts"]
+
+# Register each cell under src/features/<cell> with strict public interfaces:
+# [[modules]]
+# path = "features.billing"
+# depends_on = ["kernel", "contracts"]
+# strict = true

@@ -1,0 +1,85 @@
+/** @type {import('dependency-cruiser').IConfiguration} */
+module.exports = {
+  forbidden: [
+    {
+      name: "no-cross-feature-imports",
+      severity: "error",
+      comment: "Features cannot import sibling features. Communicate via contracts/events or contracts/routes.",
+      from: { path: "^src/features/([^/]+)/" },
+      to: { path: "^src/features/", pathNot: "^src/features/$1/" },
+    },
+    {
+      name: "no-feature-deep-imports",
+      severity: "error",
+      comment: "External layers must import a feature only through its root index.ts(x) barrel.",
+      from: { path: "^src/", pathNot: "^src/features/" },
+      to: { path: "^src/features/[^/]+/", pathNot: "^src/features/[^/]+/index\\.(ts|tsx)$" },
+    },
+    {
+      name: "no-internal-cross-boundary",
+      severity: "error",
+      comment: "Modules named *.internal.* are private to their owning unit.",
+      from: { path: "^src/(features/[^/]+|kernel/[^/]+|contracts|flows|shell)/" },
+      to: { path: "\\.internal\\.(ts|tsx|js|jsx)$", pathNot: "^src/$1/" },
+    },
+    {
+      name: "no-root-importing-internal",
+      severity: "error",
+      comment: "Root entry files may not reach into *.internal.* modules.",
+      from: { path: "^src/[^/]+$" },
+      to: { path: "\\.internal\\.(ts|tsx|js|jsx)$" },
+    },
+    {
+      name: "no-prod-importing-tests-or-fixtures",
+      severity: "error",
+      comment: "Production source files must never import test files or sandbox fixtures.",
+      from: { path: "^src/", pathNot: ["\\.(test|spec|fixture)\\.(ts|tsx|js|jsx)$", "(^|/)__tests__/"] },
+      to: { path: ["\\.(test|spec|fixture)\\.(ts|tsx|js|jsx)$", "(^|/)__tests__/"] },
+    },
+    {
+      name: "features-cannot-import-shell-or-flows",
+      severity: "error",
+      comment: "Dependency direction is strictly shell -> flows -> features -> kernel/contracts.",
+      from: { path: "^src/features/" },
+      to: { path: "^src/(shell|flows)/" },
+    },
+    {
+      name: "flows-cannot-import-shell",
+      severity: "error",
+      comment: "Flows orchestrate features and must stay independent of the app shell.",
+      from: { path: "^src/flows/" },
+      to: { path: "^src/shell/" },
+    },
+    {
+      name: "kernel-is-domain-free",
+      severity: "error",
+      comment: "Kernel holds only domain-free primitives and pure utilities.",
+      from: { path: "^src/kernel/" },
+      to: { path: "^src/(shell|flows|features|contracts)/" },
+    },
+    {
+      name: "contracts-are-leaf-only",
+      severity: "error",
+      comment: "Contracts define shared schemas and route builders with zero upward dependencies.",
+      from: { path: "^src/contracts/" },
+      to: { path: "^src/(shell|flows|features|kernel)/" },
+    },
+    {
+      name: "no-circular",
+      severity: "error",
+      comment: "Disallow circular module graphs across src/.",
+      from: { path: "^src/" },
+      to: { circular: true },
+    },
+  ],
+  options: {
+    doNotFollow: { path: "node_modules" },
+    tsPreCompilationDeps: true,
+    tsConfig: { fileName: "tsconfig.json" },
+    enhancedResolveOptions: {
+      exportsFields: ["exports"],
+      conditionNames: ["import", "require", "node", "default"],
+    },
+    reporterOptions: { text: { highlightFocused: true } },
+  },
+};
