@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.4 - 2026-12-09
+
+- Images emitted as `<a><img ...></a>` so GitHub no longer opens the raw SVG on click; lint checks `<img src>` targets.
+- Drop the outer `.canvas` frame (`PAD` 2, transparent root); terms become a flat 2-col card grid; part cards: What + Why side by side, How full width.
+- Section intros move out of SVGs into markdown under the heading; `PART N - ...` kickers removed.
+- `tag` optional; drop "101" framing from prompts, docs, fixture.
+- Tighter field caps (lead 240 x 1-2, terms 40/180, intro 180, step 200, what/why 220, how 140 x 1-4, rule 200, callout 200); new style rules: ~20 words/sentence, no TOC lead, noun-first terms.
+- `## Getting started` generated into `body.md`: compact `start-*.svg` action cards above copyable fences; replaces separate Install / Uninstall sections. Brief adds `lang`, `note`, `install.prereq`; keys in `unverified` get an `untested` pill; verify fails on stale render.
+- `How it works` now precedes `Key terms`; lint enforces order.
+- Fix callout clip radius mismatch; no trailing table rule after last row.
+- Re-render own README and cards.
+
 ## 0.1.3 - 2026-12-09
 
 - Fix cards rendering all black in Qt SVG (KDE Dolphin thumbnails, Gwenview): `svgcards.py` emits literal hex colors instead of CSS custom properties; dark mode repeats color rules inside `@media`.

@@ -1,15 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 471" width="100%" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 344" width="100%" role="img" aria-labelledby="t d">
 <title id="t">Key terms</title>
-<desc id="d">- What is a "skill"? A folder with a SKILL.md that an agent harness (Pi, Claude Code) loads on demand. This one is invoked by name; model invocation is disabled.
-- What is "the brief"? A temporary brief.json in the OS temp directory for the project. The agent writes its findings and explainer content there; the scripts only read it.
-- What is a "card"? One README section rendered as a standalone SVG. GitHub strips CSS from README HTML but keeps it inside a linked SVG, so the design survives.
-- What is "body.md"? A temporary markdown file of every SVG card and the nav line, generated from the brief. The agent pastes it into the README unchanged.
-- What is a "step check"? Code that runs on done and either advances the workflow or prints what is still missing. The agent cannot skip it.</desc>
+<desc id="d">- Skill A folder with a SKILL.md that an agent harness loads on demand. This one is invoked by name.
+- brief.json Temporary JSON in the OS temp dir. The agent writes findings and card text there; the scripts only read it.
+- Card One README section rendered as a standalone SVG. GitHub keeps CSS inside a linked SVG, so the design survives.
+- body.md Generated markdown with every card, the nav line, and Getting started. Pasted into the README unchanged.
+- Step check Code that runs on done. It advances the workflow or prints what is still missing.</desc>
 <style>
-.canvas{fill:#f6f7f9;stroke:#e5e7eb}
 .card{fill:#ffffff;stroke:#e5e7eb}
 .inset{fill:#f0f2f6}
-.t,.th,.kicker,.label-accent,.num-t{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.t,.th,.label-accent,.num-t{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
 .t{fill:#111827}
 .m{fill:#4b5563}
 .h1{letter-spacing:-0.02em}
@@ -18,7 +17,6 @@
 .c{font-size:0.92em;fill:#1d4ed8}
 .mid{text-anchor:middle}
 .up{letter-spacing:0.05em;font-weight:700}
-.kicker{font-weight:800;letter-spacing:0.08em;fill:#0f766e}
 .label-accent{font-weight:800;letter-spacing:0.08em;fill:#1d4ed8}
 .th{font-weight:700;letter-spacing:0.06em;fill:#4b5563}
 .rule{stroke:#e5e7eb;stroke-width:1}
@@ -37,6 +35,7 @@
 .soft-teal{fill:#f0fdfa;stroke:#ccfbf1}
 .bar-accent{fill:#1d4ed8}
 .bar-teal{fill:#0f766e}
+.bar-neutral{fill:#4b5563}
 .chip{fill:#ffffff;stroke:#e5e7eb;stroke-width:1.5;animation:hi 5.6s ease infinite}
 .wire{stroke:#e5e7eb;stroke-width:2;stroke-linecap:round}
 .head{fill:none;stroke:#4b5563;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -44,14 +43,12 @@
 @keyframes hi{0%,100.0%,100%{fill:#ffffff;stroke:#e5e7eb}15.0%,75.0%{fill:#eff6ff;stroke:#1d4ed8}}
 @keyframes flow{0%{stroke-dashoffset:10;opacity:1}50.0%{stroke-dashoffset:-60;opacity:1}50.1%,100%{opacity:0}}
 @media (prefers-color-scheme: dark){
-.canvas{fill:#0d1117;stroke:#30363d}
 .card{fill:#161b22;stroke:#30363d}
 .inset{fill:#1f2630}
 .t{fill:#e6edf3}
 .m{fill:#9ba5b1}
 .b{font-weight:700;fill:#e6edf3}
 .c{font-size:0.92em;fill:#6ea8fe}
-.kicker{font-weight:800;letter-spacing:0.08em;fill:#2dd4bf}
 .label-accent{font-weight:800;letter-spacing:0.08em;fill:#6ea8fe}
 .th{font-weight:700;letter-spacing:0.06em;fill:#9ba5b1}
 .rule{stroke:#30363d;stroke-width:1}
@@ -70,6 +67,7 @@
 .soft-teal{fill:#0f2a28;stroke:#134e48}
 .bar-accent{fill:#6ea8fe}
 .bar-teal{fill:#2dd4bf}
+.bar-neutral{fill:#9ba5b1}
 .chip{fill:#161b22;stroke:#30363d;stroke-width:1.5;animation:hi 5.6s ease infinite}
 .wire{stroke:#30363d;stroke-width:2;stroke-linecap:round}
 .head{fill:none;stroke:#9ba5b1;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -78,31 +76,24 @@
 }
 @media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}
 </style>
-<rect x="0.5" y="0.5" width="879" height="470" rx="12" class="canvas"/>
-<rect x="20.0" y="20.0" width="840.0" height="431.2" rx="12" class="card"/>
-<rect x="40.0" y="40.0" width="393.0" height="121.1" rx="8" class="inset"/>
-<text x="56.0" y="71.2" class="t" font-size="14.5"><tspan class="b">What is a "skill"?</tspan></text>
-<text x="56.0" y="96.5" class="t m" font-size="13.5">A folder with a <tspan class="c">SKILL.md</tspan> that an agent harness (Pi,</text>
-<text x="56.0" y="117.4" class="t m" font-size="13.5">Claude Code) loads on demand. This one is invoked by</text>
-<text x="56.0" y="138.3" class="t m" font-size="13.5">name; model invocation is disabled.</text>
-<rect x="447.0" y="40.0" width="393.0" height="121.1" rx="8" class="inset"/>
-<text x="463.0" y="71.2" class="t" font-size="14.5"><tspan class="b">What is "the brief"?</tspan></text>
-<text x="463.0" y="96.5" class="t m" font-size="13.5">A temporary <tspan class="c">brief.json</tspan> in the OS temp directory for</text>
-<text x="463.0" y="117.4" class="t m" font-size="13.5">the project. The agent writes its findings and explainer</text>
-<text x="463.0" y="138.3" class="t m" font-size="13.5">content there; the scripts only read it.</text>
-<rect x="40.0" y="175.1" width="393.0" height="121.1" rx="8" class="inset"/>
-<text x="56.0" y="206.3" class="t" font-size="14.5"><tspan class="b">What is a "card"?</tspan></text>
-<text x="56.0" y="231.6" class="t m" font-size="13.5">One README section rendered as a standalone SVG.</text>
-<text x="56.0" y="252.5" class="t m" font-size="13.5">GitHub strips CSS from README HTML but keeps it</text>
-<text x="56.0" y="273.4" class="t m" font-size="13.5">inside a linked SVG, so the design survives.</text>
-<rect x="447.0" y="175.1" width="393.0" height="121.1" rx="8" class="inset"/>
-<text x="463.0" y="206.3" class="t" font-size="14.5"><tspan class="b">What is "body.md"?</tspan></text>
-<text x="463.0" y="231.6" class="t m" font-size="13.5">A temporary markdown file of every SVG card and the</text>
-<text x="463.0" y="252.5" class="t m" font-size="13.5">nav line, generated from the brief. The agent pastes it</text>
-<text x="463.0" y="273.4" class="t m" font-size="13.5">into the README unchanged.</text>
-<rect x="40.0" y="310.1" width="393.0" height="121.1" rx="8" class="inset"/>
-<text x="56.0" y="341.4" class="t" font-size="14.5"><tspan class="b">What is a "step check"?</tspan></text>
-<text x="56.0" y="366.6" class="t m" font-size="13.5">Code that runs on <tspan class="c">done</tspan> and either advances the</text>
-<text x="56.0" y="387.6" class="t m" font-size="13.5">workflow or prints what is still missing. The agent</text>
-<text x="56.0" y="408.5" class="t m" font-size="13.5">cannot skip it.</text>
+<rect x="2.0" y="2.0" width="431.0" height="104.1" rx="12" class="card"/>
+<text x="20.0" y="35.8" class="t" font-size="15"><tspan class="b">Skill</tspan></text>
+<text x="20.0" y="60.4" class="t m" font-size="13.5">A folder with a <tspan class="c">SKILL.md</tspan> that an agent harness loads on</text>
+<text x="20.0" y="81.3" class="t m" font-size="13.5">demand. This one is invoked by name.</text>
+<rect x="447.0" y="2.0" width="431.0" height="104.1" rx="12" class="card"/>
+<text x="465.0" y="35.8" class="t" font-size="15"><tspan class="c">brief.json</tspan></text>
+<text x="465.0" y="60.4" class="t m" font-size="13.5">Temporary JSON in the OS temp dir. The agent writes findings</text>
+<text x="465.0" y="81.3" class="t m" font-size="13.5">and card text there; the scripts only read it.</text>
+<rect x="2.0" y="120.1" width="431.0" height="104.1" rx="12" class="card"/>
+<text x="20.0" y="153.8" class="t" font-size="15"><tspan class="b">Card</tspan></text>
+<text x="20.0" y="178.5" class="t m" font-size="13.5">One README section rendered as a standalone SVG. GitHub</text>
+<text x="20.0" y="199.5" class="t m" font-size="13.5">keeps CSS inside a linked SVG, so the design survives.</text>
+<rect x="447.0" y="120.1" width="431.0" height="104.1" rx="12" class="card"/>
+<text x="465.0" y="153.8" class="t" font-size="15"><tspan class="c">body.md</tspan></text>
+<text x="465.0" y="178.5" class="t m" font-size="13.5">Generated markdown with every card, the nav line, and Getting</text>
+<text x="465.0" y="199.5" class="t m" font-size="13.5">started. Pasted into the README unchanged.</text>
+<rect x="2.0" y="238.2" width="431.0" height="104.1" rx="12" class="card"/>
+<text x="20.0" y="271.9" class="t" font-size="15"><tspan class="b">Step check</tspan></text>
+<text x="20.0" y="296.6" class="t m" font-size="13.5">Code that runs on <tspan class="c">done</tspan>. It advances the workflow or prints</text>
+<text x="20.0" y="317.6" class="t m" font-size="13.5">what is still missing.</text>
 </svg>

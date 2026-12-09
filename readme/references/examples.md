@@ -1,4 +1,4 @@
-# 101 examples: weak -> better
+# Examples: weak -> better
 
 Drawn from the `readme` skill itself. Illustrative; verify every name and number against the real project.
 
@@ -6,24 +6,26 @@ Drawn from the `readme` skill itself. Illustrative; verify every name and number
 
 Weak: `"readme is a powerful, seamless documentation solution for modern AI workflows."`
 
+Weak (table of contents): `"readme writes a README that explains key terms, how it works, each part, plus Install and Uninstall."`
+
 Better:
 ```json
 "lead": [
-  "**readme** is an agent skill that writes a project's `README.md` as a 101 explainer: key terms, how the project works, what each part does and why, plus Install, Getting started and Uninstall. Sections render as SVG cards that keep their design on GitHub.",
+  "**readme** is an agent skill that writes a project's `README.md`. Each section renders as an SVG card that keeps its design on GitHub.",
   "The agent never decides when it is finished. A script hands out one step at a time and refuses to advance until that step's check passes."
 ]
 ```
-Says what it does, how, and one guarantee. No adjectives.
+Says what it does, how, and one guarantee. No adjectives, no section list.
 
 ## Key term
 
-Weak: `{"q": "Step check", "a": "The check component."}`
+Weak: `{"q": "What is a \"step check\"?", "a": "The check component."}`
 
 Better:
 ```json
-{"q": "What is a \"step check\"?", "a": "Code that runs on `done` and either advances the workflow or prints what is still missing. The agent cannot skip it."}
+{"q": "Step check", "a": "Code that runs on `done`. It advances the workflow or prints what is still missing."}
 ```
-Question form; answer = definition + why it matters.
+Noun label; answer = definition + why it matters, 1-2 sentences.
 
 ## Step
 
@@ -31,7 +33,7 @@ Weak: `{"name": "Validation", "body": "Data is validated efficiently."}`
 
 Better:
 ```json
-{"name": "outline", "body": "Fill `explainer` in the temp brief: lead, terms, steps, parts with What/How/Why, optional output, reference and principles. Checked against field caps, ASCII, and that each part's file exists."}
+{"name": "outline", "body": "Fill `explainer` in the temp brief. Checked against field caps, ASCII, and that each part's file exists."}
 ```
 Short verb name; body names the mechanism and the artifact.
 
@@ -48,17 +50,17 @@ Better:
   "name": "Workflow state machine",
   "file": "scripts/readmeflow.py",
   "tools": ["start", "status", "done", "--root"],
-  "what": "Drives a run step by step. It prints the current step's instructions, and on `done` runs that step's check before moving on. When `verify` passes it deletes the temp run directory and prints what to report.",
+  "what": "Drives a run step by step. On `done` it runs the step's check before moving on.",
   "how": [
-    "Steps run in fixed order: inspect, outline, render, draft, verify.",
-    "`start` writes a brief skeleton in an OS temp dir and replaces any unfinished run.",
-    "Each check names every missing field at once, e.g. `install` needs exactly one of `command` or `na`.",
-    "The brief must be ASCII; non-ASCII characters are listed and refused."
+    "Fixed order: inspect, outline, render, draft, verify.",
+    "`start` writes a brief skeleton in an OS temp dir.",
+    "Each check names every missing field at once.",
+    "Non-ASCII characters in the brief are listed and refused."
   ],
-  "why": "An agent left alone declares victory early: it skips reading the project, invents commands, or forgets a section. A script with hard checks turns \"done\" into something that can be tested."
+  "why": "An agent left alone declares victory early. Hard checks turn \"done\" into something testable."
 }
 ```
-What = job. How = thresholds/order/guards from code. Why = failure prevented.
+What = job. How = thresholds/order/guards from code, front-loaded. Why = failure prevented.
 
 ## Principle
 
@@ -66,39 +68,32 @@ Weak: `{"tag": "quality", "name": "Reliable", "body": "The system is reliable."}
 
 Better:
 ```json
-{"tag": "verbatim", "name": "Never invent a command", "body": "Install, first use and removal commands come from the repo and must appear in the README word for word. Commands that could not be run are marked untested."}
+{"tag": "verbatim", "name": "Never invent a command", "body": "Commands come from the repo and are rendered word for word. Commands that could not be run get an `untested` pill."}
 ```
-Tag = real invariant id or short label; body = the rule + what happens on failure.
+Tag = real invariant id or short label; body = the rule, then what happens on failure.
 
 ## Key idea callout
 
 Weak: `"**Note:** this is very important."`
 
-Better: `"**The key idea:** the agent fills one temporary JSON brief and a script gates every step; when `verify` passes, the temp files disappear and only the README and SVGs remain."`
+Better: `"**The key idea:** the agent fills one temporary JSON brief and a script gates every step."`
 
-One insight the whole design hangs on.
+One punchy sentence the whole design hangs on.
 
-## Getting started
+## Getting started (brief fields)
 
 Weak:
-````markdown
-## Getting started
-Run the skill and enjoy!
-````
+```json
+"first_use": {"command": "run it", "expected": "it works", "note": "Run the skill and enjoy!"}
+```
 
 Better:
-````markdown
-## Getting started
-
-```bash
-python3 ~/.agents/skills/readme/scripts/readmeflow.py start
+```json
+"first_use": {
+  "command": "python3 ~/.agents/skills/readme/scripts/readmeflow.py start",
+  "expected": "STEP: INSPECT\nRead the project before writing. Cover what exists:",
+  "lang": "bash",
+  "note": "In the agent, ask for `/readme`; it runs the workflow itself. To see step 1 directly:"
+}
 ```
-
-```text
-STEP: INSPECT
-Read the project before writing. Cover what exists:
-```
-
-`start` wrote the temporary brief skeleton and printed step 1. Each `done` checks a step and prints the next, until `DONE`.
-````
-Real command, real output, one sentence linking back to the terms above.
+Real command, real output, a note on what the command does. `render` turns it into a card plus copyable fences.

@@ -1,21 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 832" width="100%" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 605" width="100%" role="img" aria-labelledby="t d">
 <title id="t">Pipeline: inspect -&gt; outline -&gt; render -&gt; draft -&gt; verify</title>
-<desc id="d">Every run walks the same five steps in order. start begins a run, done checks the current step and prints the next one, status reprints it after a context reset.
+<desc id="d">inspect - outline - render - draft - verify
 
-inspect - outline - render - draft - verify
+1. inspect - Read docs, manifest, source, config, and install paths. Record sources, install, first_use and removal from the repo only.
+2. outline - Fill explainer in the temp brief. Checked against field caps, ASCII, and that each part's file exists.
+3. render - svgcards.py render writes one SVG per section and the temporary body.md. The check fails on missing or stale files.
+4. draft - Paste body.md verbatim. It already holds  Getting started with the brief's commands word for word.
+5. verify - Run install and first use when safe. Lint the README, then delete the temp dir.
 
-1. inspect - Read the project: docs, manifest, source modules, config, install and removal paths. Record sources, install, first_use and removal; only commands found in the repo.
-2. outline - Fill explainer in the temp brief: lead, terms, steps, parts with What/How/Why, optional output, reference and principles. Checked against field caps, ASCII, and that each part's file exists.
-3. render - svgcards.py render writes one SVG per section and the temporary body.md. The check re-renders in memory and fails if anything on disk is missing or stale.
-4. draft - Paste body.md verbatim, then add  Install,  Getting started and  Uninstall with the brief's commands word for word.
-5. verify - Run install and first use when safe. The lint checks ASCII, placeholders, local links, required headings, verbatim commands, and that body.md is still intact, then deletes the temp dir.
-
- The key idea: the agent fills one temporary JSON brief and a script gates every step; when verify passes, the temp files disappear and only the README and SVGs remain.</desc>
+ The key idea: the agent fills one temporary JSON brief and a script gates every step.</desc>
 <style>
-.canvas{fill:#f6f7f9;stroke:#e5e7eb}
 .card{fill:#ffffff;stroke:#e5e7eb}
 .inset{fill:#f0f2f6}
-.t,.th,.kicker,.label-accent,.num-t{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.t,.th,.label-accent,.num-t{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
 .t{fill:#111827}
 .m{fill:#4b5563}
 .h1{letter-spacing:-0.02em}
@@ -24,7 +21,6 @@ inspect - outline - render - draft - verify
 .c{font-size:0.92em;fill:#1d4ed8}
 .mid{text-anchor:middle}
 .up{letter-spacing:0.05em;font-weight:700}
-.kicker{font-weight:800;letter-spacing:0.08em;fill:#0f766e}
 .label-accent{font-weight:800;letter-spacing:0.08em;fill:#1d4ed8}
 .th{font-weight:700;letter-spacing:0.06em;fill:#4b5563}
 .rule{stroke:#e5e7eb;stroke-width:1}
@@ -43,6 +39,7 @@ inspect - outline - render - draft - verify
 .soft-teal{fill:#f0fdfa;stroke:#ccfbf1}
 .bar-accent{fill:#1d4ed8}
 .bar-teal{fill:#0f766e}
+.bar-neutral{fill:#4b5563}
 .chip{fill:#ffffff;stroke:#e5e7eb;stroke-width:1.5;animation:hi 5.6s ease infinite}
 .wire{stroke:#e5e7eb;stroke-width:2;stroke-linecap:round}
 .head{fill:none;stroke:#4b5563;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -50,14 +47,12 @@ inspect - outline - render - draft - verify
 @keyframes hi{0%,20.0%,100%{fill:#ffffff;stroke:#e5e7eb}3.0%,15.0%{fill:#eff6ff;stroke:#1d4ed8}}
 @keyframes flow{0%{stroke-dashoffset:10;opacity:1}10.0%{stroke-dashoffset:-60;opacity:1}10.1%,100%{opacity:0}}
 @media (prefers-color-scheme: dark){
-.canvas{fill:#0d1117;stroke:#30363d}
 .card{fill:#161b22;stroke:#30363d}
 .inset{fill:#1f2630}
 .t{fill:#e6edf3}
 .m{fill:#9ba5b1}
 .b{font-weight:700;fill:#e6edf3}
 .c{font-size:0.92em;fill:#6ea8fe}
-.kicker{font-weight:800;letter-spacing:0.08em;fill:#2dd4bf}
 .label-accent{font-weight:800;letter-spacing:0.08em;fill:#6ea8fe}
 .th{font-weight:700;letter-spacing:0.06em;fill:#9ba5b1}
 .rule{stroke:#30363d;stroke-width:1}
@@ -76,6 +71,7 @@ inspect - outline - render - draft - verify
 .soft-teal{fill:#0f2a28;stroke:#134e48}
 .bar-accent{fill:#6ea8fe}
 .bar-teal{fill:#2dd4bf}
+.bar-neutral{fill:#9ba5b1}
 .chip{fill:#161b22;stroke:#30363d;stroke-width:1.5;animation:hi 5.6s ease infinite}
 .wire{stroke:#30363d;stroke-width:2;stroke-linecap:round}
 .head{fill:none;stroke:#9ba5b1;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -84,69 +80,57 @@ inspect - outline - render - draft - verify
 }
 @media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}
 </style>
-<rect x="0.5" y="0.5" width="879" height="831" rx="12" class="canvas"/>
-<text x="20.0" y="32.0" class="kicker" font-size="12">PART 1 - THE PROCESS</text>
-<text x="20.0" y="59.8" class="t m" font-size="15">Every run walks the same five steps in order. <tspan class="c">start</tspan> begins a run, <tspan class="c">done</tspan> checks the current step and prints the next one,</text>
-<text x="20.0" y="82.2" class="t m" font-size="15"><tspan class="c">status</tspan> reprints it after a context reset.</text>
-<rect x="20.0" y="105.0" width="840.0" height="84.0" rx="12" class="card"/>
-<rect x="149.1" y="129.0" width="87.5" height="36" rx="18" class="chip" style="animation-delay:0.00s;animation-duration:7.0s"/>
-<text x="192.8" y="151.7" class="t mono mid" font-size="13.0">inspect</text>
-<line x1="242.6" y1="147.0" x2="274.6" y2="147.0" class="wire"/>
-<line x1="242.6" y1="147.0" x2="274.6" y2="147.0" class="signal" style="animation-delay:0.70s;animation-duration:7.0s"/>
-<path d="M268.6 142.0 L274.6 147.0 L268.6 152.0" class="head"/>
-<rect x="280.6" y="129.0" width="87.5" height="36" rx="18" class="chip" style="animation-delay:1.40s;animation-duration:7.0s"/>
-<text x="324.4" y="151.7" class="t mono mid" font-size="13.0">outline</text>
-<line x1="374.1" y1="147.0" x2="406.1" y2="147.0" class="wire"/>
-<line x1="374.1" y1="147.0" x2="406.1" y2="147.0" class="signal" style="animation-delay:2.10s;animation-duration:7.0s"/>
-<path d="M400.1 142.0 L406.1 147.0 L400.1 152.0" class="head"/>
-<rect x="412.1" y="129.0" width="79.6" height="36" rx="18" class="chip" style="animation-delay:2.80s;animation-duration:7.0s"/>
-<text x="451.9" y="151.7" class="t mono mid" font-size="13.0">render</text>
-<line x1="497.7" y1="147.0" x2="529.7" y2="147.0" class="wire"/>
-<line x1="497.7" y1="147.0" x2="529.7" y2="147.0" class="signal" style="animation-delay:3.50s;animation-duration:7.0s"/>
-<path d="M523.7 142.0 L529.7 147.0 L523.7 152.0" class="head"/>
-<rect x="535.7" y="129.0" width="71.7" height="36" rx="18" class="chip" style="animation-delay:4.20s;animation-duration:7.0s"/>
-<text x="571.5" y="151.7" class="t mono mid" font-size="13.0">draft</text>
-<line x1="613.3" y1="147.0" x2="645.3" y2="147.0" class="wire"/>
-<line x1="613.3" y1="147.0" x2="645.3" y2="147.0" class="signal" style="animation-delay:4.90s;animation-duration:7.0s"/>
-<path d="M639.3 142.0 L645.3 147.0 L639.3 152.0" class="head"/>
-<rect x="651.3" y="129.0" width="79.6" height="36" rx="18" class="chip" style="animation-delay:5.60s;animation-duration:7.0s"/>
-<text x="691.1" y="151.7" class="t mono mid" font-size="13.0">verify</text>
-<rect x="20.0" y="205.0" width="413.0" height="167.8" rx="12" class="card"/>
-<text x="38.0" y="234.0" class="label-accent" font-size="11">STEP 1</text>
-<text x="38.0" y="260.9" class="t" font-size="17"><tspan class="b">inspect</tspan></text>
-<text x="38.0" y="285.3" class="t m" font-size="13.5">Read the project: docs, manifest, source modules, config,</text>
-<text x="38.0" y="306.2" class="t m" font-size="13.5">install and removal paths. Record <tspan class="c">sources</tspan>, <tspan class="c">install</tspan>,</text>
-<text x="38.0" y="327.1" class="t m" font-size="13.5"><tspan class="c">first_use</tspan> and <tspan class="c">removal</tspan>; only commands found in the</text>
-<text x="38.0" y="348.1" class="t m" font-size="13.5">repo.</text>
-<rect x="447.0" y="205.0" width="413.0" height="167.8" rx="12" class="card"/>
-<text x="465.0" y="234.0" class="label-accent" font-size="11">STEP 2</text>
-<text x="465.0" y="260.9" class="t" font-size="17"><tspan class="b">outline</tspan></text>
-<text x="465.0" y="285.3" class="t m" font-size="13.5">Fill <tspan class="c">explainer</tspan> in the temp brief: lead, terms, steps, parts</text>
-<text x="465.0" y="306.2" class="t m" font-size="13.5">with What/How/Why, optional output, reference and</text>
-<text x="465.0" y="327.1" class="t m" font-size="13.5">principles. Checked against field caps, ASCII, and that</text>
-<text x="465.0" y="348.1" class="t m" font-size="13.5">each part's file exists.</text>
-<rect x="20.0" y="386.8" width="413.0" height="146.9" rx="12" class="card"/>
-<text x="38.0" y="415.8" class="label-accent" font-size="11">STEP 3</text>
-<text x="38.0" y="442.7" class="t" font-size="17"><tspan class="b">render</tspan></text>
-<text x="38.0" y="467.1" class="t m" font-size="13.5"><tspan class="c">svgcards.py render</tspan> writes one SVG per section and the</text>
-<text x="38.0" y="488.0" class="t m" font-size="13.5">temporary <tspan class="c">body.md</tspan>. The check re-renders in memory and</text>
-<text x="38.0" y="508.9" class="t m" font-size="13.5">fails if anything on disk is missing or stale.</text>
-<rect x="447.0" y="386.8" width="413.0" height="146.9" rx="12" class="card"/>
-<text x="465.0" y="415.8" class="label-accent" font-size="11">STEP 4</text>
-<text x="465.0" y="442.7" class="t" font-size="17"><tspan class="b">draft</tspan></text>
-<text x="465.0" y="467.1" class="t m" font-size="13.5">Paste <tspan class="c">body.md</tspan> verbatim, then add <tspan class="c">## Install</tspan>, <tspan class="c">##</tspan></text>
-<text x="465.0" y="488.0" class="t m" font-size="13.5"><tspan class="c">Getting started</tspan> and <tspan class="c">## Uninstall</tspan> with the brief's</text>
-<text x="465.0" y="508.9" class="t m" font-size="13.5">commands word for word.</text>
-<rect x="20.0" y="547.7" width="413.0" height="167.8" rx="12" class="card"/>
-<text x="38.0" y="576.7" class="label-accent" font-size="11">STEP 5</text>
-<text x="38.0" y="603.5" class="t" font-size="17"><tspan class="b">verify</tspan></text>
-<text x="38.0" y="627.9" class="t m" font-size="13.5">Run install and first use when safe. The lint checks ASCII,</text>
-<text x="38.0" y="648.9" class="t m" font-size="13.5">placeholders, local links, required headings, verbatim</text>
-<text x="38.0" y="669.8" class="t m" font-size="13.5">commands, and that <tspan class="c">body.md</tspan> is still intact, then deletes</text>
-<text x="38.0" y="690.7" class="t m" font-size="13.5">the temp dir.</text>
-<rect x="20.0" y="731.5" width="840.0" height="81.0" rx="10" class="soft-accent"/>
-<defs><clipPath id="clip1"><rect x="20.0" y="731.5" width="840.0" height="81.0" rx="12"/></clipPath></defs>
-<rect x="20.0" y="731.5" width="4" height="81.0" class="bar-accent" clip-path="url(#clip1)"/>
-<text x="42.0" y="764.7" class="t" font-size="14.5"><tspan class="b">The key idea:</tspan> the agent fills one temporary JSON brief and a script gates every step; when <tspan class="c">verify</tspan> passes, the temp</text>
-<text x="42.0" y="787.2" class="t" font-size="14.5">files disappear and only the README and SVGs remain.</text>
+<rect x="2.0" y="2.0" width="876.0" height="84.0" rx="12" class="card"/>
+<rect x="149.1" y="26.0" width="87.5" height="36" rx="18" class="chip" style="animation-delay:0.00s;animation-duration:7.0s"/>
+<text x="192.8" y="48.7" class="t mono mid" font-size="13.0">inspect</text>
+<line x1="242.6" y1="44.0" x2="274.6" y2="44.0" class="wire"/>
+<line x1="242.6" y1="44.0" x2="274.6" y2="44.0" class="signal" style="animation-delay:0.70s;animation-duration:7.0s"/>
+<path d="M268.6 39.0 L274.6 44.0 L268.6 49.0" class="head"/>
+<rect x="280.6" y="26.0" width="87.5" height="36" rx="18" class="chip" style="animation-delay:1.40s;animation-duration:7.0s"/>
+<text x="324.4" y="48.7" class="t mono mid" font-size="13.0">outline</text>
+<line x1="374.1" y1="44.0" x2="406.1" y2="44.0" class="wire"/>
+<line x1="374.1" y1="44.0" x2="406.1" y2="44.0" class="signal" style="animation-delay:2.10s;animation-duration:7.0s"/>
+<path d="M400.1 39.0 L406.1 44.0 L400.1 49.0" class="head"/>
+<rect x="412.1" y="26.0" width="79.6" height="36" rx="18" class="chip" style="animation-delay:2.80s;animation-duration:7.0s"/>
+<text x="451.9" y="48.7" class="t mono mid" font-size="13.0">render</text>
+<line x1="497.7" y1="44.0" x2="529.7" y2="44.0" class="wire"/>
+<line x1="497.7" y1="44.0" x2="529.7" y2="44.0" class="signal" style="animation-delay:3.50s;animation-duration:7.0s"/>
+<path d="M523.7 39.0 L529.7 44.0 L523.7 49.0" class="head"/>
+<rect x="535.7" y="26.0" width="71.7" height="36" rx="18" class="chip" style="animation-delay:4.20s;animation-duration:7.0s"/>
+<text x="571.5" y="48.7" class="t mono mid" font-size="13.0">draft</text>
+<line x1="613.3" y1="44.0" x2="645.3" y2="44.0" class="wire"/>
+<line x1="613.3" y1="44.0" x2="645.3" y2="44.0" class="signal" style="animation-delay:4.90s;animation-duration:7.0s"/>
+<path d="M639.3 39.0 L645.3 44.0 L639.3 49.0" class="head"/>
+<rect x="651.3" y="26.0" width="79.6" height="36" rx="18" class="chip" style="animation-delay:5.60s;animation-duration:7.0s"/>
+<text x="691.1" y="48.7" class="t mono mid" font-size="13.0">verify</text>
+<rect x="2.0" y="102.0" width="431.0" height="146.9" rx="12" class="card"/>
+<text x="20.0" y="131.0" class="label-accent" font-size="11">STEP 1</text>
+<text x="20.0" y="157.8" class="t" font-size="17"><tspan class="b">inspect</tspan></text>
+<text x="20.0" y="182.3" class="t m" font-size="13.5">Read docs, manifest, source, config, and install paths. Record</text>
+<text x="20.0" y="203.2" class="t m" font-size="13.5"><tspan class="c">sources</tspan>, <tspan class="c">install</tspan>, <tspan class="c">first_use</tspan> and <tspan class="c">removal</tspan> from the repo</text>
+<text x="20.0" y="224.1" class="t m" font-size="13.5">only.</text>
+<rect x="447.0" y="102.0" width="431.0" height="146.9" rx="12" class="card"/>
+<text x="465.0" y="131.0" class="label-accent" font-size="11">STEP 2</text>
+<text x="465.0" y="157.8" class="t" font-size="17"><tspan class="b">outline</tspan></text>
+<text x="465.0" y="182.3" class="t m" font-size="13.5">Fill <tspan class="c">explainer</tspan> in the temp brief. Checked against field caps,</text>
+<text x="465.0" y="203.2" class="t m" font-size="13.5">ASCII, and that each part's file exists.</text>
+<rect x="2.0" y="262.9" width="431.0" height="125.9" rx="12" class="card"/>
+<text x="20.0" y="291.9" class="label-accent" font-size="11">STEP 3</text>
+<text x="20.0" y="318.7" class="t" font-size="17"><tspan class="b">render</tspan></text>
+<text x="20.0" y="343.2" class="t m" font-size="13.5"><tspan class="c">svgcards.py render</tspan> writes one SVG per section and the</text>
+<text x="20.0" y="364.1" class="t m" font-size="13.5">temporary <tspan class="c">body.md</tspan>. The check fails on missing or stale files.</text>
+<rect x="447.0" y="262.9" width="431.0" height="125.9" rx="12" class="card"/>
+<text x="465.0" y="291.9" class="label-accent" font-size="11">STEP 4</text>
+<text x="465.0" y="318.7" class="t" font-size="17"><tspan class="b">draft</tspan></text>
+<text x="465.0" y="343.2" class="t m" font-size="13.5">Paste <tspan class="c">body.md</tspan> verbatim. It already holds <tspan class="c">## Getting</tspan></text>
+<text x="465.0" y="364.1" class="t m" font-size="13.5"><tspan class="c">started</tspan> with the brief's commands word for word.</text>
+<rect x="2.0" y="402.8" width="431.0" height="125.9" rx="12" class="card"/>
+<text x="20.0" y="431.8" class="label-accent" font-size="11">STEP 5</text>
+<text x="20.0" y="458.7" class="t" font-size="17"><tspan class="b">verify</tspan></text>
+<text x="20.0" y="483.1" class="t m" font-size="13.5">Run install and first use when safe. Lint the README, then</text>
+<text x="20.0" y="504.0" class="t m" font-size="13.5">delete the temp dir.</text>
+<rect x="2.0" y="544.8" width="876.0" height="58.5" rx="10" class="soft-accent"/>
+<defs><clipPath id="clip1"><rect x="2.0" y="544.8" width="876.0" height="58.5" rx="10"/></clipPath></defs>
+<rect x="2.0" y="544.8" width="4" height="58.5" class="bar-accent" clip-path="url(#clip1)"/>
+<text x="24.0" y="578.0" class="t" font-size="14.5"><tspan class="b">The key idea:</tspan> the agent fills one temporary JSON brief and a script gates every step.</text>
 </svg>

@@ -1,57 +1,63 @@
-![The readme skill: brief, cards, and checks](docs/assets/readme/hero.svg)
+<a><img src="docs/assets/readme/hero.svg" alt="The readme skill: brief, cards, and checks" width="100%"></a>
 
 <p align="center">
 
-[Key terms](#key-terms) - [How it works](#how-it-works) - [The parts](#the-parts) - [What the README gets](#what-the-readme-gets) - [Quick reference](#quick-reference) - [Design principles](#design-principles) - [Install](#install) - [Getting started](#getting-started) - [Uninstall](#uninstall)
+[How it works](#how-it-works) - [Key terms](#key-terms) - [The parts](#the-parts) - [What the README gets](#what-the-readme-gets) - [Quick reference](#quick-reference) - [Design principles](#design-principles) - [Getting started](#getting-started)
 
 </p>
 
-## Key terms
-
-![Key terms](docs/assets/readme/terms.svg)
-
 ## How it works
 
-![Pipeline: inspect -> outline -> render -> draft -> verify](docs/assets/readme/how.svg)
+Every run walks the same five steps in order. `done` checks the current step and prints the next one.
+
+<a><img src="docs/assets/readme/how.svg" alt="Pipeline: inspect -&gt; outline -&gt; render -&gt; draft -&gt; verify" width="100%"></a>
+
+## Key terms
+
+<a><img src="docs/assets/readme/terms.svg" alt="Key terms" width="100%"></a>
 
 ## The parts
 
-![Part 1: Workflow state machine](docs/assets/readme/part-1.svg)
+Four parts. Two scripts do the work; the references tell the agent how to write.
 
-![Part 2: SVG card renderer](docs/assets/readme/part-2.svg)
+<a><img src="docs/assets/readme/part-1.svg" alt="1. Workflow state machine" width="100%"></a>
 
-![Part 3: Writing references](docs/assets/readme/part-3.svg)
+<a><img src="docs/assets/readme/part-2.svg" alt="2. SVG card renderer" width="100%"></a>
 
-![Part 4: Tests](docs/assets/readme/part-4.svg)
+<a><img src="docs/assets/readme/part-3.svg" alt="3. Writing references" width="100%"></a>
+
+<a><img src="docs/assets/readme/part-4.svg" alt="4. Tests" width="100%"></a>
 
 ## What the README gets
 
-![What the README gets](docs/assets/readme/output.svg)
+Headings stay markdown so links and anchors work.
+
+<a><img src="docs/assets/readme/output.svg" alt="What the README gets" width="100%"></a>
 
 ## Quick reference
 
-![Commands](docs/assets/readme/reference-1.svg)
+Run files live in the OS temp dir and are deleted on completion.
 
-![Files](docs/assets/readme/reference-2.svg)
+<a><img src="docs/assets/readme/reference-1.svg" alt="Commands" width="100%"></a>
+
+<a><img src="docs/assets/readme/reference-2.svg" alt="Files" width="100%"></a>
 
 ## Design principles
 
-![Design principles](docs/assets/readme/principles.svg)
+Rules the checks enforce or the step instructions require.
 
-## Install
+<a><img src="docs/assets/readme/principles.svg" alt="Design principles" width="100%"></a>
 
-Needs Python 3.9+. Nothing to build. Symlink this checkout into each harness's skills directory:
+## Getting started
+
+<a><img src="docs/assets/readme/start-install.svg" alt="1. Install" width="100%"></a>
 
 ```bash
 ln -s "$PWD" ~/.agents/skills/readme
 ln -s "$PWD" ~/.claude/skills/readme
 ```
 
-Model invocation is disabled in `SKILL.md`; invoke the skill by name (`/readme`).
-
-## Getting started
-
-In the agent, from the project to document, ask for `/readme`. The agent runs the workflow itself. To see the first step directly:
+<a><img src="docs/assets/readme/start-use.svg" alt="2. First run" width="100%"></a>
 
 ```bash
 python3 ~/.agents/skills/readme/scripts/readmeflow.py start
@@ -62,14 +68,10 @@ STEP: INSPECT
 Read the project before writing. Cover what exists:
 ```
 
-`start` wrote the temporary brief skeleton and printed step 1. Each `done` checks a step and prints the next, until `DONE`.
-
-## Uninstall
+<a><img src="docs/assets/readme/start-uninstall.svg" alt="3. Uninstall" width="100%"></a>
 
 ```bash
 rm ~/.agents/skills/readme ~/.claude/skills/readme
 ```
-
-Removes the symlinks only. Projects keep no `.agents/readme/` run files; only the generated `docs/assets/readme/` cards and `README.md` remain.
 
 <sub>Derived from `SKILL.md`, `scripts/readmeflow.py`, `scripts/svgcards.py`, `references/`, and `tests/`.</sub>

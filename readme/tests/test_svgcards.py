@@ -37,7 +37,7 @@ class SvgcardsTest(unittest.TestCase):
             ex[k] = None
         self.assertEqual(svgcards.validate(ex), [])
         names = [s['name'] for s in svgcards.sections(ex)]
-        self.assertEqual(names, ['hero', 'terms', 'how', 'part-1', 'part-2'])
+        self.assertEqual(names, ['hero', 'how', 'terms', 'part-1', 'part-2'])
 
     def test_sections_are_valid_ascii_svg(self):
         for s in svgcards.sections(spec()):
@@ -53,8 +53,8 @@ class SvgcardsTest(unittest.TestCase):
             with self.subTest(s['name']):
                 self.assertNotIn('var(', s['svg'])
                 light, dark = s['svg'].split('@media (prefers-color-scheme: dark)', 1)
-                self.assertIn(svgcards.LIGHT['bg'], light)
-                self.assertIn(svgcards.DARK['bg'], dark)
+                self.assertIn(svgcards.LIGHT['surface'], light)
+                self.assertIn(svgcards.DARK['surface'], dark)
 
     def test_clip_paths_inside_defs(self):
         # Qt SVG paints a bare <clipPath> child as a black shape.
@@ -104,16 +104,76 @@ class SvgcardsTest(unittest.TestCase):
         self.assertIn('Section', secs['output'])
         self.assertIn('SVG card renderer', secs['part-2'])
 
+    def brief(self, **kw):
+        b = {'target': 'docs/README.md', 'assets': 'docs/assets/readme',
+             'install': {'command': 'x', 'prereq': 'Python 3.9+'},
+             'first_use': {'command': 'y run', 'expected': 'ok'},
+             'removal': {'na': 'hosted'}, 'explainer': spec(), 'unverified': []}
+        b.update(kw)
+        return b
+
     def test_body_paths_and_nav(self):
-        brief = {'target': 'docs/README.md', 'assets': 'docs/assets/readme',
-                 'install': {'command': 'x'}, 'removal': {'na': 'hosted'}, 'explainer': spec()}
-        out = svgcards.body(brief, svgcards.sections(spec()))
-        self.assertIn('](assets/readme/hero.svg)', out)
-        self.assertIn('[Install](#install)', out)
+        out = svgcards.body(self.brief(), svgcards.sections(spec()))
+        self.assertIn('<a><img src="assets/readme/hero.svg" alt="The readme skill: brief, cards, and checks" '
+                      'width="100%"></a>', out)
+        self.assertNotIn('![', out)
+        self.assertIn('[How it works](#how-it-works) - [Key terms](#key-terms)', out)
         self.assertIn('[Getting started](#getting-started)', out)
+        self.assertNotIn('[Install]', out)
         self.assertNotIn('[Uninstall]', out)
         self.assertNotIn('<details>', out)
-        self.assertNotIn('<summary>md</summary>', out)
+
+    def test_intro_is_markdown_not_svg(self):
+        ex = spec()
+        secs = svgcards.sections(ex)
+        how = next(s for s in secs if s['name'] == 'how')
+        self.assertNotIn('Every run walks', how['svg'])
+        self.assertNotIn('PART ', how['svg'])
+        out = svgcards.body(self.brief(), secs)
+        self.assertIn('## How it works\n\n' + ex['how']['intro'] + '\n\n<a><img', out)
+
+    def test_no_canvas_frame(self):
+        for s in svgcards.sections(spec()):
+            with self.subTest(s['name']):
+                self.assertNotIn('canvas', s['svg'])
+        terms = next(s for s in svgcards.sections(spec()) if s['name'] == 'terms')
+        self.assertNotIn('class="inset"', terms['svg'])
+
+    def test_tag_optional(self):
+        ex = spec()
+        ex['tag'] = ''
+        self.assertEqual(svgcards.validate(ex), [])
+        hero = svgcards.sections(ex)[0]
+        self.assertNotIn('pill-accent"', hero['svg'].split('</style>')[1])
+        self.assertNotIn('**', hero['md'].split('\n')[0])
+
+    def test_getting_started(self):
+        b = self.brief(unverified=['first_use'])
+        start = svgcards.start_sections(b)
+        self.assertEqual([s['name'] for s in start], ['start-install', 'start-use'])
+        self.assertIn('Python 3.9+', start[0]['svg'])
+        self.assertNotIn('untested', start[0]['svg'])
+        self.assertIn('untested', start[1]['svg'])
+        out = svgcards.body(b, svgcards.sections(spec()), start)
+        tail = out.split('## Getting started\n', 1)[1]
+        self.assertIn('alt="1. Install"', tail)
+        self.assertIn('```bash\nx\n```', tail)
+        self.assertIn('```bash\ny run\n```\n\n```text\nok\n```', tail)
+        self.assertNotIn('Uninstall', tail)
+
+    def test_fence_avoids_backticks(self):
+        self.assertEqual(svgcards.fence('a ``` b', 'sh'), '````sh\na ``` b\n````')
+
+    def test_validate_start(self):
+        errors = '\n'.join(svgcards.validate_start({'install': {'lang': 'Bash!', 'note': 'n' * 300}}))
+        self.assertIn('install.lang', errors)
+        self.assertIn('install.note is 300 chars', errors)
+
+    def test_table_no_trailing_rule(self):
+        ex = spec()
+        ex['output'].pop('note')
+        out = next(s for s in svgcards.sections(ex) if s['name'] == 'output')
+        self.assertEqual(out['svg'].count('class="rule"'), len(ex['output']['rows']) - 1)
 
 
 if __name__ == '__main__':

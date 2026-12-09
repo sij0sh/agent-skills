@@ -41,14 +41,14 @@ SKELETON = {
     'target': 'README.md',
     'assets': svgcards.DEFAULT_ASSETS,
     'sources': [],
-    'install': {'command': '', 'na': ''},
-    'first_use': {'command': '', 'expected': ''},
-    'removal': {'command': '', 'na': ''},
+    'install': {'command': '', 'na': '', 'lang': 'bash', 'prereq': '', 'note': ''},
+    'first_use': {'command': '', 'expected': '', 'lang': 'bash', 'note': ''},
+    'removal': {'command': '', 'na': '', 'lang': 'bash', 'note': ''},
     'keep': [],
     'explainer': {
         'title': '', 'tag': '', 'lead': [''],
-        'terms': [{'q': '', 'a': ''}],
         'how': {'intro': '', 'steps': [{'name': '', 'body': ''}], 'key_idea': ''},
+        'terms': [{'q': '', 'a': ''}],
         'parts': {'intro': '', 'items': [{'name': '', 'file': '', 'tools': [], 'what': '', 'how': [''], 'why': ''}]},
         'output': None,
         'reference': None,
@@ -70,19 +70,24 @@ PROMPTS = {
         'Fill {brief}: `target` (README path), `sources` (files and commands read), '
         '`install` and `removal` (`command`, or `na` with the reason, e.g. hosted '
         'service), `first_use` (smallest runnable `command` and its `expected` '
-        'result), `keep` (correct existing content to preserve). Use only commands '
-        'found in the repo; never invent one.\n'
+        'result), `keep` (correct existing content to preserve). Optional per command: '
+        '`lang` (fence language, default bash), `note` (1-2 sentences: what it does, or '
+        'what remains after removal), `install.prereq` (short pill, e.g. `Python 3.9+`). '
+        'Use only commands found in the repo; never invent one.\n'
         'Done when target, sources, install, first_use, and removal are filled.'
     ),
     'outline': (
         'Read {template_md}, {style}, {design}, and {examples}. Fill `explainer` in '
-        '{brief}: a 101 explainer for a reader new to the project. Teach what it is, '
+        '{brief}: an explainer for a reader new to the project. Teach what it is, '
         'how it works, and why each piece exists. Every fact needs a source you read.\n'
-        '1. `title`, `tag` (e.g. "<ecosystem> 101"), `lead` (1-3 paragraphs: what it '
-        'does, in plain words; one key guarantee).\n'
-        '2. `terms`: jargon the reader needs, as "What is X?" + 1-2 sentence answer.\n'
-        '3. `how`: `steps` = the pipeline/lifecycle in run order (short lowercase '
-        'names), `intro`, `key_idea` (the one insight, bold label first).\n'
+        '1. `title`, `tag` (optional short category pill, e.g. `CLI tool`, `Agent skill`; '
+        'omit if the title is clear; never append `101`), `lead` (1-2 short paragraphs: '
+        'what it does, how, one key guarantee; never list the README sections).\n'
+        '2. `how`: `steps` = the pipeline/lifecycle in run order (short lowercase '
+        'names), `intro`, `key_idea` (the one insight, bold label first). Plain '
+        'language; no undefined jargon.\n'
+        '3. `terms`: concepts the parts rely on, as a noun label (`brief.json`, '
+        '`Step check`) + 1-2 sentence answer.\n'
         '4. `parts.items`: one per real module: `file` (existing path), `tools` '
         '(hooks/commands/files it touches), `what`, `how` (bullets), `why`.\n'
         '5. Optional, only with source: `output` (what the user/system gets, as a '
@@ -100,21 +105,21 @@ PROMPTS = {
         'Done when the files on disk match the brief.'
     ),
     'draft': (
-        'Write `target`: paste {body} verbatim, then append, in this order, '
-        '`## Install`, `## Getting started`, `## Uninstall` per {template_md}, then '
-        'the footer. Install/Uninstall: skip when `na`. Getting started: '
-        '`first_use.command` and `expected`. Use install, first_use, and removal '
-        'commands verbatim. Existing README: preserve `keep` (move it into the '
-        'matching section). Change no other file.\n'
+        'Write `target`: paste {body} verbatim (it already holds every section, '
+        'including `## Getting started` with the commands). Existing README: add '
+        'preserved `keep` content after it. Then append `<sub>` + `explainer.footer` '
+        '+ `</sub>` if set. See {template_md}. Change no other file.\n'
         'Done when `target` exists.'
     ),
     'verify': (
         'Run `install` and `first_use` when safe (no system-wide install, no '
         'network side effects, no secrets). Expected output must come from a real '
-        'run. Each command you could not run: add to `unverified` and mark it '
-        '"untested" in the README. Re-read the README against {style}.\n'
-        'Then run `done`; it lints the README (ASCII, placeholders, links, required '
-        'sections, verbatim commands, body.md included unchanged). Fix and rerun '
+        'run. Each command you could not run: add its key (`install`, `first_use`, '
+        '`removal`) to `unverified`, re-run render (adds an `untested` pill) and re-paste '
+        '{body}. Re-read the README against {style}.\n'
+        'Then run `done`; it lints the README (ASCII, placeholders, links and images, '
+        'required sections in order, verbatim commands, current body.md included '
+        'unchanged). Fix and rerun '
         'until it passes.'
     ),
 }
@@ -169,7 +174,7 @@ def check_inspect(root, state, args):
 def check_outline(root, state, args):
     b = load_brief(root)
     ex = b.get('explainer')
-    errors = svgcards.validate(ex)
+    errors = svgcards.validate_brief(b)
     if not errors:
         for i, part in enumerate(ex['parts']['items']):
             if not (root / part['file']).exists():
@@ -177,9 +182,7 @@ def check_outline(root, state, args):
     raise_if(errors)
 
 
-def check_render(root, state, args):
-    brief = load_brief(root)
-    raise_if(svgcards.validate(brief.get('explainer')))
+def stale_files(root, brief):
     stale = []
     for path, content in svgcards.expected(root, brief).items():
         if not path.is_file() or path.read_text(encoding='utf-8') != content:
@@ -189,6 +192,12 @@ def check_render(root, state, args):
                 stale.append(path.name)
     if stale:
         raise ValueError('Rendered files missing or stale; run render again:\n  - ' + '\n  - '.join(stale))
+
+
+def check_render(root, state, args):
+    brief = load_brief(root)
+    raise_if(svgcards.validate_brief(brief))
+    stale_files(root, brief)
     for path in sorted((root / svgcards.assets_dir(brief)).glob('*.svg')):
         try:
             ET.parse(path)
@@ -205,6 +214,7 @@ def check_draft(root, state, args):
 # --- README lint --------------------------------------------------------------
 
 LINK = re.compile(r'!?\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)')
+IMG_SRC = re.compile(r'<img\b[^>]*\bsrc="([^"]+)"')
 PLACEHOLDER_MD = re.compile(r'\{[A-Za-z][^}\n]*\}|\b(TODO|TBD|FIXME|lorem ipsum)\b', re.IGNORECASE)
 
 
@@ -241,7 +251,8 @@ def lint(root, brief):
         m = PLACEHOLDER_MD.search(line)
         if m:
             errors.append(f'line {no}: placeholder {m.group(0)!r}')
-        for _, href in LINK.findall(line):
+        hrefs = [h for _, h in LINK.findall(line)] + IMG_SRC.findall(line)
+        for href in hrefs:
             if re.match(r'[a-z][a-z0-9+.-]*:|#', href, re.IGNORECASE):
                 continue
             local = href.split('#')[0]
@@ -253,13 +264,11 @@ def lint(root, brief):
     elif body.read_text(encoding='utf-8').strip() not in text:
         errors.append(f'README does not contain {body.name} verbatim; re-render and paste it unchanged.')
     heads = headings(text)
-    required = ['key terms', 'how it works', 'the parts', 'getting started']
-    if not filled((brief.get('install') or {}).get('na')):
-        required.append('install')
-    if not filled((brief.get('removal') or {}).get('na')):
-        required.append('uninstall')
-    for h in required:
+    for h in ('how it works', 'key terms', 'the parts', 'getting started'):
         need(errors, h in heads, f'missing `## {h.capitalize()}` heading.')
+    if 'how it works' in heads and 'key terms' in heads:
+        need(errors, heads.index('how it works') < heads.index('key terms'),
+             '`## How it works` must appear before `## Key terms`.')
     for key in ('install', 'first_use', 'removal'):
         cmd = (brief.get(key) or {}).get('command')
         if filled(cmd) and cmd.strip() not in text:
@@ -271,6 +280,7 @@ def check_verify(root, state, args):
     brief = load_brief(root)
     if not isinstance(brief.get('unverified'), list):
         raise ValueError('`unverified` must be a list.')
+    stale_files(root, brief)
     raise_if(lint(root, brief))
 
 

@@ -1,18 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 384" width="100%" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" width="100%" role="img" aria-labelledby="t d">
 <title id="t">Files</title>
 <desc id="d">Files
 
  Path  Owner  Contents 
 ---------
- &lt;tmp/readme-skill-&lt;hash/workflow.json  script  Current step. Deleted when verify passes. 
- &lt;tmp/readme-skill-&lt;hash/brief.json  agent  Findings and the explainer spec. Deleted on verify. 
- &lt;tmp/readme-skill-&lt;hash/body.md  script  Generated README sections. Deleted on verify. 
- docs/assets/readme/.svg  script  Cards. Folder set by assets in the brief.</desc>
+ &lt;tmp/readme-skill-&lt;hash/workflow.json  script  Current step. 
+ &lt;tmp/readme-skill-&lt;hash/brief.json  agent  Findings, commands, and the explainer spec. 
+ &lt;tmp/readme-skill-&lt;hash/body.md  script  Generated README sections. 
+ docs/assets/readme/.svg  script  Cards. Folder set by assets in the brief. 
+
+The temp run dir is deleted when verify passes.</desc>
 <style>
-.canvas{fill:#f6f7f9;stroke:#e5e7eb}
 .card{fill:#ffffff;stroke:#e5e7eb}
 .inset{fill:#f0f2f6}
-.t,.th,.kicker,.label-accent,.num-t{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.t,.th,.label-accent,.num-t{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
 .t{fill:#111827}
 .m{fill:#4b5563}
 .h1{letter-spacing:-0.02em}
@@ -21,7 +22,6 @@
 .c{font-size:0.92em;fill:#1d4ed8}
 .mid{text-anchor:middle}
 .up{letter-spacing:0.05em;font-weight:700}
-.kicker{font-weight:800;letter-spacing:0.08em;fill:#0f766e}
 .label-accent{font-weight:800;letter-spacing:0.08em;fill:#1d4ed8}
 .th{font-weight:700;letter-spacing:0.06em;fill:#4b5563}
 .rule{stroke:#e5e7eb;stroke-width:1}
@@ -40,6 +40,7 @@
 .soft-teal{fill:#f0fdfa;stroke:#ccfbf1}
 .bar-accent{fill:#1d4ed8}
 .bar-teal{fill:#0f766e}
+.bar-neutral{fill:#4b5563}
 .chip{fill:#ffffff;stroke:#e5e7eb;stroke-width:1.5;animation:hi 5.6s ease infinite}
 .wire{stroke:#e5e7eb;stroke-width:2;stroke-linecap:round}
 .head{fill:none;stroke:#4b5563;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -47,14 +48,12 @@
 @keyframes hi{0%,100.0%,100%{fill:#ffffff;stroke:#e5e7eb}15.0%,75.0%{fill:#eff6ff;stroke:#1d4ed8}}
 @keyframes flow{0%{stroke-dashoffset:10;opacity:1}50.0%{stroke-dashoffset:-60;opacity:1}50.1%,100%{opacity:0}}
 @media (prefers-color-scheme: dark){
-.canvas{fill:#0d1117;stroke:#30363d}
 .card{fill:#161b22;stroke:#30363d}
 .inset{fill:#1f2630}
 .t{fill:#e6edf3}
 .m{fill:#9ba5b1}
 .b{font-weight:700;fill:#e6edf3}
 .c{font-size:0.92em;fill:#6ea8fe}
-.kicker{font-weight:800;letter-spacing:0.08em;fill:#2dd4bf}
 .label-accent{font-weight:800;letter-spacing:0.08em;fill:#6ea8fe}
 .th{font-weight:700;letter-spacing:0.06em;fill:#9ba5b1}
 .rule{stroke:#30363d;stroke-width:1}
@@ -73,6 +72,7 @@
 .soft-teal{fill:#0f2a28;stroke:#134e48}
 .bar-accent{fill:#6ea8fe}
 .bar-teal{fill:#2dd4bf}
+.bar-neutral{fill:#9ba5b1}
 .chip{fill:#161b22;stroke:#30363d;stroke-width:1.5;animation:hi 5.6s ease infinite}
 .wire{stroke:#30363d;stroke-width:2;stroke-linecap:round}
 .head{fill:none;stroke:#9ba5b1;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -81,31 +81,29 @@
 }
 @media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}
 </style>
-<rect x="0.5" y="0.5" width="879" height="383" rx="12" class="canvas"/>
-<rect x="20.0" y="20.0" width="840.0" height="344.2" rx="12" class="card"/>
-<text x="40.0" y="56.8" class="t" font-size="16"><tspan class="b">Files</tspan></text>
-<rect x="40.0" y="72.8" width="800.0" height="35.4" rx="6" class="inset"/>
-<text x="50.0" y="94.3" class="th" font-size="11">PATH</text>
-<text x="506.2" y="94.3" class="th" font-size="11">OWNER</text>
-<text x="597.9" y="94.3" class="th" font-size="11">CONTENTS</text>
-<text x="50.0" y="131.8" class="t" font-size="13"><tspan class="c">&lt;tmp&gt;/readme-skill-&lt;hash&gt;/workflow.json</tspan></text>
-<text x="506.2" y="131.8" class="t" font-size="13">script</text>
-<text x="597.9" y="131.8" class="t" font-size="13">Current step. Deleted when <tspan class="c">verify</tspan></text>
-<text x="597.9" y="151.3" class="t" font-size="13">passes.</text>
-<line x1="40.0" y1="167.2" x2="840.0" y2="167.2" class="rule"/>
-<text x="50.0" y="190.8" class="t" font-size="13"><tspan class="c">&lt;tmp&gt;/readme-skill-&lt;hash&gt;/brief.json</tspan></text>
-<text x="506.2" y="190.8" class="t" font-size="13">agent</text>
-<text x="597.9" y="190.8" class="t" font-size="13">Findings and the explainer spec.</text>
-<text x="597.9" y="210.3" class="t" font-size="13">Deleted on <tspan class="c">verify</tspan>.</text>
-<line x1="40.0" y1="226.2" x2="840.0" y2="226.2" class="rule"/>
-<text x="50.0" y="249.8" class="t" font-size="13"><tspan class="c">&lt;tmp&gt;/readme-skill-&lt;hash&gt;/body.md</tspan></text>
-<text x="506.2" y="249.8" class="t" font-size="13">script</text>
-<text x="597.9" y="249.8" class="t" font-size="13">Generated README sections. Deleted</text>
-<text x="597.9" y="269.4" class="t" font-size="13">on <tspan class="c">verify</tspan>.</text>
-<line x1="40.0" y1="285.2" x2="840.0" y2="285.2" class="rule"/>
-<text x="50.0" y="308.8" class="t" font-size="13"><tspan class="c">docs/assets/readme/*.svg</tspan></text>
-<text x="506.2" y="308.8" class="t" font-size="13">script</text>
-<text x="597.9" y="308.8" class="t" font-size="13">Cards. Folder set by <tspan class="c">assets</tspan> in the</text>
-<text x="597.9" y="328.3" class="t" font-size="13">brief.</text>
-<line x1="40.0" y1="344.2" x2="840.0" y2="344.2" class="rule"/>
+<rect x="2.0" y="2.0" width="876.0" height="335.9" rx="12" class="card"/>
+<text x="22.0" y="38.8" class="t" font-size="16"><tspan class="b">Files</tspan></text>
+<rect x="22.0" y="54.8" width="836.0" height="35.4" rx="6" class="inset"/>
+<text x="32.0" y="76.3" class="th" font-size="11">PATH</text>
+<text x="517.8" y="76.3" class="th" font-size="11">OWNER</text>
+<text x="615.3" y="76.3" class="th" font-size="11">CONTENTS</text>
+<text x="32.0" y="113.8" class="t" font-size="13"><tspan class="c">&lt;tmp&gt;/readme-skill-&lt;hash&gt;/workflow.json</tspan></text>
+<text x="517.8" y="113.8" class="t" font-size="13">script</text>
+<text x="615.3" y="113.8" class="t" font-size="13">Current step.</text>
+<line x1="22.0" y1="129.7" x2="858.0" y2="129.7" class="rule"/>
+<text x="32.0" y="153.3" class="t" font-size="13"><tspan class="c">&lt;tmp&gt;/readme-skill-&lt;hash&gt;/brief.json</tspan></text>
+<text x="517.8" y="153.3" class="t" font-size="13">agent</text>
+<text x="615.3" y="153.3" class="t" font-size="13">Findings, commands, and the explainer</text>
+<text x="615.3" y="172.8" class="t" font-size="13">spec.</text>
+<line x1="22.0" y1="188.7" x2="858.0" y2="188.7" class="rule"/>
+<text x="32.0" y="212.3" class="t" font-size="13"><tspan class="c">&lt;tmp&gt;/readme-skill-&lt;hash&gt;/body.md</tspan></text>
+<text x="517.8" y="212.3" class="t" font-size="13">script</text>
+<text x="615.3" y="212.3" class="t" font-size="13">Generated README sections.</text>
+<line x1="22.0" y1="228.2" x2="858.0" y2="228.2" class="rule"/>
+<text x="32.0" y="251.8" class="t" font-size="13"><tspan class="c">docs/assets/readme/*.svg</tspan></text>
+<text x="517.8" y="251.8" class="t" font-size="13">script</text>
+<text x="615.3" y="251.8" class="t" font-size="13">Cards. Folder set by <tspan class="c">assets</tspan> in the</text>
+<text x="615.3" y="271.4" class="t" font-size="13">brief.</text>
+<line x1="22.0" y1="287.2" x2="858.0" y2="287.2" class="rule"/>
+<text x="22.0" y="312.3" class="t m" font-size="12.5">The temp run dir is deleted when <tspan class="c">verify</tspan> passes.</text>
 </svg>

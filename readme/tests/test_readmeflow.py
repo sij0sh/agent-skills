@@ -12,31 +12,10 @@ SVGCARDS = SKILL_DIR / 'scripts' / 'svgcards.py'
 FIXTURE = Path(__file__).resolve().parent / 'fixtures' / 'explainer.json'
 
 sys.path.insert(0, str(SKILL_DIR / 'scripts'))
+import readmeflow  # noqa: E402
 import svgcards  # noqa: E402
 
-TAIL = """
-## Install
-
-```bash
-ln -s "$PWD" ~/.agents/skills/readme
-```
-
-## Getting started
-
-```bash
-python3 ~/.agents/skills/readme/scripts/readmeflow.py start
-```
-
-```text
-STEP: INSPECT
-```
-
-## Uninstall
-
-```bash
-rm ~/.agents/skills/readme
-```
-"""
+TAIL = '\n<sub>Derived from the repo.</sub>\n'
 
 
 class ReadmeflowTest(unittest.TestCase):
@@ -172,7 +151,7 @@ class ReadmeflowTest(unittest.TestCase):
     def test_non_ascii_brief_refused(self):
         self.to('outline')
         ex = json.loads(FIXTURE.read_text())
-        ex['title'] = 'readme — 101'
+        ex['title'] = 'readme — skill'
         self.update(explainer=ex)
         self.refused('done', contains='non-ASCII')
 
@@ -208,7 +187,7 @@ class ReadmeflowTest(unittest.TestCase):
             'placeholder': good + '\n{TODO}\n',
             'missing link': good + '\n[x](docs/gone.md)\n',
             'verbatim': good.replace('rm ~/.agents/skills/readme', 'rm ~/.agents/skills/other'),
-            'Uninstall': good.replace('## Uninstall', '## Bye'),
+            'docs/gone.svg': good + '\n<a><img src="docs/gone.svg" alt="x"></a>\n',
             'Getting started': good.replace('## Getting started', '## Try'),
             'body.md': good.replace('## Key terms', '## Terms'),
         }
@@ -223,8 +202,31 @@ class ReadmeflowTest(unittest.TestCase):
         b['removal'] = {'command': '', 'na': 'Hosted service.'}
         self.brief_path.write_text(json.dumps(b))
         self.ok('render', script=SVGCARDS)
-        text = self.body.read_text() + TAIL.split('## Uninstall')[0]
-        (self.root / 'README.md').write_text(text)
+        self.assertFalse((self.root / 'docs/assets/readme/start-uninstall.svg').exists())
+        (self.root / 'README.md').write_text(self.readme())
+        self.ok('done')
+
+    def test_heading_order(self):
+        self.to('verify')
+        text = self.readme()
+        how = text.index('## How it works')
+        terms = text.index('## Key terms')
+        parts = text.index('## The parts')
+        swapped = text[:how] + text[terms:parts] + text[how:terms] + text[parts:]
+        lint = readmeflow.lint(self.root, self.brief())
+        self.assertEqual(lint, [])
+        (self.root / 'README.md').write_text(swapped)
+        self.assertIn('must appear before', '\n'.join(readmeflow.lint(self.root, self.brief())))
+
+    def test_unverified_needs_rerender(self):
+        self.to('verify')
+        b = self.brief()
+        b['unverified'] = ['install']
+        self.brief_path.write_text(json.dumps(b))
+        self.refused('done', contains='start-install.svg')
+        self.ok('render', script=SVGCARDS)
+        (self.root / 'README.md').write_text(self.readme())
+        self.assertIn('untested', (self.root / 'docs/assets/readme/start-install.svg').read_text())
         self.ok('done')
 
     def test_code_braces_not_placeholders(self):

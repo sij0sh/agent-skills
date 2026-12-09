@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render a 101 explainer (brief.json `explainer`) as GitHub-safe SVG cards.
+"""Render an explainer (brief.json `explainer`) as GitHub-safe SVG cards.
 
 Run from the project root. Python 3.9+; standard library only.
 
@@ -20,7 +20,8 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 DEFAULT_ASSETS = 'docs/assets/readme'
-GENERATED = re.compile(r'^(hero|terms|how|part-\d+|output|reference-\d+|principles)\.svg$')
+GENERATED = re.compile(
+    r'^(hero|how|terms|part-\d+|output|reference-\d+|principles|start-(install|use|uninstall))\.svg$')
 
 
 def run_dir(root):
@@ -36,7 +37,7 @@ def body_path(root):
     return run_dir(root) / 'body.md'
 
 W = 880          # viewBox width
-PAD = 20         # canvas padding
+PAD = 2          # keeps 1px card strokes from clipping; no outer frame
 GAP = 16         # gap between blocks
 INNER = W - 2 * PAD
 
@@ -44,7 +45,7 @@ SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue',
 MONO = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
 
 LIGHT = {
-    'bg': '#f6f7f9', 'surface': '#ffffff', 'inset': '#f0f2f6', 'border': '#e5e7eb',
+    'surface': '#ffffff', 'inset': '#f0f2f6', 'border': '#e5e7eb',
     'ink': '#111827', 'muted': '#4b5563',
     'accent': '#1d4ed8', 'accent-soft': '#eff6ff', 'accent-border': '#dbe7fe',
     'teal': '#0f766e', 'teal-soft': '#f0fdfa', 'teal-border': '#ccfbf1',
@@ -52,7 +53,7 @@ LIGHT = {
     'on-accent': '#ffffff',
 }
 DARK = {
-    'bg': '#0d1117', 'surface': '#161b22', 'inset': '#1f2630', 'border': '#30363d',
+    'surface': '#161b22', 'inset': '#1f2630', 'border': '#30363d',
     'ink': '#e6edf3', 'muted': '#9ba5b1',
     'accent': '#6ea8fe', 'accent-soft': '#152238', 'accent-border': '#1f3a68',
     'teal': '#2dd4bf', 'teal-soft': '#0f2a28', 'teal-border': '#134e48',
@@ -63,14 +64,17 @@ DARK = {
 # --- limits -----------------------------------------------------------------
 # Caps keep cards readable at README width. Chars, not words.
 LIMITS = {
-    'title': 90, 'tag': 40, 'lead': 600, 'lead_items': 3,
-    'term_q': 70, 'term_a': 280, 'terms': (2, 8),
-    'intro': 360, 'step_name': 16, 'step_body': 360, 'steps': (2, 6), 'callout': 320,
-    'part_name': 48, 'file': 48, 'tools': 8, 'tool': 40, 'what': 420, 'how_item': 220,
-    'how_items': (1, 6), 'why': 420, 'parts': (1, 12),
+    'title': 90, 'tag': 40, 'lead': 240, 'lead_items': 2,
+    'term_q': 40, 'term_a': 180, 'terms': (2, 8),
+    'intro': 180, 'step_name': 16, 'step_body': 200, 'steps': (2, 6), 'callout': 200,
+    'part_name': 48, 'file': 48, 'tools': 8, 'tool': 40, 'what': 220, 'how_item': 140,
+    'how_items': (1, 4), 'why': 220, 'parts': (1, 12),
     'heading': 60, 'cols': (2, 5), 'rows': (1, 14), 'cell': 240, 'note': 320, 'tables': (1, 4),
-    'rule_tag': 30, 'rule_name': 48, 'rule_body': 340, 'rules': (2, 12), 'footer': 400,
+    'rule_tag': 30, 'rule_name': 48, 'rule_body': 200, 'rules': (2, 12), 'footer': 400,
+    'start_note': 200, 'prereq': 40, 'lang': 20,
 }
+START_KEYS = ('install', 'first_use', 'removal')
+LANG = re.compile(r'^[a-z0-9+#-]*$')
 
 
 def _ascii(errors, where, value):
@@ -127,7 +131,7 @@ def validate(ex):
     if not isinstance(ex, dict):
         return ['`explainer` must be an object.']
     _text(errors, ex, 'title', 'explainer', LIMITS['title'])
-    _text(errors, ex, 'tag', 'explainer', LIMITS['tag'])
+    _text(errors, ex, 'tag', 'explainer', LIMITS['tag'], required=False)
     lead = ex.get('lead')
     _count(errors, lead, 'explainer.lead', (1, LIMITS['lead_items']))
     for i, p in enumerate(lead if isinstance(lead, list) else []):
@@ -185,6 +189,26 @@ def validate(ex):
             _text(errors, r, 'body', w, LIMITS['rule_body'])
     _text(errors, ex, 'footer', 'explainer', LIMITS['footer'], required=False)
     return errors
+
+
+def validate_start(brief):
+    """Problems with the optional Getting started fields (note, prereq, lang)."""
+    errors = []
+    for key in START_KEYS:
+        f = brief.get(key) or {}
+        if not isinstance(f, dict):
+            errors.append(f'`{key}` must be an object.')
+            continue
+        _text(errors, f, 'note', key, LIMITS['start_note'], required=False)
+        _text(errors, f, 'prereq', key, LIMITS['prereq'], required=False)
+        lang = f.get('lang') or ''
+        if not isinstance(lang, str) or len(lang) > LIMITS['lang'] or not LANG.match(lang):
+            errors.append(f'{key}.lang must be a short lowercase fence language (e.g. bash).')
+    return errors
+
+
+def validate_brief(brief):
+    return validate(brief.get('explainer')) + validate_start(brief)
 
 
 # --- text measuring + inline markup ----------------------------------------
@@ -333,10 +357,10 @@ def pill(ctx, text, x, y, size, tone, mono=True, upper=False, emit=True):
     return w, h
 
 
-def left_bar(ctx, x, y, w, h, tone, top=False):
-    """Coloured accent edge clipped to a rounded card."""
+def left_bar(ctx, x, y, w, h, tone, top=False, rx=12):
+    """Coloured accent edge clipped to a rounded card (rx must match the card)."""
     cid = ctx.uid('clip')
-    ctx.add(f'<defs><clipPath id="{cid}"><rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="12"/></clipPath></defs>')
+    ctx.add(f'<defs><clipPath id="{cid}"><rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx}"/></clipPath></defs>')
     if top:
         ctx.add(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="5" class="bar-{tone}" clip-path="url(#{cid})"/>')
     else:
@@ -345,26 +369,17 @@ def left_bar(ctx, x, y, w, h, tone, top=False):
 
 # --- blocks: each returns height; emit=False only measures ---------------------
 
-def b_intro(ctx, kicker, intro, x, y, w, emit=True):
-    h = 0
-    if kicker:
-        if emit:
-            ctx.add(f'<text x="{x:.1f}" y="{y + 12:.1f}" class="kicker" font-size="12">{escape(kicker.upper())}</text>')
-        h += 24
-    if intro:
-        h += para(ctx, intro, x, y + h, w, 15, 't m', emit=emit)
-    return h
-
-
 def b_hero(ctx, ex, x, y, w, emit=True):
-    p = 32
+    p = 28
     inner = w - 2 * p
     cur = y + p + 4
-    probe = Ctx()
-    _, ph = pill(probe, ex['tag'], 0, 0, 11, 'accent', mono=False, upper=True, emit=False)
-    cur += ph + 14
+    tag = (ex.get('tag') or '').strip()
+    if tag:
+        _, ph = pill(Ctx(), tag, 0, 0, 11, 'accent', mono=False, upper=True, emit=False)
+        cur += ph + 12
+    title_y = cur
     title_h = para(ctx, ex['title'], x + p, cur, inner, 30, 't h1', base='b', lh=1.2, emit=False)
-    cur += title_h + 16
+    cur += title_h + 14
     leads = []
     for text in ex['lead']:
         lh = para(ctx, text, x + p, cur, inner, 15.5, 't m', lh=1.6, emit=False)
@@ -374,8 +389,9 @@ def b_hero(ctx, ex, x, y, w, emit=True):
     if emit:
         rect(ctx, x, y, w, h, 'card')
         left_bar(ctx, x, y, w, h, 'accent', top=True)
-        pill(ctx, ex['tag'], x + p, y + p + 4, 11, 'accent', mono=False, upper=True)
-        para(ctx, ex['title'], x + p, y + p + 4 + ph + 14, inner, 30, 't h1', base='b', lh=1.2)
+        if tag:
+            pill(ctx, tag, x + p, y + p + 4, 11, 'accent', mono=False, upper=True)
+        para(ctx, ex['title'], x + p, title_y, inner, 30, 't h1', base='b', lh=1.2)
         for text, ty in leads:
             para(ctx, text, x + p, ty, inner, 15.5, 't m', lh=1.6)
     return h
@@ -397,25 +413,19 @@ def grid(ctx, items, cell, x, y, w, cols, gap=14, emit=True):
 
 
 def c_term(ctx, t, i, x, y, w, h, emit):
-    p = 16
-    qh = para(ctx, t['q'], x + p, y + p, w - 2 * p, 14.5, 't', base='b', lh=1.4, emit=False)
+    p = 18
+    qh = para(ctx, t['q'], x + p, y + p, w - 2 * p, 15, 't', base='b', lh=1.35, emit=False)
     ah = para(ctx, t['a'], x + p, y + p + qh + 6, w - 2 * p, 13.5, 't m', lh=1.55, emit=False)
     need = p + qh + 6 + ah + p
     if emit:
-        rect(ctx, x, y, w, h, 'inset', rx=8)
-        para(ctx, t['q'], x + p, y + p, w - 2 * p, 14.5, 't', base='b', lh=1.4)
+        rect(ctx, x, y, w, h, 'card')
+        para(ctx, t['q'], x + p, y + p, w - 2 * p, 15, 't', base='b', lh=1.35)
         para(ctx, t['a'], x + p, y + p + qh + 6, w - 2 * p, 13.5, 't m', lh=1.55)
     return need
 
 
 def b_terms(ctx, ex, x, y, w, emit=True):
-    p = 20
-    inner_h = grid(ctx, ex['terms'], c_term, x + p, y + p, w - 2 * p, 2, emit=False)
-    h = inner_h + 2 * p
-    if emit:
-        rect(ctx, x, y, w, h, 'card')
-        grid(ctx, ex['terms'], c_term, x + p, y + p, w - 2 * p, 2)
-    return h
+    return grid(ctx, ex['terms'], c_term, x, y, w, 2, emit=emit)
 
 
 def b_flow(ctx, steps, x, y, w, emit=True):
@@ -475,7 +485,7 @@ def b_callout(ctx, text, x, y, w, tone='accent', emit=True):
     h = th + 2 * p
     if emit:
         rect(ctx, x, y, w, h, f'soft-{tone}', rx=10)
-        left_bar(ctx, x, y, w, h, tone)
+        left_bar(ctx, x, y, w, h, tone, rx=10)
         para(ctx, text, x + p + 4, y + p, w - 2 * p - 4, 14.5, 't', lh=1.55)
     return h
 
@@ -523,12 +533,12 @@ def b_part(ctx, part, n, x, y, w, emit=True):
         tx += tw + 8
     if tools_layout:
         cur += ty + 11.5 + 12 + 16
-    boxes = [('WHAT IT DOES', part['what'], None), ('HOW IT WORKS', None, part['how']),
-             ('WHY IT MATTERS', part['why'], None)]
     gap = 12
-    bw = (inner - 2 * gap) / 3
-    bh = max(whw_box(ctx, lb, body, bl, 0, 0, bw, None, False) for lb, body, bl in boxes)
-    h = cur - y + bh + p
+    bw = (inner - gap) / 2
+    top_h = max(whw_box(ctx, lb, body, None, 0, 0, bw, None, False)
+                for lb, body in (('WHAT IT DOES', part['what']), ('WHY IT MATTERS', part['why'])))
+    how_h = whw_box(ctx, 'HOW IT WORKS', None, part['how'], 0, 0, inner, None, False)
+    h = cur - y + top_h + gap + how_h + p
     if emit:
         rect(ctx, x, y, w, h, 'card')
         cy = y + p + head_h / 2
@@ -539,8 +549,9 @@ def b_part(ctx, part, n, x, y, w, emit=True):
         top = y + p + head_h + 14
         for t, tx, ty in tools_layout:
             pill(ctx, t, x + p + tx, top + ty, 11.5, 'neutral')
-        for i, (lb, body, bl) in enumerate(boxes):
-            whw_box(ctx, lb, body, bl, x + p + i * (bw + gap), cur, bw, bh, True)
+        whw_box(ctx, 'WHAT IT DOES', part['what'], None, x + p, cur, bw, top_h, True)
+        whw_box(ctx, 'WHY IT MATTERS', part['why'], None, x + p + bw + gap, cur, bw, top_h, True)
+        whw_box(ctx, 'HOW IT WORKS', None, part['how'], x + p, cur + top_h + gap, inner, how_h, True)
     return h
 
 
@@ -592,12 +603,14 @@ def b_table(ctx, t, x, y, w, emit=True):
             para(ctx, c.upper(), cx + cp, title_end + cp, widths[i] - 2 * cp, 11, 'th', lh=1.4)
             cx += widths[i]
         ry = title_end + head_h
-        for r, rh in zip(rows, row_hs):
+        for n, (r, rh) in enumerate(zip(rows, row_hs), 1):
             cx = x + p
             for i in range(len(cols)):
                 para(ctx, r[i], cx + cp, ry + cp, widths[i] - 2 * cp, 13, 't', lh=1.5)
                 cx += widths[i]
             ry += rh
+            if n == len(rows) and not t.get('note'):
+                break
             ctx.add(f'<line x1="{x + p:.1f}" y1="{ry:.1f}" x2="{x + p + inner:.1f}" y2="{ry:.1f}" class="rule"/>')
         if t.get('note'):
             para(ctx, t['note'], x + p, ry + 12, inner, 12.5, 't m', lh=1.5)
@@ -623,6 +636,37 @@ def b_rules(ctx, items, x, y, w, emit=True):
     return grid(ctx, items, c_rule, x, y, w, 2, emit=emit)
 
 
+def b_action(ctx, step_no, title, note, pills, tone, x, y, w, emit=True):
+    """Compact header card that sits right above a copyable markdown code fence.
+    pills: list of (text, tone), right-aligned."""
+    p = 18
+    inner = w - 2 * p
+    probe = Ctx()
+    sizes = [pill(probe, t, 0, 0, 11, pt, emit=False) for t, pt in pills]
+    pills_w = sum(pw + 8 for pw, _ in sizes)
+    head_h = max([26] + [ph for _, ph in sizes])
+    title_w = inner - 36 - pills_w
+    th = para(ctx, title, 0, 0, title_w, 16, 't', base='b', lh=1.25, emit=False)
+    head_h = max(head_h, th)
+    nh = para(ctx, note, x + p, 0, inner, 13.5, 't m', lh=1.5, emit=False) + 10 if note else 0
+    h = p + head_h + nh + p
+    if emit:
+        rect(ctx, x, y, w, h, 'card')
+        left_bar(ctx, x, y, w, h, tone)
+        cy = y + p + head_h / 2
+        ctx.add(f'<circle cx="{x + p + 13:.1f}" cy="{cy:.1f}" r="13" class="num"/>')
+        ctx.add(f'<text x="{x + p + 13:.1f}" y="{cy + 4.5:.1f}" class="num-t mid" font-size="12">{step_no}</text>')
+        para(ctx, title, x + p + 36, cy - th / 2, title_w, 16, 't', base='b', lh=1.25)
+        px = x + w - p
+        for (t, pt), (pw, ph) in reversed(list(zip(pills, sizes))):
+            px -= pw
+            pill(ctx, t, px, cy - ph / 2, 11, pt)
+            px -= 8
+        if note:
+            para(ctx, note, x + p, y + p + head_h + 10, inner, 13.5, 't m', lh=1.5)
+    return h
+
+
 # --- document ----------------------------------------------------------------
 
 def style(n_steps=0):
@@ -632,10 +676,9 @@ def style(n_steps=0):
     renderers ignore (so they show light)."""
     hi = 100 / max(n_steps, 1)
     rules = f"""
-.canvas{{fill:var(--bg);stroke:var(--border)}}
 .card{{fill:var(--surface);stroke:var(--border)}}
 .inset{{fill:var(--inset)}}
-.t,.th,.kicker,.label-accent,.num-t{{font-family:{SANS}}}
+.t,.th,.label-accent,.num-t{{font-family:{SANS}}}
 .t{{fill:var(--ink)}}
 .m{{fill:var(--muted)}}
 .h1{{letter-spacing:-0.02em}}
@@ -644,7 +687,6 @@ def style(n_steps=0):
 .c{{font-size:0.92em;fill:var(--accent)}}
 .mid{{text-anchor:middle}}
 .up{{letter-spacing:0.05em;font-weight:700}}
-.kicker{{font-weight:800;letter-spacing:0.08em;fill:var(--teal)}}
 .label-accent{{font-weight:800;letter-spacing:0.08em;fill:var(--accent)}}
 .th{{font-weight:700;letter-spacing:0.06em;fill:var(--muted)}}
 .rule{{stroke:var(--border);stroke-width:1}}
@@ -663,6 +705,7 @@ def style(n_steps=0):
 .soft-teal{{fill:var(--teal-soft);stroke:var(--teal-border)}}
 .bar-accent{{fill:var(--accent)}}
 .bar-teal{{fill:var(--teal)}}
+.bar-neutral{{fill:var(--muted)}}
 .chip{{fill:var(--surface);stroke:var(--border);stroke-width:1.5;animation:hi 5.6s ease infinite}}
 .wire{{stroke:var(--border);stroke-width:2;stroke-linecap:round}}
 .head{{fill:none;stroke:var(--muted);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}}
@@ -700,8 +743,7 @@ def document(title, md, blocks, n_steps=0):
     head = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {height:.0f}" width="100%" '
             f'role="img" aria-labelledby="t d">\n'
             f'<title id="t">{escape(title)}</title>\n<desc id="d">{escape(plain(md))}</desc>\n'
-            f'<style>\n{style(n_steps)}\n</style>\n'
-            f'<rect x="0.5" y="0.5" width="{W - 1}" height="{height - 1:.0f}" rx="12" class="canvas"/>\n')
+            f'<style>\n{style(n_steps)}\n</style>\n')
     return head + '\n'.join(ctx.out) + '\n</svg>\n'
 
 
@@ -721,102 +763,117 @@ def md_table(t):
     return '\n'.join(lines)
 
 
-def intro_block(kicker, intro):
-    return lambda c, x, y, w, e: b_intro(c, kicker, intro, x, y, w, e)
-
-
 def sections(ex):
-    """Return list of dicts: name, heading, alt, svg, md."""
+    """Return list of dicts: name, heading, intro, alt, svg, md.
+    `intro` is plain markdown placed under the heading (searchable), not in the SVG."""
     out = []
-    part_no = 0
 
-    def kicker(label):
-        nonlocal part_no
-        part_no += 1
-        return f'Part {part_no} - {label}'
-
-    md = '\n\n'.join([f'**{ex["tag"]}**', f'# {ex["title"]}'] + ex['lead'])
+    tag = (ex.get('tag') or '').strip()
+    md = '\n\n'.join(([f'**{tag}**'] if tag else []) + [f'# {ex["title"]}'] + ex['lead'])
     out.append({'name': 'hero', 'heading': None, 'alt': ex['title'], 'md': md,
                 'blocks': [lambda c, x, y, w, e: b_hero(c, ex, x, y, w, e)]})
+
+    how = ex['how']
+    steps = how['steps']
+    md_parts = ['`' + ' -> '.join(s['name'] for s in steps) + '`']
+    md_parts.append('\n'.join(f'{i}. **{s["name"]}** - {s["body"]}' for i, s in enumerate(steps, 1)))
+    blocks = [lambda c, x, y, w, e: b_flow(c, steps, x, y, w, e),
+              lambda c, x, y, w, e: b_steps(c, steps, x, y, w, e)]
+    if how.get('key_idea'):
+        md_parts.append(f'> {how["key_idea"]}')
+        blocks.append(lambda c, x, y, w, e: b_callout(c, how['key_idea'], x, y, w, 'accent', e))
+    out.append({'name': 'how', 'heading': 'How it works', 'intro': how.get('intro'),
+                'alt': 'Pipeline: ' + ' -> '.join(s['name'] for s in steps),
+                'md': '\n\n'.join(md_parts), 'blocks': blocks, 'steps': len(steps)})
 
     md = '\n'.join(f'- **{t["q"]}** {t["a"]}' for t in ex['terms'])
     out.append({'name': 'terms', 'heading': 'Key terms', 'alt': 'Key terms', 'md': md,
                 'blocks': [lambda c, x, y, w, e: b_terms(c, ex, x, y, w, e)]})
 
-    how = ex['how']
-    steps = how['steps']
-    k = kicker('The process')
-    md_parts = [how.get('intro', '')] if how.get('intro') else []
-    md_parts.append('`' + ' -> '.join(s['name'] for s in steps) + '`')
-    md_parts.append('\n'.join(f'{i}. **{s["name"]}** - {s["body"]}' for i, s in enumerate(steps, 1)))
-    if how.get('key_idea'):
-        md_parts.append(f'> {how["key_idea"]}')
-    blocks = [intro_block(k, how.get('intro')),
-              lambda c, x, y, w, e: b_flow(c, steps, x, y, w, e),
-              lambda c, x, y, w, e: b_steps(c, steps, x, y, w, e)]
-    if how.get('key_idea'):
-        blocks.append(lambda c, x, y, w, e: b_callout(c, how['key_idea'], x, y, w, 'accent', e))
-    out.append({'name': 'how', 'heading': 'How it works', 'alt': 'Pipeline: ' + ' -> '.join(s['name'] for s in steps),
-                'md': '\n\n'.join(md_parts), 'blocks': blocks, 'steps': len(steps)})
-
     parts = ex['parts']
-    k = kicker('The parts')
     for i, p in enumerate(parts['items'], 1):
         lines = [f'### {i}. {p["name"]}', '', f'Source: `{p["file"]}`']
         if p.get('tools'):
             lines.append('Touches: ' + ', '.join(f'`{t}`' for t in p['tools']))
-        lines += ['', f'**What it does.** {p["what"]}', '', '**How it works.**', '']
+        lines += ['', f'**What it does.** {p["what"]}', '', f'**Why it matters.** {p["why"]}',
+                  '', '**How it works.**', '']
         lines += [f'- {h}' for h in p['how']]
-        lines += ['', f'**Why it matters.** {p["why"]}']
-        blocks = []
-        if i == 1 and (parts.get('intro') or k):
-            blocks.append(intro_block(k, parts.get('intro')))
-        blocks.append(lambda c, x, y, w, e, p=p, i=i: b_part(c, p, i, x, y, w, e))
-        md = '\n'.join(lines)
-        if i == 1 and parts.get('intro'):
-            md = parts['intro'] + '\n\n' + md
         out.append({'name': f'part-{i}', 'heading': 'The parts' if i == 1 else None,
-                    'alt': f'Part {i}: {p["name"]}', 'md': md, 'blocks': blocks})
+                    'intro': parts.get('intro') if i == 1 else None,
+                    'alt': f'{i}. {p["name"]}', 'md': '\n'.join(lines),
+                    'blocks': [lambda c, x, y, w, e, p=p, i=i: b_part(c, p, i, x, y, w, e)]})
 
     if ex.get('output'):
         o = ex['output']
-        k = kicker('What you get')
-        md = '\n\n'.join(([o['intro']] if o.get('intro') else []) + [md_table(o)])
-        out.append({'name': 'output', 'heading': o.get('heading') or 'What you get',
-                    'alt': o.get('heading') or 'What you get', 'md': md,
-                    'blocks': [intro_block(k, o.get('intro')),
-                               lambda c, x, y, w, e: b_table(c, o, x, y, w, e)]})
+        out.append({'name': 'output', 'heading': o.get('heading') or 'What you get', 'intro': o.get('intro'),
+                    'alt': o.get('heading') or 'What you get', 'md': md_table(o),
+                    'blocks': [lambda c, x, y, w, e: b_table(c, o, x, y, w, e)]})
 
     if ex.get('reference'):
         ref = ex['reference']
-        k = kicker('Quick reference')
         for i, t in enumerate(ref['tables'], 1):
-            blocks = []
-            md = md_table(t)
-            if i == 1:
-                blocks.append(intro_block(k, ref.get('intro')))
-                if ref.get('intro'):
-                    md = ref['intro'] + '\n\n' + md
-            blocks.append(lambda c, x, y, w, e, t=t: b_table(c, t, x, y, w, e))
             out.append({'name': f'reference-{i}', 'heading': 'Quick reference' if i == 1 else None,
-                        'alt': t['title'], 'md': md, 'blocks': blocks})
+                        'intro': ref.get('intro') if i == 1 else None, 'alt': t['title'], 'md': md_table(t),
+                        'blocks': [lambda c, x, y, w, e, t=t: b_table(c, t, x, y, w, e)]})
 
     if ex.get('principles'):
         pr = ex['principles']
-        k = kicker('Operating rules')
-        md_parts = [pr['intro']] if pr.get('intro') else []
-        md_parts.append('\n'.join(f'- **{r["name"]}** (`{r["tag"]}`): {r["body"]}' for r in pr['items']))
-        blocks = [intro_block(k, pr.get('intro')),
-                  lambda c, x, y, w, e: b_rules(c, pr['items'], x, y, w, e)]
+        md_parts = ['\n'.join(f'- **{r["name"]}** (`{r["tag"]}`): {r["body"]}' for r in pr['items'])]
+        blocks = [lambda c, x, y, w, e: b_rules(c, pr['items'], x, y, w, e)]
         if pr.get('closing'):
             md_parts.append(f'> {pr["closing"]}')
             blocks.append(lambda c, x, y, w, e: b_callout(c, pr['closing'], x, y, w, 'teal', e))
-        out.append({'name': 'principles', 'heading': 'Design principles', 'alt': 'Design principles',
-                    'md': '\n\n'.join(md_parts), 'blocks': blocks})
+        out.append({'name': 'principles', 'heading': 'Design principles', 'intro': pr.get('intro'),
+                    'alt': 'Design principles', 'md': '\n\n'.join(md_parts), 'blocks': blocks})
 
     for s in out:
         s['svg'] = document(s['alt'], s['md'], s.pop('blocks'), s.pop('steps', 0))
     return out
+
+
+START = (  # (svg name, brief key, card title, bar tone)
+    ('start-install', 'install', 'Install', 'accent'),
+    ('start-use', 'first_use', 'First run', 'teal'),
+    ('start-uninstall', 'removal', 'Uninstall', 'neutral'),
+)
+
+
+def untested(brief, key, cmd):
+    marks = {str(u).strip() for u in brief.get('unverified') or []}
+    return key in marks or cmd.strip() in marks
+
+
+def start_sections(brief):
+    """Getting started: one compact SVG card per command + the command as a markdown fence."""
+    out, n = [], 0
+    for name, key, title, tone in START:
+        f = brief.get(key) or {}
+        cmd = f.get('command') or ''
+        if f.get('na') or not cmd.strip():
+            continue
+        n += 1
+        pills = []
+        if f.get('prereq'):
+            pills.append((f['prereq'], 'neutral'))
+        if untested(brief, key, cmd):
+            pills.append(('untested', 'amber'))
+        note = f.get('note') or ''
+        md = '\n\n'.join([f'{n}. {title}'] + ([note] if note else []) + [cmd])
+        blk = (lambda c, x, y, w, e, n=n, title=title, note=note, pills=pills, tone=tone:
+               b_action(c, n, title, note, pills, tone, x, y, w, e))
+        fences = [fence(cmd, f.get('lang') or 'bash')]
+        if key == 'first_use' and (f.get('expected') or '').strip():
+            fences.append(fence(f['expected'], 'text'))
+        out.append({'name': name, 'alt': f'{n}. {title}', 'svg': document(f'{n}. {title}', md, [blk]),
+                    'fences': fences})
+    return out
+
+
+def fence(code, lang):
+    ticks = '```'
+    while ticks in code:
+        ticks += '`'
+    return f'{ticks}{lang}\n{code.rstrip()}\n{ticks}'
 
 
 # --- README body -------------------------------------------------------------
@@ -829,37 +886,46 @@ def assets_dir(brief):
     return brief.get('assets') or DEFAULT_ASSETS
 
 
-def body(brief, secs):
+def img_tag(src, alt):
+    """Non-clickable image: GitHub wraps a bare <img> in a link to the raw file
+    unless it already sits inside an <a>; an href-less <a> is inert."""
+    return f'<a><img src="{escape(src, {chr(34): "&quot;"})}" alt="{escape(alt, {chr(34): "&quot;"})}" width="100%"></a>'
+
+
+def body(brief, secs, start=None):
     target_dir = Path(brief.get('target') or 'README.md').parent
     rel = Path(os.path.relpath(Path(assets_dir(brief)), target_dir or Path('.'))).as_posix()
-    heads = [s['heading'] for s in secs if s['heading']]
-    extra = []
-    if not (brief.get('install') or {}).get('na'):
-        extra.append('Install')
-    extra.append('Getting started')
-    if not (brief.get('removal') or {}).get('na'):
-        extra.append('Uninstall')
-    nav = ' - '.join(f'[{h}](#{slug(h)})' for h in heads + extra)
+    start = start_sections(brief) if start is None else start
+    heads = [s['heading'] for s in secs if s['heading']] + ['Getting started']
+    nav = ' - '.join(f'[{h}](#{slug(h)})' for h in heads)
     out = []
     for s in secs:
         if s['heading']:
             out += [f'## {s["heading"]}', '']
-        out += [f'![{s["alt"]}]({rel}/{s["name"]}.svg)', '']
+        if s.get('intro'):
+            out += [s['intro'], '']
+        out += [img_tag(f'{rel}/{s["name"]}.svg', s['alt']), '']
         if s['name'] == 'hero':
             out += ['<p align="center">', '', nav, '', '</p>', '']
+    out += ['## Getting started', '']
+    for s in start:
+        out += [img_tag(f'{rel}/{s["name"]}.svg', s['alt']), '']
+        for f in s['fences']:
+            out += [f, '']
     return '\n'.join(out).rstrip() + '\n'
 
 
 def expected(root, brief):
     """Map of path -> content that `render` writes."""
     secs = sections(brief['explainer'])
-    files = {root / assets_dir(brief) / f'{s["name"]}.svg': s['svg'] for s in secs}
-    files[body_path(root)] = body(brief, secs)
+    start = start_sections(brief)
+    files = {root / assets_dir(brief) / f'{s["name"]}.svg': s['svg'] for s in secs + start}
+    files[body_path(root)] = body(brief, secs, start)
     return files
 
 
 def render(root, brief):
-    errors = validate(brief.get('explainer'))
+    errors = validate_brief(brief)
     if errors:
         raise ValueError('\n  - '.join(['explainer invalid:'] + errors))
     files = expected(root, brief)
