@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 648" width="100%" role="img" aria-labelledby="t d">
+<title id="t">Key terms</title>
+<desc id="d">- What is a recording? The JSONL session log a harness writes, e.g. ~/.claude/projects or ~/.pi/agent/sessions. Roots live in settings.json; scripts/profiles maps each format to event rows.
+- What is a lead? A piece of past evidence that may matter: a failed tool call, a human correction, a request, a choice. Leads are not verdicts; the agent checks them against current source.
+- What are the four views? pitfall, invariant, task and decision. investigate fills each one and reports leads_found, none_found_in_scanned_scope, not_searched or unavailable.
+- What is a ref? A token pointing at evidence: a commit SHA, a session cite, a source node or a continue: page. Pass it to show or trace to expand it.
+- What is a snapshot? The one cached source graph per repository, checked against the tree on every call and rebuilt when stale. Idle snapshots are deleted after 14 days.
+- What is coverage? How complete the evidence is per provider. status: partial means a scan cap was hit; a next continuation can rerun at the deep budget.
+- What is an episode? One human request and everything it governs: reads, edits, commands, commits. trace rebuilds one, keeping branches as separate lanes.
+- What is retcon? A separate tool that consumes checkpoint and slices output. Their JSON schemas are vendored in tests/schemas.</desc>
+<style>
+.canvas{fill:#f6f7f9;stroke:#e5e7eb}
+.card{fill:#ffffff;stroke:#e5e7eb}
+.inset{fill:#f0f2f6}
+.t,.th,.kicker,.label-accent,.num-t{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.t{fill:#111827}
+.m{fill:#4b5563}
+.h1{letter-spacing:-0.02em}
+.b{font-weight:700;fill:#111827}
+.c,.mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.c{font-size:0.92em;fill:#1d4ed8}
+.mid{text-anchor:middle}
+.up{letter-spacing:0.05em;font-weight:700}
+.kicker{font-weight:800;letter-spacing:0.08em;fill:#0f766e}
+.label-accent{font-weight:800;letter-spacing:0.08em;fill:#1d4ed8}
+.th{font-weight:700;letter-spacing:0.06em;fill:#4b5563}
+.rule{stroke:#e5e7eb;stroke-width:1}
+.dot{fill:#1d4ed8}
+.num{fill:#1d4ed8}
+.num-t{font-weight:800;fill:#ffffff}
+.pill-accent{fill:#eff6ff;stroke:#dbe7fe}
+.pill-teal{fill:#f0fdfa;stroke:#ccfbf1}
+.pill-amber{fill:#fffbeb;stroke:#fde68a}
+.pill-neutral{fill:#f0f2f6;stroke:#e5e7eb}
+.pt-accent{fill:#1d4ed8;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.pt-teal{fill:#0f766e;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.pt-amber{fill:#b45309;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.pt-neutral{fill:#111827;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.soft-accent{fill:#eff6ff;stroke:#dbe7fe}
+.soft-teal{fill:#f0fdfa;stroke:#ccfbf1}
+.bar-accent{fill:#1d4ed8}
+.bar-teal{fill:#0f766e}
+.chip{fill:#ffffff;stroke:#e5e7eb;stroke-width:1.5;animation:hi 5.6s ease infinite}
+.wire{stroke:#e5e7eb;stroke-width:2;stroke-linecap:round}
+.head{fill:none;stroke:#4b5563;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.signal{stroke:#1d4ed8;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:10 60;opacity:0;animation:flow 5.6s linear infinite}
+@keyframes hi{0%,100.0%,100%{fill:#ffffff;stroke:#e5e7eb}15.0%,75.0%{fill:#eff6ff;stroke:#1d4ed8}}
+@keyframes flow{0%{stroke-dashoffset:10;opacity:1}50.0%{stroke-dashoffset:-60;opacity:1}50.1%,100%{opacity:0}}
+@media (prefers-color-scheme: dark){
+.canvas{fill:#0d1117;stroke:#30363d}
+.card{fill:#161b22;stroke:#30363d}
+.inset{fill:#1f2630}
+.t{fill:#e6edf3}
+.m{fill:#9ba5b1}
+.b{font-weight:700;fill:#e6edf3}
+.c{font-size:0.92em;fill:#6ea8fe}
+.kicker{font-weight:800;letter-spacing:0.08em;fill:#2dd4bf}
+.label-accent{font-weight:800;letter-spacing:0.08em;fill:#6ea8fe}
+.th{font-weight:700;letter-spacing:0.06em;fill:#9ba5b1}
+.rule{stroke:#30363d;stroke-width:1}
+.dot{fill:#6ea8fe}
+.num{fill:#6ea8fe}
+.num-t{font-weight:800;fill:#0d1117}
+.pill-accent{fill:#152238;stroke:#1f3a68}
+.pill-teal{fill:#0f2a28;stroke:#134e48}
+.pill-amber{fill:#2b2112;stroke:#5c4214}
+.pill-neutral{fill:#1f2630;stroke:#30363d}
+.pt-accent{fill:#6ea8fe;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.pt-teal{fill:#2dd4bf;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.pt-amber{fill:#f0b45a;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.pt-neutral{fill:#e6edf3;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.soft-accent{fill:#152238;stroke:#1f3a68}
+.soft-teal{fill:#0f2a28;stroke:#134e48}
+.bar-accent{fill:#6ea8fe}
+.bar-teal{fill:#2dd4bf}
+.chip{fill:#161b22;stroke:#30363d;stroke-width:1.5;animation:hi 5.6s ease infinite}
+.wire{stroke:#30363d;stroke-width:2;stroke-linecap:round}
+.head{fill:none;stroke:#9ba5b1;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.signal{stroke:#6ea8fe;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:10 60;opacity:0;animation:flow 5.6s linear infinite}
+@keyframes hi{0%,100.0%,100%{fill:#161b22;stroke:#30363d}15.0%,75.0%{fill:#152238;stroke:#6ea8fe}}
+}
+@media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}
+</style>
+<rect x="0.5" y="0.5" width="879" height="647" rx="12" class="canvas"/>
+<rect x="20.0" y="20.0" width="840.0" height="608.1" rx="12" class="card"/>
+<rect x="40.0" y="40.0" width="393.0" height="142.0" rx="8" class="inset"/>
+<text x="56.0" y="71.2" class="t" font-size="14.5"><tspan class="b">What is a recording?</tspan></text>
+<text x="56.0" y="96.5" class="t m" font-size="13.5">The JSONL session log a harness writes, e.g.</text>
+<text x="56.0" y="117.4" class="t m" font-size="13.5"><tspan class="c">~/.claude/projects</tspan> or <tspan class="c">~/.pi/agent/sessions</tspan>.</text>
+<text x="56.0" y="138.3" class="t m" font-size="13.5">Roots live in <tspan class="c">settings.json</tspan>; <tspan class="c">scripts/profiles</tspan></text>
+<text x="56.0" y="159.2" class="t m" font-size="13.5">maps each format to event rows.</text>
+<rect x="447.0" y="40.0" width="393.0" height="142.0" rx="8" class="inset"/>
+<text x="463.0" y="71.2" class="t" font-size="14.5"><tspan class="b">What is a lead?</tspan></text>
+<text x="463.0" y="96.5" class="t m" font-size="13.5">A piece of past evidence that may matter: a failed tool</text>
+<text x="463.0" y="117.4" class="t m" font-size="13.5">call, a human correction, a request, a choice. Leads are</text>
+<text x="463.0" y="138.3" class="t m" font-size="13.5">not verdicts; the agent checks them against current</text>
+<text x="463.0" y="159.2" class="t m" font-size="13.5">source.</text>
+<rect x="40.0" y="196.0" width="393.0" height="142.0" rx="8" class="inset"/>
+<text x="56.0" y="227.2" class="t" font-size="14.5"><tspan class="b">What are the four views?</tspan></text>
+<text x="56.0" y="252.5" class="t m" font-size="13.5"><tspan class="c">pitfall</tspan>, <tspan class="c">invariant</tspan>, <tspan class="c">task</tspan> and <tspan class="c">decision</tspan>.</text>
+<text x="56.0" y="273.4" class="t m" font-size="13.5"><tspan class="c">investigate</tspan> fills each one and reports <tspan class="c">leads_found</tspan>,</text>
+<text x="56.0" y="294.3" class="t m" font-size="13.5"><tspan class="c">none_found_in_scanned_scope</tspan>, <tspan class="c">not_searched</tspan> or</text>
+<text x="56.0" y="315.2" class="t m" font-size="13.5"><tspan class="c">unavailable</tspan>.</text>
+<rect x="447.0" y="196.0" width="393.0" height="142.0" rx="8" class="inset"/>
+<text x="463.0" y="227.2" class="t" font-size="14.5"><tspan class="b">What is a ref?</tspan></text>
+<text x="463.0" y="252.5" class="t m" font-size="13.5">A token pointing at evidence: a commit SHA, a session</text>
+<text x="463.0" y="273.4" class="t m" font-size="13.5">cite, a source node or a <tspan class="c">continue:</tspan> page. Pass it to</text>
+<text x="463.0" y="294.3" class="t m" font-size="13.5"><tspan class="c">show</tspan> or <tspan class="c">trace</tspan> to expand it.</text>
+<rect x="40.0" y="352.0" width="393.0" height="121.1" rx="8" class="inset"/>
+<text x="56.0" y="383.2" class="t" font-size="14.5"><tspan class="b">What is a snapshot?</tspan></text>
+<text x="56.0" y="408.5" class="t m" font-size="13.5">The one cached source graph per repository, checked</text>
+<text x="56.0" y="429.4" class="t m" font-size="13.5">against the tree on every call and rebuilt when stale. Idle</text>
+<text x="56.0" y="450.3" class="t m" font-size="13.5">snapshots are deleted after 14 days.</text>
+<rect x="447.0" y="352.0" width="393.0" height="121.1" rx="8" class="inset"/>
+<text x="463.0" y="383.2" class="t" font-size="14.5"><tspan class="b">What is coverage?</tspan></text>
+<text x="463.0" y="408.5" class="t m" font-size="13.5">How complete the evidence is per provider. <tspan class="c">status:</tspan></text>
+<text x="463.0" y="429.4" class="t m" font-size="13.5"><tspan class="c">partial</tspan> means a scan cap was hit; a <tspan class="c">next</tspan> continuation</text>
+<text x="463.0" y="450.3" class="t m" font-size="13.5">can rerun at the deep budget.</text>
+<rect x="40.0" y="487.1" width="393.0" height="121.1" rx="8" class="inset"/>
+<text x="56.0" y="518.3" class="t" font-size="14.5"><tspan class="b">What is an episode?</tspan></text>
+<text x="56.0" y="543.5" class="t m" font-size="13.5">One human request and everything it governs: reads,</text>
+<text x="56.0" y="564.5" class="t m" font-size="13.5">edits, commands, commits. <tspan class="c">trace</tspan> rebuilds one, keeping</text>
+<text x="56.0" y="585.4" class="t m" font-size="13.5">branches as separate lanes.</text>
+<rect x="447.0" y="487.1" width="393.0" height="121.1" rx="8" class="inset"/>
+<text x="463.0" y="518.3" class="t" font-size="14.5"><tspan class="b">What is retcon?</tspan></text>
+<text x="463.0" y="543.5" class="t m" font-size="13.5">A separate tool that consumes <tspan class="c">checkpoint</tspan> and <tspan class="c">slices</tspan></text>
+<text x="463.0" y="564.5" class="t m" font-size="13.5">output. Their JSON schemas are vendored in</text>
+<text x="463.0" y="585.4" class="t m" font-size="13.5"><tspan class="c">tests/schemas</tspan>.</text>
+</svg>

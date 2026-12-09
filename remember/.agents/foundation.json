@@ -1,0 +1,13 @@
+{
+  "schema": "foundation/1",
+  "na": [
+    "derived-maps"
+  ],
+  "must_not_change": [
+    "mise.toml",
+    "ruff.toml",
+    "tests/test_imports.py",
+    ".github/workflows/test.yml",
+    ".github/CODEOWNERS"
+  ]
+}

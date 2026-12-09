@@ -1,0 +1,8 @@
+# Protect boundary, linter, runtime, and CI guardrails from silent weakening.
+/mise.toml @sij0sh
+/mise.lock @sij0sh
+/ruff.toml @sij0sh
+/.github/workflows/ @sij0sh
+/.github/CODEOWNERS @sij0sh
+/tests/test_imports.py @sij0sh
+/.agents/foundation.json @sij0sh

@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.agents/*
+!.agents/foundation.json
+!.agents/design/
+!.agents/sbd/
+state/
+.env
+.env.*
+.agents/artifacts/
