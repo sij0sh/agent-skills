@@ -11,7 +11,7 @@ Audit and wire deterministic, stateless guardrails for a repository.
 With `S` set to this skill's `scripts/` directory (Python 3.9+):
 - `python3 "$S/check_convictions.py" [--root DIR] [--json]`: read-only 7-conviction audit against `.agents/foundation.json` (`na`, `must_not_change`, `topology`).
 - `python3 "$S/topology.py" [--root DIR] [--write]`: checks topology budgets and regenerates `.agents/maps/*.map.json` for cellular layouts.
-- `python3 "$S/check_guardrails.py" [--root DIR] [--json]`: runs convictions, `mise run check`, and GitHub CI status/log verification for pushed commits.
+- `python3 "$S/check_guardrails.py" [--root DIR] [--json]`: runs convictions, `mise run check`, and GitHub Actions status, failed jobs/steps, and job-log verification for pushed commits via `gh api` (needs Actions: read).
 - Starter templates live in `assets/`.
 
 When wiring approved guardrails into a repository:
