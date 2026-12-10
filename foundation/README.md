@@ -2,7 +2,7 @@
 
 Coding agents make fast local edits that easily bloat files, tangle imports, and drift from CI. **foundation** audits your repo against seven engineering guardrails and wires standard open-source tools to enforce them.
 
-Both scripts use the Python 3.9+ standard library only, run read-only without executing your repo's code, and never write a file until you approve the plan.
+All scripts use the Python 3.9+ standard library only, audit read-only without executing your repo's code, and never write a file until you approve the plan.
 
 <p align="center">
 
@@ -21,7 +21,7 @@ Every `/foundation` run follows four steps in order.
 1. **audit** - Run `check_convictions.py --root . --json` and read `.agents/foundation.json` if present. Read-only.
 2. **propose** - Group failing guardrails by impact and propose the smallest fix using tools your repo already uses. Ask which fixes to apply or mark `na`.
 3. **wire** - Apply only the items you approved from `assets/` templates, record decisions in `.agents/foundation.json`, and generate maps if cellular.
-4. **verify** - Re-run `check_convictions.py` and approved repo checks such as `mise run check`. Report what passed and what remains.
+4. **verify** - Run `check_guardrails.py` (convictions, `mise run check`, CI for the pushed commit). Report what passed and what remains.
 
 > [!TIP]
 > **The core idea:** a guardrail only passes if a real command enforces it in `check` or CI. An unwired config file or placeholder command fails.
@@ -30,7 +30,7 @@ Every `/foundation` run follows four steps in order.
 
 ## The parts
 
-Two stdlib Python scripts do the checking; starter templates do the wiring.
+Three stdlib Python scripts do the checking; starter templates do the wiring.
 
 ### 1. check_convictions.py (Guardrail audit)
 
@@ -62,7 +62,22 @@ Source: `scripts/topology.py` | Touches: `--root`, `--write`, `--json`, `root.ma
 - Compiles `.agents/maps/root.map.json` and `cell.map.json` with `--write`.
 - Fails in default read-only mode if committed maps are out of date.
 
-### 3. assets/ (Starter templates)
+### 3. check_guardrails.py (Full verify loop)
+
+Source: `scripts/check_guardrails.py` | Touches: `--root`, `--json`, `--skip-mise`, `--skip-ci`, `mise run check`, GitHub Actions
+
+**What it does.** One command for agents: convictions, local `mise run check`, then GitHub Actions status for the pushed `HEAD`.
+
+**Why it matters.** Agents stop at "tests pass locally". Reading red CI back, with the failing step and log lines, closes the loop without a human.
+
+**How it works.**
+
+- Skips CI when the tree is dirty or `HEAD` is unpushed; waits up to 5 min for pending runs.
+- On failure lists failed jobs, steps, annotations, and `##[error]` plus tail lines of each job log.
+- Uses `gh api` (needs Actions: read); falls back to unauthenticated API only when `gh` is absent.
+- Emits `guardrails.check/1` JSON with `--json`.
+
+### 4. assets/ (Starter templates)
 
 Source: `assets` | Touches: `mise.toml`, `ci.yml`, `biome.json`, `ruff.toml`, `tach.toml`
 

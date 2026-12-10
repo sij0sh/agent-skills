@@ -20,7 +20,7 @@ Each skill lives in its own folder with its own `SKILL.md`, README, and (where d
 
 ### 1. foundation (Guardrails)
 
-Source: `foundation` | Touches: `check_convictions.py`, `topology.py`, `.agents/foundation.json`
+Source: `foundation` | Touches: `check_convictions.py`, `topology.py`, `check_guardrails.py`, `.agents/foundation.json`
 
 **What it does.** Audits a repo for seven engineering guardrails and wires the fixes you approve using your stack's own tools.
 
