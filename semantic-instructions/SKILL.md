@@ -5,4 +5,4 @@ description: Use when creating, editing, reviewing, or simplifying instructions 
 
 Write the shortest instruction set that achieves the intended outcome. Keep only sentences that supply context, constraints, formats, or safety boundaries the agent cannot infer on its own.
 
-State the goal and completion condition, and leave the method to the agent unless order or technique matters. Before finalizing, remove any rule that has no effect on behavior, check whether literal compliance could still miss the intent, and ask about consequential ambiguity.
+State the goal and completion condition, and leave the method to the agent unless order or technique matters. Before finalizing, review each sentence analyzing impact if removed, then remove any that would have little to no impact on intended outcome.
