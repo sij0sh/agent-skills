@@ -30,4 +30,4 @@ Filename grammar:
 1. Orient in O(log N): read `.agents/foundation.json` (`must_not_change`), `.agents/maps/root.map.json`, then only the target `cell.map.json`.
 2. Scope reads and edits to the single target cell (plus `src/contracts/` only for approved cross-boundary changes).
 3. Run `mise run maps:write` whenever cell exports or files change.
-4. Run `mise run check` and resolve every failure before committing.
+4. Run `python3 scripts/check_guardrails.py --root .` before committing, after pushing, or at end of session, and resolve every failure.

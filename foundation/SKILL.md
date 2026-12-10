@@ -8,13 +8,14 @@ disable-model-invocation: true
 
 Audit and wire deterministic, stateless guardrails for a repository.
 
-Set `S` to this skill's absolute `scripts` directory (Python 3.9+; run from project root or pass `--root DIR`):
-- `python3 "$S/check_convictions.py" [--root DIR] [--json]`: read-only 7-conviction audit against `.agents/foundation.json` (`na`, `must_not_change`, `topology`, including brownfield `legacy_root` / `max_legacy_loc`).
-- `python3 "$S/topology.py" [--root DIR] [--write]`: checks topology budgets and (with `--write`) regenerates `.agents/maps/*.map.json` for cellular layouts.
-- Starter templates live in this skill's `assets/` directory.
+With `S` set to this skill's `scripts/` directory (Python 3.9+):
+- `python3 "$S/check_convictions.py" [--root DIR] [--json]`: read-only 7-conviction audit against `.agents/foundation.json` (`na`, `must_not_change`, `topology`).
+- `python3 "$S/topology.py" [--root DIR] [--write]`: checks topology budgets and regenerates `.agents/maps/*.map.json` for cellular layouts.
+- `python3 "$S/check_guardrails.py" [--root DIR] [--json]`: runs convictions, `mise run check`, and GitHub CI status/log verification for pushed commits.
+- Starter templates live in `assets/`.
 
-## CI feedback loop
-
-`git push` returns no CI feedback: failures reach the user's email inbox, never the agent. In any repository with wired CI, run the local check task (`mise run check`) before pushing, and after pushing follow the run for the pushed SHA. Red CI is unfinished work: read the failed step's logs and check-run annotations, reproduce locally, fix, push again. Fetch these via `gh` (requires one-time `gh auth login`) or the provider's REST API; public GitHub repos serve it unauthenticated.
+When wiring approved guardrails into a repository:
+- Copy `$S/{check_guardrails,check_convictions,topology}.py` into `scripts/`.
+- Ensure `AGENTS.md` instructs agents to run `python3 scripts/check_guardrails.py --root .` prior to commit, after push, or at end of session (create `AGENTS.md` if missing, or append one line if it exists; use `assets/AGENTS.cellular.md` for cellular layouts).
 
 Never modify repository files or execute unread repository scripts, hooks, or installers without explicit user approval.

@@ -9,14 +9,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / 'scripts'
 
-ALLOWED_SCRIPTS = {'topology', 'check_convictions'}
+ALLOWED_SCRIPTS = {'topology', 'check_convictions', 'check_guardrails'}
 LOCAL_EDGES = {
     'topology': set(),
     'check_convictions': {'topology'},
+    'check_guardrails': {'check_convictions'},
 }
 STDLIB_ALLOWLIST = {
     '__future__', 'argparse', 'ast', 'json', 'math', 'os',
-    'pathlib', 're', 'subprocess', 'sys', 'typing',
+    'pathlib', 're', 'shutil', 'subprocess', 'sys', 'time', 'typing', 'urllib',
 }
 OPERATOR_PATTERNS = (
     re.compile(r'/home/[A-Za-z0-9._-]+/'),
