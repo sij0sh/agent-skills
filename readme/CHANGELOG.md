@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.10 - 2026-12-10
+
+- Add `references/explainer.md` as canonical prose rules (behavior-changing modules for parts, optionals only when relevant, unrun commands in `unverified`). `SKILL.md` points to it; `template.md`/`style.md`/`examples.md` kept as layout/voice details.
+
 ## 0.1.9 - 2026-12-10
 
 - Hybrid README: prose, steps, terms, parts, tables, principles, and Getting started render as markdown (copyable, Ctrl+F). SVG only for the hero (tag, title, `tagline`), optional `divider.svg` (`chrome.dividers`), the How it works flow, and visuals.
