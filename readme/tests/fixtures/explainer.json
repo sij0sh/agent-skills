@@ -1,6 +1,7 @@
 {
   "title": "The readme skill: brief, cards, and checks",
   "tag": "Agent skill",
+  "tagline": "One temporary brief in, a checked hybrid README out.",
   "lead": [
     "**readme** is an agent skill that writes a project's `README.md`. Each section renders as an SVG card that keeps its design on GitHub.",
     "The agent never decides when it is finished. A script hands out one step at a time and refuses to advance until that step's check passes."
@@ -8,20 +9,50 @@
   "how": {
     "intro": "Every run walks the same five steps in order. `done` checks the current step and prints the next one.",
     "steps": [
-      {"name": "inspect", "body": "Read docs, manifest, source, config, and install paths. Record `sources`, `install`, `first_use` and `removal` from the repo only."},
-      {"name": "outline", "body": "Fill `explainer` in the temp brief. Checked against field caps, ASCII, and that each part's file exists."},
-      {"name": "render", "body": "`svgcards.py render` writes one SVG per section and the temporary `body.md`. The check fails on missing or stale files."},
-      {"name": "draft", "body": "Paste `body.md` verbatim. It already holds `## Getting started` with the brief's commands word for word."},
-      {"name": "verify", "body": "Run install and first use when safe. Lint the README, then delete the temp dir."}
+      {
+        "name": "inspect",
+        "body": "Read docs, manifest, source, config, and install paths. Record `sources`, `install`, `first_use` and `removal` from the repo only."
+      },
+      {
+        "name": "outline",
+        "body": "Fill `explainer` in the temp brief. Checked against field caps, ASCII, and that each part's file exists."
+      },
+      {
+        "name": "render",
+        "body": "`readmeflow.py render` writes one SVG per section and the temporary `body.md`. The check fails on missing or stale files."
+      },
+      {
+        "name": "draft",
+        "body": "Paste `body.md` verbatim. It already holds `## Getting started` with the brief's commands word for word."
+      },
+      {
+        "name": "verify",
+        "body": "Run install and first use when safe. Lint the README, then delete the temp dir."
+      }
     ],
     "key_idea": "**The key idea:** the agent fills one temporary JSON brief and a script gates every step."
   },
   "terms": [
-    {"q": "Skill", "a": "A folder with a `SKILL.md` that an agent harness loads on demand. This one is invoked by name."},
-    {"q": "`brief.json`", "a": "Temporary JSON in the OS temp dir. The agent writes findings and card text there; the scripts only read it."},
-    {"q": "Card", "a": "One README section rendered as a standalone SVG. GitHub keeps CSS inside a linked SVG, so the design survives."},
-    {"q": "`body.md`", "a": "Generated markdown with every card, the nav line, and Getting started. Pasted into the README unchanged."},
-    {"q": "Step check", "a": "Code that runs on `done`. It advances the workflow or prints what is still missing."}
+    {
+      "q": "Skill",
+      "a": "A folder with a `SKILL.md` that an agent harness loads on demand. This one is invoked by name."
+    },
+    {
+      "q": "`brief.json`",
+      "a": "Temporary JSON in the OS temp dir. The agent writes findings and card text there; the scripts only read it."
+    },
+    {
+      "q": "Card",
+      "a": "One README section rendered as a standalone SVG. GitHub keeps CSS inside a linked SVG, so the design survives."
+    },
+    {
+      "q": "`body.md`",
+      "a": "Generated markdown with every card, the nav line, and Getting started. Pasted into the README unchanged."
+    },
+    {
+      "q": "Step check",
+      "a": "Code that runs on `done`. It advances the workflow or prints what is still missing."
+    }
   ],
   "parts": {
     "intro": "Two scripts do the work; the references tell the agent how to write.",
@@ -29,7 +60,14 @@
       {
         "name": "Workflow state machine",
         "file": "scripts/readmeflow.py",
-        "tools": ["start", "status", "done", "--root", "workflow.json", "brief.json"],
+        "tools": [
+          "start",
+          "status",
+          "done",
+          "--root",
+          "workflow.json",
+          "brief.json"
+        ],
         "what": "Drives a run step by step. On `done` it runs the step's check before moving on.",
         "how": [
           "Fixed order: inspect, outline, render, draft, verify.",
@@ -41,8 +79,13 @@
       },
       {
         "name": "SVG card renderer",
-        "file": "scripts/svgcards.py",
-        "tools": ["render", "validate", "body.md", "docs/assets/readme/"],
+        "file": "scripts/mdbody.py",
+        "tools": [
+          "render",
+          "validate",
+          "body.md",
+          "docs/assets/readme/"
+        ],
         "what": "Turns the brief into SVG cards and writes `body.md` with each card, the nav line, and Getting started.",
         "how": [
           "Fixed width 880; height grows with text.",
@@ -57,12 +100,37 @@
   "output": {
     "heading": "What the README gets",
     "intro": "Headings stay markdown so links and anchors work.",
-    "columns": ["Section", "Source", "Form", "Purpose"],
+    "columns": [
+      "Section",
+      "Source",
+      "Form",
+      "Purpose"
+    ],
     "rows": [
-      ["Hero + nav", "`title`, `tag`, `lead`", "SVG card + nav", "Introduces the project."],
-      ["How it works", "`how`", "Animated flow + steps", "Shows lifecycle order."],
-      ["Key terms", "`terms`", "SVG cards", "Unpacks concepts before the parts."],
-      ["The parts", "`parts.items`", "One SVG card per part", "What, How, and Why per module."]
+      [
+        "Hero + nav",
+        "`title`, `tag`, `lead`",
+        "SVG card + nav",
+        "Introduces the project."
+      ],
+      [
+        "How it works",
+        "`how`",
+        "Animated flow + steps",
+        "Shows lifecycle order."
+      ],
+      [
+        "Key terms",
+        "`terms`",
+        "SVG cards",
+        "Unpacks concepts before the parts."
+      ],
+      [
+        "The parts",
+        "`parts.items`",
+        "One SVG card per part",
+        "What, How, and Why per module."
+      ]
     ],
     "note": "Getting started follows: one compact card per command, each above a copyable code block."
   },
@@ -71,13 +139,31 @@
     "tables": [
       {
         "title": "Commands",
-        "columns": ["Command", "Effect"],
+        "columns": [
+          "Command",
+          "Effect"
+        ],
         "rows": [
-          ["`readmeflow.py start`", "Begin a run; write the temp brief skeleton; print step 1."],
-          ["`readmeflow.py done`", "Check the current step; print the next one, or DONE."],
-          ["`readmeflow.py status`", "Reprint the current step without changing anything."],
-          ["`svgcards.py render`", "Write the SVG cards and temp `body.md` from the brief."],
-          ["`--root PATH`", "Run against another project root (both scripts)."]
+          [
+            "`readmeflow.py start`",
+            "Begin a run; write the temp brief skeleton; print step 1."
+          ],
+          [
+            "`readmeflow.py done`",
+            "Check the current step; print the next one, or DONE."
+          ],
+          [
+            "`readmeflow.py status`",
+            "Reprint the current step without changing anything."
+          ],
+          [
+            "`readmeflow.py render`",
+            "Write the SVG cards and temp `body.md` from the brief."
+          ],
+          [
+            "`--root PATH`",
+            "Run against another project root (both scripts)."
+          ]
         ]
       }
     ]
@@ -85,12 +171,28 @@
   "principles": {
     "intro": "Rules the checks enforce or the step instructions require.",
     "items": [
-      {"tag": "verbatim", "name": "Never invent a command", "body": "Commands come from the repo and are rendered word for word. Commands that could not be run get an `untested` pill."},
-      {"tag": "stateless", "name": "No run files in target repo", "body": "Workflow state, brief, and body live in an OS temp dir. They are deleted when `verify` passes."},
-      {"tag": "ascii", "name": "ASCII only", "body": "Brief, README and SVG text use straight quotes and plain dashes. Non-ASCII is refused."},
-      {"tag": "stdlib", "name": "No dependencies", "body": "Both scripts use the Python 3.9+ standard library only."}
+      {
+        "tag": "verbatim",
+        "name": "Never invent a command",
+        "body": "Commands come from the repo and are rendered word for word. Commands that could not be run get an `untested` pill."
+      },
+      {
+        "tag": "stateless",
+        "name": "No run files in target repo",
+        "body": "Workflow state, brief, and body live in an OS temp dir. They are deleted when `verify` passes."
+      },
+      {
+        "tag": "ascii",
+        "name": "ASCII only",
+        "body": "Brief, README and SVG text use straight quotes and plain dashes. Non-ASCII is refused."
+      },
+      {
+        "tag": "stdlib",
+        "name": "No dependencies",
+        "body": "Both scripts use the Python 3.9+ standard library only."
+      }
     ],
     "closing": "**Script owns the state:** the agent edits the temp brief; only `done` moves the workflow forward."
   },
-  "footer": "Derived from `SKILL.md`, `scripts/readmeflow.py`, `scripts/svgcards.py`, `references/`, and `tests/`."
+  "footer": "Derived from `SKILL.md`, `scripts/readmeflow.py`, `scripts/mdbody.py`, `references/`, and `tests/`."
 }

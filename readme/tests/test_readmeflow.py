@@ -8,14 +8,15 @@ from pathlib import Path
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
 SCRIPT = SKILL_DIR / 'scripts' / 'readmeflow.py'
-SVGCARDS = SKILL_DIR / 'scripts' / 'svgcards.py'
 FIXTURE = Path(__file__).resolve().parent / 'fixtures' / 'explainer.json'
 
 sys.path.insert(0, str(SKILL_DIR / 'scripts'))
 import readmeflow  # noqa: E402
-import svgcards  # noqa: E402
+import mdbody  # noqa: E402
 
 TAIL = '\n<sub>Derived from the repo.</sub>\n'
+EXAMPLE = SKILL_DIR / 'references' / 'examples' / 'custom-timeline.svg'
+VISUALS = json.loads((FIXTURE.parent / 'visuals.json').read_text())
 
 
 class ReadmeflowTest(unittest.TestCase):
@@ -23,11 +24,11 @@ class ReadmeflowTest(unittest.TestCase):
         self._tmp = tempfile.TemporaryDirectory()
         self.root = Path(self._tmp.name)
         (self.root / 'scripts').mkdir()
-        for f in ('readmeflow.py', 'svgcards.py'):
+        for f in ('readmeflow.py', 'mdbody.py'):
             (self.root / 'scripts' / f).write_text('')
-        self.run_dir = svgcards.run_dir(self.root)
-        self.brief_path = svgcards.brief_path(self.root)
-        self.body = svgcards.body_path(self.root)
+        self.run_dir = mdbody.run_dir(self.root)
+        self.brief_path = mdbody.brief_path(self.root)
+        self.body = mdbody.body_path(self.root)
 
     def tearDown(self):
         shutil.rmtree(self.run_dir, ignore_errors=True)
@@ -37,8 +38,8 @@ class ReadmeflowTest(unittest.TestCase):
         return subprocess.run([sys.executable, str(script), '--root', str(self.root), *args],
                               capture_output=True, text=True)
 
-    def ok(self, *args, script=SCRIPT):
-        result = self.run_cmd(script, *args)
+    def ok(self, *args):
+        result = self.run_cmd(SCRIPT, *args)
         self.assertEqual(result.returncode, 0, result.stderr)
         return result.stdout
 
@@ -69,7 +70,7 @@ class ReadmeflowTest(unittest.TestCase):
     def prepare_valid(self):
         self.ok('init')
         self.fill_brief()
-        self.ok('render', script=SVGCARDS)
+        self.ok('render')
         (self.root / 'README.md').write_text(self.readme())
 
     # --- flow ---
@@ -115,8 +116,8 @@ class ReadmeflowTest(unittest.TestCase):
     def test_verify_refuses_missing_part_file(self):
         self.ok('init')
         self.fill_brief()
-        (self.root / 'scripts' / 'svgcards.py').unlink()
-        self.refused('verify', contains='file not found: scripts/svgcards.py')
+        (self.root / 'scripts' / 'mdbody.py').unlink()
+        self.refused('verify', contains='file not found: scripts/mdbody.py')
 
     def test_verify_refuses_over_cap(self):
         self.ok('init')
@@ -138,28 +139,35 @@ class ReadmeflowTest(unittest.TestCase):
         self.ok('init')
         self.fill_brief()
         self.refused('verify', contains='stale')
-        self.ok('render', script=SVGCARDS)
+        self.ok('render')
         ex = self.brief()['explainer']
         ex['title'] = 'Changed title'
         self.update(explainer=ex)
         self.refused('verify', contains='hero.svg')
+        ex['lead'][0] = 'Changed lead.'
+        self.update(explainer=ex)
+        self.refused('verify', contains='body.md')
 
-    def test_render_removes_old_parts(self):
+    def test_render_removes_legacy_and_dropped_visuals(self):
+        assets = self.root / 'docs/assets/readme'
+        assets.mkdir(parents=True)
+        for old in ('part-2.svg', 'terms.svg', 'start-install.svg'):
+            (assets / old).write_text('<svg/>')
+        (assets / 'screenshot.svg').write_text('<svg/>')
         self.ok('init')
         self.fill_brief()
-        self.ok('render', script=SVGCARDS)
-        ex = self.brief()['explainer']
-        ex['parts']['items'] = ex['parts']['items'][:1]
-        self.update(explainer=ex)
-        self.ok('render', script=SVGCARDS)
-        self.assertFalse((self.root / 'docs/assets/readme/part-2.svg').exists())
-        (self.root / 'README.md').write_text(self.readme())
-        self.ok('verify')
+        self.update(visuals=VISUALS[:2])
+        self.ok('render')
+        self.assertTrue((assets / 'architecture.svg').is_file())
+        self.update(visuals=VISUALS[:1])
+        self.ok('render')
+        names = sorted(p.name for p in assets.glob('*.svg'))
+        self.assertEqual(names, ['flow.svg', 'hero.svg', 'pipeline.svg', 'screenshot.svg'])
 
     def test_verify_requires_readme(self):
         self.ok('init')
         self.fill_brief()
-        self.ok('render', script=SVGCARDS)
+        self.ok('render')
         self.refused('verify', contains='README not found')
 
     def test_verify_lints(self):
@@ -171,7 +179,7 @@ class ReadmeflowTest(unittest.TestCase):
             'placeholder': good + '\n{TODO}\n',
             'missing link': good + '\n[x](docs/gone.md)\n',
             'verbatim': good.replace('rm ~/.agents/skills/readme', 'rm ~/.agents/skills/other'),
-            'docs/gone.svg': good + '\n<a><img src="docs/gone.svg" alt="x"></a>\n',
+            'docs/gone.svg': good + '\n<picture><img src="docs/gone.svg" alt="x"></picture>\n',
             'Getting started': good.replace('## Getting started', '## Try'),
             'body.md': good.replace('## Key terms', '## Terms'),
         }
@@ -185,8 +193,8 @@ class ReadmeflowTest(unittest.TestCase):
         b = self.brief()
         b['removal'] = {'command': '', 'na': 'Hosted service.'}
         self.brief_path.write_text(json.dumps(b))
-        self.ok('render', script=SVGCARDS)
-        self.assertFalse((self.root / 'docs/assets/readme/start-uninstall.svg').exists())
+        self.ok('render')
+        self.assertNotIn('Uninstall', self.readme())
         (self.root / 'README.md').write_text(self.readme())
         self.ok('verify')
 
@@ -207,10 +215,10 @@ class ReadmeflowTest(unittest.TestCase):
         b = self.brief()
         b['unverified'] = ['install']
         self.brief_path.write_text(json.dumps(b))
-        self.refused('verify', contains='start-install.svg')
-        self.ok('render', script=SVGCARDS)
+        self.refused('verify', contains='body.md')
+        self.ok('render')
         (self.root / 'README.md').write_text(self.readme())
-        self.assertIn('untested', (self.root / 'docs/assets/readme/start-install.svg').read_text())
+        self.assertIn('[!WARNING]', self.readme())
         self.ok('verify')
 
     def test_code_braces_not_placeholders(self):
@@ -226,11 +234,48 @@ class ReadmeflowTest(unittest.TestCase):
         ex['terms'] = None
         ex['parts']['items'][0]['badge'] = 'Verifier'
         self.update(explainer=ex)
-        self.ok('render', script=SVGCARDS)
-        self.assertFalse((self.root / 'docs/assets/readme/how.svg').exists())
-        self.assertFalse((self.root / 'docs/assets/readme/terms.svg').exists())
+        self.ok('render')
+        self.assertFalse((self.root / 'docs/assets/readme/flow.svg').exists())
+        self.assertNotIn('## Key terms', self.readme())
         (self.root / 'README.md').write_text(self.readme())
         self.ok('verify')
+
+    # --- visuals ---
+
+    def test_full_run_with_visuals_and_dividers(self):
+        self.ok('init')
+        self.fill_brief()
+        self.update(visuals=VISUALS, chrome={'dividers': True})
+        self.ok('render')
+        (self.root / 'README.md').write_text(self.readme())
+        out = self.ok('verify')
+        self.assertIn('PASS:', out)
+        for v in VISUALS:
+            self.assertTrue((self.root / f'docs/assets/readme/{v["name"]}.svg').is_file())
+
+    def test_file_visual_must_exist_lint_and_survive(self):
+        self.ok('init')
+        self.fill_brief()
+        self.update(visuals=[{'name': 'custom', 'after': 'how', 'kind': 'file', 'alt': 'Custom'}])
+        self.refused('verify', contains='custom` (kind file) missing')
+        custom = self.root / 'docs/assets/readme/custom.svg'
+        custom.parent.mkdir(parents=True)
+        custom.write_text(EXAMPLE.read_text().replace('<desc id="d">', '<desc>').replace('role="img"', ''))
+        self.ok('render')
+        self.assertTrue(custom.is_file())
+        (self.root / 'README.md').write_text(self.readme())
+        self.refused('verify', contains='role="img"')
+        custom.write_text(EXAMPLE.read_text())
+        self.ok('render')
+        self.ok('verify')
+        self.assertTrue(custom.is_file())
+
+    def test_unreferenced_svg_in_readme_is_linted(self):
+        self.prepare_valid()
+        bad = self.root / 'docs/assets/readme/extra.svg'
+        bad.write_text('<svg xmlns="http://www.w3.org/2000/svg"><script/></svg>')
+        (self.root / 'README.md').write_text(self.readme() + '\n<picture><img src="docs/assets/readme/extra.svg" alt="x"></picture>\n')
+        self.refused('verify', contains='<script> not allowed')
 
 
 if __name__ == '__main__':

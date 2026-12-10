@@ -1,41 +1,47 @@
-"""Initialize and verify the readme skill's temporary brief and generated README.
+"""Init, render, and verify a hybrid markdown + SVG README from a temporary brief.
 
 Run from the project root. Python 3.9+; standard library only.
 
+  init     fresh temp brief.json skeleton; prints its path and body.md's path
+  render   validate brief, write <assets>/*.svg (chrome + recipe visuals) and body.md
+  verify   check brief, render freshness, every README SVG (svglint), and README.md;
+           removes the temp dir on pass
+
 Ephemeral run files live in an OS temp dir per project root (removed on verify):
-  brief.json     findings + explainer spec; agent writes it; scripts read it
-  body.md        README sections rendered by svgcards.py (SVG cards + nav)
+  brief.json     findings + explainer + visuals; agent writes it; scripts read it
+  body.md        rendered README body; paste verbatim
 """
 import argparse
 import json
+import os
 import re
 import shutil
 import sys
-import xml.etree.ElementTree as ET
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import svgcards  # noqa: E402
+import mdbody  # noqa: E402
+from svglint import fatal, lint_svg  # noqa: E402
 
 
 def brief_path(root):
-    return svgcards.brief_path(root)
+    return mdbody.brief_path(root)
 
 
 def body_path(root):
-    return svgcards.body_path(root)
+    return mdbody.body_path(root)
 
 
 SKELETON = {
     'target': 'README.md',
-    'assets': svgcards.DEFAULT_ASSETS,
+    'assets': mdbody.DEFAULT_ASSETS,
     'sources': [],
     'install': {'command': '', 'na': '', 'lang': 'bash', 'prereq': '', 'note': ''},
     'first_use': {'command': '', 'expected': '', 'lang': 'bash', 'note': ''},
     'removal': {'command': '', 'na': '', 'lang': 'bash', 'note': ''},
     'keep': [],
     'explainer': {
-        'title': '', 'tag': '', 'lead': [''],
+        'title': '', 'tag': '', 'tagline': '', 'lead': [''],
         'how': {'intro': '', 'steps': [{'name': '', 'body': ''}], 'key_idea': ''},
         'terms': [{'q': '', 'a': ''}],
         'parts': {'intro': '', 'items': [{'name': '', 'file': '', 'tools': [], 'what': '', 'how': [''], 'why': ''}]},
@@ -44,6 +50,8 @@ SKELETON = {
         'principles': None,
         'footer': '',
     },
+    'chrome': {'dividers': False},
+    'visuals': [],
     'unverified': [],
 }
 
@@ -93,19 +101,23 @@ def check_brief(root, brief):
          '`first_use` needs `command` and `expected`.')
     if not isinstance(brief.get('unverified'), list):
         errors.append('`unverified` must be a list.')
-    ex_errors = svgcards.validate_brief(brief)
+    ex_errors = mdbody.validate_brief(brief)
     errors.extend(ex_errors)
     if not ex_errors:
         ex = brief.get('explainer') or {}
         for i, part in enumerate(ex['parts']['items']):
             if not (root / part['file']).exists():
                 errors.append(f'explainer.parts.items[{i}].file not found: {part["file"]}')
+    for v in brief.get('visuals') or []:
+        path = root / mdbody.assets_dir(brief) / f'{v.get("name")}.svg'
+        if v.get('kind') == 'file' and not path.is_file():
+            errors.append(f'visual `{v.get("name")}` (kind file) missing: write {path.relative_to(root)}')
     return errors
 
 
 def stale_files(root, brief):
     stale = []
-    for path, content in svgcards.expected(root, brief).items():
+    for path, content in mdbody.expected(root, brief).items():
         if not path.is_file() or path.read_text(encoding='utf-8') != content:
             try:
                 stale.append(str(path.relative_to(root)))
@@ -166,7 +178,7 @@ def lint(root, brief):
                 errors.append(f'line {no}: missing link target {local}')
     body = body_path(root)
     if not body.is_file():
-        errors.append(f'{body} missing; run svgcards.py render.')
+        errors.append(f'{body} missing; run `readmeflow.py render`.')
     elif body.read_text(encoding='utf-8').strip() not in text:
         errors.append(f'README does not contain {body.name} verbatim; re-render and paste it unchanged.')
     heads = headings(text)
@@ -188,6 +200,20 @@ def lint(root, brief):
 
 # --- commands ---------------------------------------------------------------
 
+def readme_svgs(root, brief):
+    """Local .svg files the README references."""
+    target = root / brief['target']
+    if not target.is_file():
+        return []
+    out = []
+    for _, line in prose_lines(target.read_text(encoding='utf-8')):
+        for href in [h for _, h in LINK.findall(line)] + IMG_SRC.findall(line):
+            path = (target.parent / href.split('#')[0]).resolve()
+            if href.endswith('.svg') and path.is_file() and path not in out:
+                out.append(path)
+    return out
+
+
 def write_json(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix('.tmp')
@@ -196,7 +222,7 @@ def write_json(path, data):
 
 
 def init_run(root):
-    rdir = svgcards.run_dir(root)
+    rdir = mdbody.run_dir(root)
     shutil.rmtree(rdir, ignore_errors=True)
     write_json(brief_path(root), SKELETON)
     print(f'brief: {brief_path(root)}')
@@ -207,16 +233,17 @@ def verify_run(root):
     brief = load_brief(root)
     raise_if(check_brief(root, brief))
     stale_files(root, brief)
-    for path in sorted((root / svgcards.assets_dir(brief)).glob('*.svg')):
-        try:
-            ET.parse(path)
-        except ET.ParseError as error:
-            raise ValueError(f'{path.relative_to(root)} is not valid XML: {error}')
-    raise_if(lint(root, brief))
+    problems = []
+    for path in readme_svgs(root, brief):
+        problems += lint_svg(path, os.path.relpath(path, root))
+    for p in problems:
+        if p.startswith('warning:'):
+            print(p, file=sys.stderr)
+    raise_if(fatal(problems) + lint(root, brief))
     target = brief['target']
-    assets = svgcards.assets_dir(brief)
+    assets = mdbody.assets_dir(brief)
     unverified = len(brief['unverified'])
-    shutil.rmtree(svgcards.run_dir(root), ignore_errors=True)
+    shutil.rmtree(mdbody.run_dir(root), ignore_errors=True)
     print(f'PASS: {target} ({assets}/, unverified={unverified})')
 
 
@@ -225,12 +252,16 @@ def main():
     parser.add_argument('--root', type=Path, default=Path.cwd(), help='project root (default: cwd)')
     commands = parser.add_subparsers(dest='command', required=True)
     commands.add_parser('init', help='create a fresh temp brief.json skeleton and print its path')
+    commands.add_parser('render', help='validate brief; write SVGs and body.md')
     commands.add_parser('verify', help='validate brief, rendered SVGs, and README; remove temp dir on pass')
     args = parser.parse_args()
     root = args.root.resolve()
     try:
         if args.command == 'init':
             init_run(root)
+        elif args.command == 'render':
+            for path in mdbody.render(root, load_brief(root)):
+                print(path.relative_to(root) if path.is_relative_to(root) else path)
         else:
             verify_run(root)
     except (ValueError, OSError, json.JSONDecodeError, KeyError, TypeError, AttributeError) as error:

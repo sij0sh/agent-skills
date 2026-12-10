@@ -2,6 +2,10 @@
 
 One entry per release. A release bumps `VERSION` and adds one entry here.
 
+## [0.5.51] - 2026-12-10
+
+- Re-render README with readme 0.1.9: markdown prose, unlinked images, evidence-flow graph.
+
 ## [0.5.50] - 2026-12-10
 
 - Condense `SKILL.md` into the purpose, a command table, and references; use `remember` at session start when history helps.

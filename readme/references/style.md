@@ -1,6 +1,6 @@
 # Style
 
-Applies to README text, every `explainer` field (rendered into SVG), and alt text.
+Applies to README text, every `explainer` field, visual labels, and alt text.
 
 ## Voice: plain and direct
 
@@ -14,8 +14,11 @@ Applies to README text, every `explainer` field (rendered into SVG), and alt tex
 
 - **No AI slop.** No em/en dashes, curly quotes, symbols, emojis. No contrast slogans ("Not X. Not Y. Just Z."), staged rhetorical questions, dramatic fragments, generic praise.
 - **Max ~20 words per sentence.** Split compound sentences; do not chain clauses with semicolons or colons.
-- **One idea per card.** 1-2 sentences per field; caps in `design.md` enforce it.
+- **One idea per field.** 1-2 sentences per field; caps in `svgvalidate.LIMITS` enforce it.
 - **No table of contents in `lead`.** Say what the project does, how, and its core guarantee. Never list the README's sections; the nav bar does that.
 - **Noun-first terms.** Term label is the noun (`brief.json`, `Step check`), not `What is "the brief"?`, so readers scan down the left edge.
 - **Commands first.** Copyable blocks, no `$` prompts, language on every fence. Verified output.
 - **Inline markup in fields:** `` `code` `` and `**bold**` only. No links, no nested markup.
+- **Visual labels are nouns or short verb phrases.** No sentences inside SVGs; the explanation goes in the markdown next to it.
+- **Alt text says what the picture shows**, not what it is: `brief feeds render and custom SVGs; verify checks both`, not `architecture diagram`.
+- **Tagline: one line, no period stack.** It sits under the title in the hero; the lead does the explaining.

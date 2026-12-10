@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.9 - 2026-12-10
+
+- Hybrid README: prose, steps, terms, parts, tables, principles, and Getting started render as markdown (copyable, Ctrl+F). SVG only for the hero (tag, title, `tagline`), optional `divider.svg` (`chrome.dividers`), the How it works flow, and visuals.
+- Images emitted as `<picture><img></picture>`: GitHub leaves them unlinked. The 0.1.4 `<a><img></a>` was still rewritten to link the raw SVG (verified via the GitHub `/markdown` API).
+- `brief.visuals[]`: data-driven recipes `flow`, `graph`, `bars` (needs `source`), `loop`, `layers`, `compare`, placed by `after` slot; `kind: "file"` for agent-authored SVGs (never overwritten).
+- New `svgkit.py` (palette, `svg_doc`, `node`/`edge`/`bar` primitives), `svgrecipes.py`, `svglint.py` (XML, ASCII, root attrs, no `var()`/scripts/external refs, clipPath in defs, reduced-motion, dark palette, 80-word cap, overflow warning). `verify` lints every SVG the README references.
+- `render` moves into `readmeflow.py`; `svgcards.py` -> `mdbody.py`; `svgblocks.py` removed. Render deletes legacy card SVGs.
+- Key idea / closing / untested -> GitHub alerts (`TIP`, `NOTE`, `WARNING`).
+- Dark-mode overrides carry color declarations only (fixes mono font lost in dark); bars rest at final width for static renderers.
+- New `references/visuals.md` and `references/examples/` (one lint-clean SVG per recipe + `custom_timeline.py` freeform `svgkit` example).
+- Re-render own README with a compare and an architecture graph.
+
 ## 0.1.8 - 2026-12-10
 
 - Replace the five-step `start`/`status`/`done` state machine with stateless `init` and `verify`; `verify` checks the brief, rendered SVGs, and README, then removes the temp dir.
