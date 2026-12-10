@@ -1,20 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 370" width="100%" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 345" width="100%" role="img" aria-labelledby="t d">
 <title id="t">3. references/</title>
-<desc id="d">3. references/ (Writing guides)
+<desc id="d">3. references/ (Specs &amp; style)
 
-Source: references
-Touches: template.md, style.md, design.md, examples.md
+Source: references/design.md
+Touches: design.md, template.md, style.md, examples.md
 
-What it does. The writing and layout rules the agent reads before filling the brief: section order, plain voice, caps, and examples.
+What it does. Documents the brief schema, field caps, card layout, voice rules, and weak-to-better examples.
 
-Why it matters. Scripts catch missing fields and broken links, not unclear writing. The references set the bar for plain, fresh-eyes prose.
+Why it matters. Keeps SKILL.md short while giving the model exact schema and design context on demand.
 
 How it works.
 
-- template.md defines section order and which sections are optional.
-- style.md enforces plain language, short sentences, and What/How/Why cards.
-- design.md documents the card catalogue, character caps, and GitHub SVG rules.
-- examples.md contrasts weak and strong wording for each field.</desc>
+- design.md defines tokens, components, char caps, and SVG constraints.
+- template.md maps brief.json fields to generated Markdown sections.
+- style.md and examples.md set plain, direct copy standards.</desc>
 <style>
 .card{fill:#ffffff;stroke:#e5e7eb}
 .inset{fill:#f0f2f6}
@@ -86,36 +85,34 @@ How it works.
 }
 @media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}
 </style>
-<rect x="2.0" y="2.0" width="876.0" height="366.5" rx="12" class="card"/>
+<rect x="2.0" y="2.0" width="876.0" height="341.0" rx="12" class="card"/>
 <circle cx="39.0" cy="39.0" r="15" class="num"/>
 <text x="39.0" y="43.5" class="num-t mid" font-size="13">3</text>
 <text x="64.0" y="46.2" class="t" font-size="18"><tspan class="b">references/</tspan></text>
-<rect x="733.5" y="27.0" width="122.5" height="24.0" rx="12.0" class="pill-teal"/>
-<text x="743.5" y="42.5" class="pt-teal mono" font-size="12">Writing guides</text>
-<rect x="24.0" y="68.0" width="97.2" height="23.5" rx="11.75" class="pill-neutral"/>
-<text x="34.0" y="83.0" class="pt-neutral mono" font-size="11.5">template.md</text>
-<rect x="129.2" y="68.0" width="76.1" height="23.5" rx="11.75" class="pill-neutral"/>
-<text x="139.2" y="83.0" class="pt-neutral mono" font-size="11.5">style.md</text>
-<rect x="213.3" y="68.0" width="83.1" height="23.5" rx="11.75" class="pill-neutral"/>
-<text x="223.3" y="83.0" class="pt-neutral mono" font-size="11.5">design.md</text>
+<rect x="740.8" y="27.0" width="115.2" height="24.0" rx="12.0" class="pill-teal"/>
+<text x="750.8" y="42.5" class="pt-teal mono" font-size="12">Specs &amp; style</text>
+<rect x="24.0" y="68.0" width="83.1" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="34.0" y="83.0" class="pt-neutral mono" font-size="11.5">design.md</text>
+<rect x="115.1" y="68.0" width="97.2" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="125.1" y="83.0" class="pt-neutral mono" font-size="11.5">template.md</text>
+<rect x="220.3" y="68.0" width="76.1" height="23.5" rx="11.75" class="pill-neutral"/>
+<text x="230.3" y="83.0" class="pt-neutral mono" font-size="11.5">style.md</text>
 <rect x="304.4" y="68.0" width="97.2" height="23.5" rx="11.75" class="pill-neutral"/>
 <text x="314.4" y="83.0" class="pt-neutral mono" font-size="11.5">examples.md</text>
 <rect x="24.0" y="107.5" width="410.0" height="85.0" rx="8" class="inset"/>
 <text x="38.0" y="130.5" class="label-accent" font-size="10.5">WHAT IT DOES</text>
-<text x="38.0" y="153.2" class="t m" font-size="13">The writing and layout rules the agent reads before filling the</text>
-<text x="38.0" y="172.7" class="t m" font-size="13">brief: section order, plain voice, caps, and examples.</text>
+<text x="38.0" y="153.2" class="t m" font-size="13">Documents the brief schema, field caps, card layout, voice</text>
+<text x="38.0" y="172.7" class="t m" font-size="13">rules, and weak-to-better examples.</text>
 <rect x="446.0" y="107.5" width="410.0" height="85.0" rx="8" class="inset"/>
 <text x="460.0" y="130.5" class="label-accent" font-size="10.5">WHY IT MATTERS</text>
-<text x="460.0" y="153.2" class="t m" font-size="13">Scripts catch missing fields and broken links, not unclear</text>
-<text x="460.0" y="172.7" class="t m" font-size="13">writing. The references set the bar for plain, fresh-eyes prose.</text>
-<rect x="24.0" y="204.5" width="832.0" height="142.0" rx="8" class="inset"/>
+<text x="460.0" y="153.2" class="t m" font-size="13">Keeps <tspan class="c">SKILL.md</tspan> short while giving the model exact schema</text>
+<text x="460.0" y="172.7" class="t m" font-size="13">and design context on demand.</text>
+<rect x="24.0" y="204.5" width="832.0" height="116.5" rx="8" class="inset"/>
 <text x="38.0" y="227.5" class="label-accent" font-size="10.5">HOW IT WORKS</text>
 <circle cx="41.0" cy="245.0" r="2.2" class="dot"/>
-<text x="50.0" y="250.2" class="t m" font-size="13"><tspan class="c">template.md</tspan> defines section order and which sections are optional.</text>
+<text x="50.0" y="250.2" class="t m" font-size="13"><tspan class="c">design.md</tspan> defines tokens, components, char caps, and SVG constraints.</text>
 <circle cx="41.0" cy="270.5" r="2.2" class="dot"/>
-<text x="50.0" y="275.6" class="t m" font-size="13"><tspan class="c">style.md</tspan> enforces plain language, short sentences, and What/How/Why cards.</text>
+<text x="50.0" y="275.6" class="t m" font-size="13"><tspan class="c">template.md</tspan> maps <tspan class="c">brief.json</tspan> fields to generated Markdown sections.</text>
 <circle cx="41.0" cy="296.0" r="2.2" class="dot"/>
-<text x="50.0" y="301.1" class="t m" font-size="13"><tspan class="c">design.md</tspan> documents the card catalogue, character caps, and GitHub SVG rules.</text>
-<circle cx="41.0" cy="321.5" r="2.2" class="dot"/>
-<text x="50.0" y="326.6" class="t m" font-size="13"><tspan class="c">examples.md</tspan> contrasts weak and strong wording for each field.</text>
+<text x="50.0" y="301.1" class="t m" font-size="13"><tspan class="c">style.md</tspan> and <tspan class="c">examples.md</tspan> set plain, direct copy standards.</text>
 </svg>

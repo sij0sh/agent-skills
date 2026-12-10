@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 379" width="100%" role="img" aria-labelledby="t d">
+<title id="t">Dangers of overly verbose context</title>
+<desc id="d">Dangers of overly verbose context
+
+ Failure mode  What goes wrong  Minimal alternative 
+---------
+ Workflow rails  Step-by-step procedures override a frontier model's own reasoning loop and waste turns.  State the goal and completion condition; specify order only when it truly matters. 
+ Context dilution  Restating baseline competence crowds out real constraints and project-specific facts.  Include only context, formats, or safety limits the agent cannot infer on its own. 
+ Style mirroring  Bold-label bullets and contrast slogans train the model to emit the same AI prose tells.  Write plain, direct sentences that model the exact register you want back. 
+ No-op rules  Rules that repeat default behavior add tokens without changing any decision.  Remove any rule whose deletion would leave model behavior unchanged. 
+
+Use deterministic scripts for objective checks (lint, AST, links); use minimal prose for pure judgment.</desc>
+<style>
+.card{fill:#ffffff;stroke:#e5e7eb}
+.inset{fill:#f0f2f6}
+.t,.th,.label-accent,.num-t{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.t{fill:#111827}
+.m{fill:#4b5563}
+.h1{letter-spacing:-0.02em}
+.b{font-weight:700;fill:#111827}
+.c,.mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.c{font-size:0.92em;fill:#1d4ed8}
+.mid{text-anchor:middle}
+.up{letter-spacing:0.05em;font-weight:700}
+.label-accent{font-weight:800;letter-spacing:0.08em;fill:#1d4ed8}
+.th{font-weight:700;letter-spacing:0.06em;fill:#4b5563}
+.rule{stroke:#e5e7eb;stroke-width:1}
+.dot{fill:#1d4ed8}
+.num{fill:#1d4ed8}
+.num-t{font-weight:800;fill:#ffffff}
+.pill-accent{fill:#eff6ff;stroke:#dbe7fe}
+.pill-teal{fill:#f0fdfa;stroke:#ccfbf1}
+.pill-amber{fill:#fffbeb;stroke:#fde68a}
+.pill-neutral{fill:#f0f2f6;stroke:#e5e7eb}
+.pt-accent{fill:#1d4ed8;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.pt-teal{fill:#0f766e;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.pt-amber{fill:#b45309;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.pt-neutral{fill:#111827;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.soft-accent{fill:#eff6ff;stroke:#dbe7fe}
+.soft-teal{fill:#f0fdfa;stroke:#ccfbf1}
+.bar-accent{fill:#1d4ed8}
+.bar-teal{fill:#0f766e}
+.bar-neutral{fill:#4b5563}
+.chip{fill:#ffffff;stroke:#e5e7eb;stroke-width:1.5;animation:hi 5.6s ease infinite}
+.wire{stroke:#e5e7eb;stroke-width:2;stroke-linecap:round}
+.head{fill:none;stroke:#4b5563;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.signal{stroke:#1d4ed8;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:10 60;opacity:0;animation:flow 5.6s linear infinite}
+@keyframes hi{0%,100.0%,100%{fill:#ffffff;stroke:#e5e7eb}15.0%,75.0%{fill:#eff6ff;stroke:#1d4ed8}}
+@keyframes flow{0%{stroke-dashoffset:10;opacity:1}50.0%{stroke-dashoffset:-60;opacity:1}50.1%,100%{opacity:0}}
+@media (prefers-color-scheme: dark){
+.card{fill:#161b22;stroke:#30363d}
+.inset{fill:#1f2630}
+.t{fill:#e6edf3}
+.m{fill:#9ba5b1}
+.b{font-weight:700;fill:#e6edf3}
+.c{font-size:0.92em;fill:#6ea8fe}
+.label-accent{font-weight:800;letter-spacing:0.08em;fill:#6ea8fe}
+.th{font-weight:700;letter-spacing:0.06em;fill:#9ba5b1}
+.rule{stroke:#30363d;stroke-width:1}
+.dot{fill:#6ea8fe}
+.num{fill:#6ea8fe}
+.num-t{font-weight:800;fill:#0d1117}
+.pill-accent{fill:#152238;stroke:#1f3a68}
+.pill-teal{fill:#0f2a28;stroke:#134e48}
+.pill-amber{fill:#2b2112;stroke:#5c4214}
+.pill-neutral{fill:#1f2630;stroke:#30363d}
+.pt-accent{fill:#6ea8fe;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.pt-teal{fill:#2dd4bf;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.pt-amber{fill:#f0b45a;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.pt-neutral{fill:#e6edf3;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+.soft-accent{fill:#152238;stroke:#1f3a68}
+.soft-teal{fill:#0f2a28;stroke:#134e48}
+.bar-accent{fill:#6ea8fe}
+.bar-teal{fill:#2dd4bf}
+.bar-neutral{fill:#9ba5b1}
+.chip{fill:#161b22;stroke:#30363d;stroke-width:1.5;animation:hi 5.6s ease infinite}
+.wire{stroke:#30363d;stroke-width:2;stroke-linecap:round}
+.head{fill:none;stroke:#9ba5b1;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.signal{stroke:#6ea8fe;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:10 60;opacity:0;animation:flow 5.6s linear infinite}
+@keyframes hi{0%,100.0%,100%{fill:#161b22;stroke:#30363d}15.0%,75.0%{fill:#152238;stroke:#6ea8fe}}
+}
+@media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}
+</style>
+<rect x="2.0" y="2.0" width="876.0" height="374.9" rx="12" class="card"/>
+<text x="22.0" y="38.8" class="t" font-size="16"><tspan class="b">Dangers of overly verbose context</tspan></text>
+<rect x="22.0" y="54.8" width="836.0" height="35.4" rx="6" class="inset"/>
+<text x="32.0" y="76.3" class="th" font-size="11">FAILURE MODE</text>
+<text x="167.7" y="76.3" class="th" font-size="11">WHAT GOES WRONG</text>
+<text x="517.0" y="76.3" class="th" font-size="11">MINIMAL ALTERNATIVE</text>
+<text x="32.0" y="113.8" class="t" font-size="13">Workflow rails</text>
+<text x="167.7" y="113.8" class="t" font-size="13">Step-by-step procedures override a frontier model's</text>
+<text x="167.7" y="133.3" class="t" font-size="13">own reasoning loop and waste turns.</text>
+<text x="517.0" y="113.8" class="t" font-size="13">State the goal and completion condition; specify order</text>
+<text x="517.0" y="133.3" class="t" font-size="13">only when it truly matters.</text>
+<line x1="22.0" y1="149.2" x2="858.0" y2="149.2" class="rule"/>
+<text x="32.0" y="172.8" class="t" font-size="13">Context dilution</text>
+<text x="167.7" y="172.8" class="t" font-size="13">Restating baseline competence crowds out real</text>
+<text x="167.7" y="192.3" class="t" font-size="13">constraints and project-specific facts.</text>
+<text x="517.0" y="172.8" class="t" font-size="13">Include only context, formats, or safety limits the</text>
+<text x="517.0" y="192.3" class="t" font-size="13">agent cannot infer on its own.</text>
+<line x1="22.0" y1="208.2" x2="858.0" y2="208.2" class="rule"/>
+<text x="32.0" y="231.8" class="t" font-size="13">Style mirroring</text>
+<text x="167.7" y="231.8" class="t" font-size="13">Bold-label bullets and contrast slogans train the model</text>
+<text x="167.7" y="251.3" class="t" font-size="13">to emit the same AI prose tells.</text>
+<text x="517.0" y="231.8" class="t" font-size="13">Write plain, direct sentences that model the exact</text>
+<text x="517.0" y="251.3" class="t" font-size="13">register you want back.</text>
+<line x1="22.0" y1="267.2" x2="858.0" y2="267.2" class="rule"/>
+<text x="32.0" y="290.8" class="t" font-size="13">No-op rules</text>
+<text x="167.7" y="290.8" class="t" font-size="13">Rules that repeat default behavior add tokens without</text>
+<text x="167.7" y="310.3" class="t" font-size="13">changing any decision.</text>
+<text x="517.0" y="290.8" class="t" font-size="13">Remove any rule whose deletion would leave model</text>
+<text x="517.0" y="310.3" class="t" font-size="13">behavior unchanged.</text>
+<line x1="22.0" y1="326.2" x2="858.0" y2="326.2" class="rule"/>
+<text x="22.0" y="351.3" class="t m" font-size="12.5">Use deterministic scripts for objective checks (lint, AST, links); use minimal prose for pure judgment.</text>
+</svg>

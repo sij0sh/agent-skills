@@ -1,20 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 390" width="100%" role="img" aria-labelledby="t d">
 <title id="t">3. readme</title>
-<desc id="d">3. readme (README writer)
+<desc id="d">3. readme (README verifier)
 
 Source: readme
 Touches: readmeflow.py, svgcards.py, brief.json, body.md
 
-What it does. Guides an agent through a five-step pipeline to write a README with GitHub-safe SVG cards and real, tested commands.
+What it does. Turns a temporary JSON brief into a project README.md with GitHub-safe SVG cards and verifies the finished file.
 
-Why it matters. Left to themselves, agents invent commands, skip verification, and produce generic prose. A script that blocks each step until checks pass keeps the README accurate.
+Why it matters. Deterministic rendering and linting catch stale SVGs, broken links, and unverified commands without forcing the model onto workflow rails.
 
 How it works.
 
-- Enforces five steps in order: inspect the repo, outline a brief, render SVG cards, draft the README, and verify.
-- One JSON brief generates every light/dark SVG card; stale renders or missing file paths fail the gate.
-- Commands are copied verbatim into the README, and any command not actually run gets an untested badge.
-- Temporary run files live in the OS temp dir and are deleted automatically when verification passes.</desc>
+- Three stateless commands: init writes a brief skeleton, render builds SVGs and body.md, verify lints everything.
+- One JSON brief generates every light/dark SVG card; stale renders or missing file paths fail verify.
+- Commands appear verbatim in the README, and any unrun command gets an untested pill.
+- Temporary run files live in the OS temp dir and are deleted when verify passes.</desc>
 <style>
 .card{fill:#ffffff;stroke:#e5e7eb}
 .inset{fill:#f0f2f6}
@@ -90,8 +90,8 @@ How it works.
 <circle cx="39.0" cy="39.0" r="15" class="num"/>
 <text x="39.0" y="43.5" class="num-t mid" font-size="13">3</text>
 <text x="64.0" y="46.2" class="t" font-size="18"><tspan class="b">readme</tspan></text>
-<rect x="740.8" y="27.0" width="115.2" height="24.0" rx="12.0" class="pill-teal"/>
-<text x="750.8" y="42.5" class="pt-teal mono" font-size="12">README writer</text>
+<rect x="726.2" y="27.0" width="129.8" height="24.0" rx="12.0" class="pill-teal"/>
+<text x="736.2" y="42.5" class="pt-teal mono" font-size="12">README verifier</text>
 <rect x="24.0" y="68.0" width="111.2" height="23.5" rx="11.75" class="pill-neutral"/>
 <text x="34.0" y="83.0" class="pt-neutral mono" font-size="11.5">readmeflow.py</text>
 <rect x="143.2" y="68.0" width="97.2" height="23.5" rx="11.75" class="pill-neutral"/>
@@ -102,22 +102,21 @@ How it works.
 <text x="356.5" y="83.0" class="pt-neutral mono" font-size="11.5">body.md</text>
 <rect x="24.0" y="107.5" width="410.0" height="104.5" rx="8" class="inset"/>
 <text x="38.0" y="130.5" class="label-accent" font-size="10.5">WHAT IT DOES</text>
-<text x="38.0" y="153.2" class="t m" font-size="13">Guides an agent through a five-step pipeline to write a</text>
-<text x="38.0" y="172.7" class="t m" font-size="13">README with GitHub-safe SVG cards and real, tested</text>
-<text x="38.0" y="192.2" class="t m" font-size="13">commands.</text>
+<text x="38.0" y="153.2" class="t m" font-size="13">Turns a temporary JSON brief into a project <tspan class="c">README.md</tspan> with</text>
+<text x="38.0" y="172.7" class="t m" font-size="13">GitHub-safe SVG cards and verifies the finished file.</text>
 <rect x="446.0" y="107.5" width="410.0" height="104.5" rx="8" class="inset"/>
 <text x="460.0" y="130.5" class="label-accent" font-size="10.5">WHY IT MATTERS</text>
-<text x="460.0" y="153.2" class="t m" font-size="13">Left to themselves, agents invent commands, skip verification,</text>
-<text x="460.0" y="172.7" class="t m" font-size="13">and produce generic prose. A script that blocks each step until</text>
-<text x="460.0" y="192.2" class="t m" font-size="13">checks pass keeps the README accurate.</text>
+<text x="460.0" y="153.2" class="t m" font-size="13">Deterministic rendering and linting catch stale SVGs, broken</text>
+<text x="460.0" y="172.7" class="t m" font-size="13">links, and unverified commands without forcing the model onto</text>
+<text x="460.0" y="192.2" class="t m" font-size="13">workflow rails.</text>
 <rect x="24.0" y="224.0" width="832.0" height="142.0" rx="8" class="inset"/>
 <text x="38.0" y="247.0" class="label-accent" font-size="10.5">HOW IT WORKS</text>
 <circle cx="41.0" cy="264.5" r="2.2" class="dot"/>
-<text x="50.0" y="269.6" class="t m" font-size="13">Enforces five steps in order: inspect the repo, outline a brief, render SVG cards, draft the README, and verify.</text>
+<text x="50.0" y="269.6" class="t m" font-size="13">Three stateless commands: <tspan class="c">init</tspan> writes a brief skeleton, <tspan class="c">render</tspan> builds SVGs and <tspan class="c">body.md</tspan>, <tspan class="c">verify</tspan> lints everything.</text>
 <circle cx="41.0" cy="290.0" r="2.2" class="dot"/>
-<text x="50.0" y="295.1" class="t m" font-size="13">One JSON brief generates every light/dark SVG card; stale renders or missing file paths fail the gate.</text>
+<text x="50.0" y="295.1" class="t m" font-size="13">One JSON brief generates every light/dark SVG card; stale renders or missing file paths fail <tspan class="c">verify</tspan>.</text>
 <circle cx="41.0" cy="315.5" r="2.2" class="dot"/>
-<text x="50.0" y="320.6" class="t m" font-size="13">Commands are copied verbatim into the README, and any command not actually run gets an <tspan class="c">untested</tspan> badge.</text>
+<text x="50.0" y="320.6" class="t m" font-size="13">Commands appear verbatim in the README, and any unrun command gets an <tspan class="c">untested</tspan> pill.</text>
 <circle cx="41.0" cy="341.0" r="2.2" class="dot"/>
-<text x="50.0" y="346.1" class="t m" font-size="13">Temporary run files live in the OS temp dir and are deleted automatically when verification passes.</text>
+<text x="50.0" y="346.1" class="t m" font-size="13">Temporary run files live in the OS temp dir and are deleted when <tspan class="c">verify</tspan> passes.</text>
 </svg>

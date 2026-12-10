@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 96" width="100%" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 116" width="100%" role="img" aria-labelledby="t d">
 <title id="t">2. First run</title>
 <desc id="d">2. First run
 
-Audit this repo with foundation from the clone root. In an agent, call /foundation, /readme, or let it use remember.
+Audit this repo with foundation from the clone root. In an agent, call /foundation, /readme, or let it use remember and semantic-instructions.
 
-python3 ~/.agents/skills/foundation/scripts/check_convictions.py --root .</desc>
+python3 foundation/scripts/check_convictions.py --root .</desc>
 <style>
 .card{fill:#ffffff;stroke:#e5e7eb}
 .inset{fill:#f0f2f6}
@@ -76,11 +76,12 @@ python3 ~/.agents/skills/foundation/scripts/check_convictions.py --root .</desc>
 }
 @media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}
 </style>
-<rect x="2.0" y="2.0" width="876.0" height="92.2" rx="12" class="card"/>
-<defs><clipPath id="clip1"><rect x="2.0" y="2.0" width="876.0" height="92.2" rx="12"/></clipPath></defs>
-<rect x="2.0" y="2.0" width="4" height="92.2" class="bar-teal" clip-path="url(#clip1)"/>
+<rect x="2.0" y="2.0" width="876.0" height="112.5" rx="12" class="card"/>
+<defs><clipPath id="clip1"><rect x="2.0" y="2.0" width="876.0" height="112.5" rx="12"/></clipPath></defs>
+<rect x="2.0" y="2.0" width="4" height="112.5" class="bar-teal" clip-path="url(#clip1)"/>
 <circle cx="33.0" cy="33.0" r="13" class="num"/>
 <text x="33.0" y="37.5" class="num-t mid" font-size="12">2</text>
 <text x="56.0" y="39.8" class="t" font-size="16"><tspan class="b">First run</tspan></text>
-<text x="20.0" y="70.2" class="t m" font-size="13.5">Audit this repo with foundation from the clone root. In an agent, call /foundation, /readme, or let it use remember.</text>
+<text x="20.0" y="70.2" class="t m" font-size="13.5">Audit this repo with <tspan class="c">foundation</tspan> from the clone root. In an agent, call <tspan class="c">/foundation</tspan>, <tspan class="c">/readme</tspan>, or let it use <tspan class="c">remember</tspan> and</text>
+<text x="20.0" y="90.4" class="t m" font-size="13.5"><tspan class="c">semantic-instructions</tspan>.</text>
 </svg>

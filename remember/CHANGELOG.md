@@ -2,6 +2,11 @@
 
 One entry per release. A release bumps `VERSION` and adds one entry here.
 
+## [0.5.50] - 2026-12-10
+
+- Condense `SKILL.md` into the purpose, a command table, and references; use `remember` at session start when history helps.
+- Correct the `context`/`slices` order in the CLI description.
+
 ## [0.5.49] - 2026-12-09
 
 Boundary refactor (`.agents/artifacts/boundary-refactor.md`): remember knows no consumer.

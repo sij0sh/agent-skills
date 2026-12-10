@@ -1,11 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 389" width="100%" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 293" width="100%" role="img" aria-labelledby="t d">
 <title id="t">Design principles</title>
-<desc id="d">- Never invent a command (verbatim): Commands come from the repo and are rendered word for word. Any command not actually run gets an untested pill.
-- No run files left in your repo (stateless): Workflow state, brief.json, and body.md live in the OS temp dir and are deleted automatically when verify passes.
-- ASCII only, no AI slop (ascii): Brief, README, and SVG text use straight quotes and plain dashes. Non-ASCII characters and placeholder tokens fail the check.
-- Zero dependencies (stdlib): Both scripts use the Python 3.9+ standard library only, with no external build tools or SVG renderers.
-
- Script owns the state: the agent edits the temp brief; only done moves the workflow forward.</desc>
+<desc id="d">- Never edit generated files (derived): SVGs and body.md are regenerated from brief.json. verify fails if disk files drift from the brief.
+- Commands from source (verbatim): Install, first-run, and removal commands must appear verbatim in README.md. Unrun commands get an untested pill.
+- ASCII and real links (ascii): Non-ASCII characters, {TODO} placeholders, and missing local links or images fail verify.
+- No temp clutter in repo (clean): brief.json and body.md live in the OS temp dir and are deleted automatically when verify passes.</desc>
 <style>
 .card{fill:#ffffff;stroke:#e5e7eb}
 .inset{fill:#f0f2f6}
@@ -78,32 +76,27 @@
 @media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}
 </style>
 <rect x="2.0" y="2.0" width="431.0" height="137.7" rx="12" class="card"/>
-<rect x="20.0" y="20.0" width="73.7" height="23.0" rx="11.5" class="pill-amber"/>
-<text x="30.0" y="34.5" class="pt-amber mono" font-size="11">verbatim</text>
-<text x="20.0" y="69.8" class="t" font-size="16"><tspan class="b">Never invent a command</tspan></text>
-<text x="20.0" y="94.0" class="t m" font-size="13.5">Commands come from the repo and are rendered word for</text>
-<text x="20.0" y="114.9" class="t m" font-size="13.5">word. Any command not actually run gets an <tspan class="c">untested</tspan> pill.</text>
+<rect x="20.0" y="20.0" width="67.0" height="23.0" rx="11.5" class="pill-amber"/>
+<text x="30.0" y="34.5" class="pt-amber mono" font-size="11">derived</text>
+<text x="20.0" y="69.8" class="t" font-size="16"><tspan class="b">Never edit generated files</tspan></text>
+<text x="20.0" y="94.0" class="t m" font-size="13.5">SVGs and <tspan class="c">body.md</tspan> are regenerated from <tspan class="c">brief.json</tspan>.</text>
+<text x="20.0" y="114.9" class="t m" font-size="13.5"><tspan class="c">verify</tspan> fails if disk files drift from the brief.</text>
 <rect x="447.0" y="2.0" width="431.0" height="137.7" rx="12" class="card"/>
-<rect x="465.0" y="20.0" width="80.4" height="23.0" rx="11.5" class="pill-amber"/>
-<text x="475.0" y="34.5" class="pt-amber mono" font-size="11">stateless</text>
-<text x="465.0" y="69.8" class="t" font-size="16"><tspan class="b">No run files left in your repo</tspan></text>
-<text x="465.0" y="94.0" class="t m" font-size="13.5">Workflow state, <tspan class="c">brief.json</tspan>, and <tspan class="c">body.md</tspan> live in the OS</text>
-<text x="465.0" y="114.9" class="t m" font-size="13.5">temp dir and are deleted automatically when <tspan class="c">verify</tspan> passes.</text>
-<rect x="2.0" y="153.7" width="431.0" height="158.6" rx="12" class="card"/>
+<rect x="465.0" y="20.0" width="73.7" height="23.0" rx="11.5" class="pill-amber"/>
+<text x="475.0" y="34.5" class="pt-amber mono" font-size="11">verbatim</text>
+<text x="465.0" y="69.8" class="t" font-size="16"><tspan class="b">Commands from source</tspan></text>
+<text x="465.0" y="94.0" class="t m" font-size="13.5">Install, first-run, and removal commands must appear verbatim</text>
+<text x="465.0" y="114.9" class="t m" font-size="13.5">in <tspan class="c">README.md</tspan>. Unrun commands get an <tspan class="c">untested</tspan> pill.</text>
+<rect x="2.0" y="153.7" width="431.0" height="137.7" rx="12" class="card"/>
 <rect x="20.0" y="171.7" width="53.5" height="23.0" rx="11.5" class="pill-amber"/>
 <text x="30.0" y="186.2" class="pt-amber mono" font-size="11">ascii</text>
-<text x="20.0" y="221.5" class="t" font-size="16"><tspan class="b">ASCII only, no AI slop</tspan></text>
-<text x="20.0" y="245.6" class="t m" font-size="13.5">Brief, README, and SVG text use straight quotes and plain</text>
-<text x="20.0" y="266.6" class="t m" font-size="13.5">dashes. Non-ASCII characters and placeholder tokens fail the</text>
-<text x="20.0" y="287.5" class="t m" font-size="13.5">check.</text>
-<rect x="447.0" y="153.7" width="431.0" height="158.6" rx="12" class="card"/>
-<rect x="465.0" y="171.7" width="60.3" height="23.0" rx="11.5" class="pill-amber"/>
-<text x="475.0" y="186.2" class="pt-amber mono" font-size="11">stdlib</text>
-<text x="465.0" y="221.5" class="t" font-size="16"><tspan class="b">Zero dependencies</tspan></text>
-<text x="465.0" y="245.6" class="t m" font-size="13.5">Both scripts use the Python 3.9+ standard library only, with no</text>
-<text x="465.0" y="266.6" class="t m" font-size="13.5">external build tools or SVG renderers.</text>
-<rect x="2.0" y="328.2" width="876.0" height="58.5" rx="10" class="soft-teal"/>
-<defs><clipPath id="clip1"><rect x="2.0" y="328.2" width="876.0" height="58.5" rx="10"/></clipPath></defs>
-<rect x="2.0" y="328.2" width="4" height="58.5" class="bar-teal" clip-path="url(#clip1)"/>
-<text x="24.0" y="361.5" class="t" font-size="14.5"><tspan class="b">Script owns the state:</tspan> the agent edits the temp brief; only <tspan class="c">done</tspan> moves the workflow forward.</text>
+<text x="20.0" y="221.5" class="t" font-size="16"><tspan class="b">ASCII and real links</tspan></text>
+<text x="20.0" y="245.6" class="t m" font-size="13.5">Non-ASCII characters, <tspan class="c">{TODO}</tspan> placeholders, and missing</text>
+<text x="20.0" y="266.6" class="t m" font-size="13.5">local links or images fail <tspan class="c">verify</tspan>.</text>
+<rect x="447.0" y="153.7" width="431.0" height="137.7" rx="12" class="card"/>
+<rect x="465.0" y="171.7" width="53.5" height="23.0" rx="11.5" class="pill-amber"/>
+<text x="475.0" y="186.2" class="pt-amber mono" font-size="11">clean</text>
+<text x="465.0" y="221.5" class="t" font-size="16"><tspan class="b">No temp clutter in repo</tspan></text>
+<text x="465.0" y="245.6" class="t m" font-size="13.5"><tspan class="c">brief.json</tspan> and <tspan class="c">body.md</tspan> live in the OS temp dir and are</text>
+<text x="465.0" y="266.6" class="t m" font-size="13.5">deleted automatically when <tspan class="c">verify</tspan> passes.</text>
 </svg>

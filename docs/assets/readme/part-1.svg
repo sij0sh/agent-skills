@@ -7,13 +7,13 @@ Touches: check_convictions.py, topology.py, .agents/foundation.json
 
 What it does. Audits a repo for seven engineering guardrails and wires the fixes you approve using your stack's own tools.
 
-Why it matters. Coding agents make fast local edits and easily tangle a codebase. Hard file-size limits, boundary rules, and real CI checks keep projects maintainable as they grow.
+Why it matters. Coding agents make fast local edits and easily tangle a codebase. Hard file-size limits, boundary rules, and real CI checks keep projects maintainable.
 
 How it works.
 
 - Runs a read-only audit first without executing any code in your repo.
 - Checks runtime pinning, import boundaries, 400-line file caps, linting, secrets scanning, and CI guards.
-- Proposes the smallest fix for each failure and writes files only after you approve.
+- Proposes fixes and writes files only after explicit user approval.
 - Re-runs the checker at the end; placeholder commands or unwired tools still fail.</desc>
 <style>
 .card{fill:#ffffff;stroke:#e5e7eb}
@@ -106,7 +106,7 @@ How it works.
 <text x="460.0" y="130.5" class="label-accent" font-size="10.5">WHY IT MATTERS</text>
 <text x="460.0" y="153.2" class="t m" font-size="13">Coding agents make fast local edits and easily tangle a</text>
 <text x="460.0" y="172.7" class="t m" font-size="13">codebase. Hard file-size limits, boundary rules, and real CI</text>
-<text x="460.0" y="192.2" class="t m" font-size="13">checks keep projects maintainable as they grow.</text>
+<text x="460.0" y="192.2" class="t m" font-size="13">checks keep projects maintainable.</text>
 <rect x="24.0" y="224.0" width="832.0" height="142.0" rx="8" class="inset"/>
 <text x="38.0" y="247.0" class="label-accent" font-size="10.5">HOW IT WORKS</text>
 <circle cx="41.0" cy="264.5" r="2.2" class="dot"/>
@@ -114,7 +114,7 @@ How it works.
 <circle cx="41.0" cy="290.0" r="2.2" class="dot"/>
 <text x="50.0" y="295.1" class="t m" font-size="13">Checks runtime pinning, import boundaries, 400-line file caps, linting, secrets scanning, and CI guards.</text>
 <circle cx="41.0" cy="315.5" r="2.2" class="dot"/>
-<text x="50.0" y="320.6" class="t m" font-size="13">Proposes the smallest fix for each failure and writes files only after you approve.</text>
+<text x="50.0" y="320.6" class="t m" font-size="13">Proposes fixes and writes files only after explicit user approval.</text>
 <circle cx="41.0" cy="341.0" r="2.2" class="dot"/>
 <text x="50.0" y="346.1" class="t m" font-size="13">Re-runs the checker at the end; placeholder commands or unwired tools still fail.</text>
 </svg>

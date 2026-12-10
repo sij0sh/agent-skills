@@ -2,7 +2,7 @@
 
 Explainer rendered as GitHub-safe SVG cards (hero, how it works, key terms, parts, output, reference, principles, getting started).
 
-`svgcards.py render` writes the whole README body to a temporary `body.md` (deleted by `readmeflow.py` after `verify` passes), including `## Getting started` with the brief's commands as copyable fences. Paste `body.md` verbatim; never hand-edit it. Change the brief and re-render instead.
+`svgcards.py render` writes the whole README body to a temporary `body.md` (deleted by `readmeflow.py verify` on pass), including `## Getting started` with the brief's commands as copyable fences. Paste `body.md` verbatim; never hand-edit it. Change the brief and re-render instead.
 
 ````markdown
 <a><img src="docs/assets/readme/hero.svg" alt="{title}" width="100%"></a>

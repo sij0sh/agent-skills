@@ -299,7 +299,7 @@ class GraphParser(argparse.ArgumentParser):
 def graph_parser():
     """remember.py: every operation, one parser."""
     shared = add(argparse.ArgumentParser(add_help=False, argument_default=argparse.SUPPRESS), GRAPH_SHARED)
-    p = GraphParser(description="Remember: investigate, map, find, inspect, trace, activity, signals, show, query, checkpoint, slices.", parents=[shared])
+    p = GraphParser(description="Remember: investigate, map, find, inspect, trace, activity, signals, show, query, context, slices, describe.", parents=[shared])
     sub = p.add_subparsers(dest="action")
     for name, op in OPERATIONS.items():
         text = op.summary if name in VIEWS else op.help

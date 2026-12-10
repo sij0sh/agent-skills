@@ -1,13 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 309" width="100%" role="img" aria-labelledby="t d">
-<title id="t">Script-backed vs. prompt-only skills</title>
-<desc id="d">Script-backed vs. prompt-only skills
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 329" width="100%" role="img" aria-labelledby="t d">
+<title id="t">Minimal skills vs. verbose prompt rails</title>
+<desc id="d">Minimal skills vs. verbose prompt rails
 
- Aspect  Prompt-only skill  These skills 
+ Aspect  Verbose prompt rails  These skills 
 ---------
- How it runs  Agent reads long prose and tries to comply  Agent calls Python scripts that check facts and gate progress 
+ Reasoning  Step-by-step prose tells the model how to think on every turn  Short SKILL.md supplies missing context; the model decides how to work 
+ Verification  Agent guesses or quietly skips checks  Python scripts verify objective facts (na, partial, untested) 
  State  Hand-maintained notes or memory files that drift  Rebuilt on demand from code, Git, logs, or a temp brief 
- Missing checks  Agent guesses or quietly skips them  Script fails or marks them na, partial, or untested 
- Context cost  Large prompt loaded on every matching turn  Short SKILL.md; scripts and details load only when called</desc>
+ Context cost  Large prompt loaded on every matching turn; dilutes attention  Brief plain sentences; scripts and references load only when needed</desc>
 <style>
 .card{fill:#ffffff;stroke:#e5e7eb}
 .inset{fill:#f0f2f6}
@@ -79,27 +79,30 @@
 }
 @media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}
 </style>
-<rect x="2.0" y="2.0" width="876.0" height="305.2" rx="12" class="card"/>
-<text x="22.0" y="38.8" class="t" font-size="16"><tspan class="b">Script-backed vs. prompt-only skills</tspan></text>
+<rect x="2.0" y="2.0" width="876.0" height="324.7" rx="12" class="card"/>
+<text x="22.0" y="38.8" class="t" font-size="16"><tspan class="b">Minimal skills vs. verbose prompt rails</tspan></text>
 <rect x="22.0" y="54.8" width="836.0" height="35.4" rx="6" class="inset"/>
 <text x="32.0" y="76.3" class="th" font-size="11">ASPECT</text>
-<text x="168.9" y="76.3" class="th" font-size="11">PROMPT-ONLY SKILL</text>
-<text x="506.4" y="76.3" class="th" font-size="11">THESE SKILLS</text>
-<text x="32.0" y="113.8" class="t" font-size="13">How it runs</text>
-<text x="168.9" y="113.8" class="t" font-size="13">Agent reads long prose and tries to comply</text>
-<text x="506.4" y="113.8" class="t" font-size="13">Agent calls Python scripts that check facts and gate</text>
-<text x="506.4" y="133.3" class="t" font-size="13">progress</text>
+<text x="167.3" y="76.3" class="th" font-size="11">VERBOSE PROMPT RAILS</text>
+<text x="518.1" y="76.3" class="th" font-size="11">THESE SKILLS</text>
+<text x="32.0" y="113.8" class="t" font-size="13">Reasoning</text>
+<text x="167.3" y="113.8" class="t" font-size="13">Step-by-step prose tells the model how to think on</text>
+<text x="167.3" y="133.3" class="t" font-size="13">every turn</text>
+<text x="518.1" y="113.8" class="t" font-size="13">Short <tspan class="c">SKILL.md</tspan> supplies missing context; the model</text>
+<text x="518.1" y="133.3" class="t" font-size="13">decides how to work</text>
 <line x1="22.0" y1="149.2" x2="858.0" y2="149.2" class="rule"/>
-<text x="32.0" y="172.8" class="t" font-size="13">State</text>
-<text x="168.9" y="172.8" class="t" font-size="13">Hand-maintained notes or memory files that drift</text>
-<text x="506.4" y="172.8" class="t" font-size="13">Rebuilt on demand from code, Git, logs, or a temp brief</text>
-<line x1="22.0" y1="188.7" x2="858.0" y2="188.7" class="rule"/>
-<text x="32.0" y="212.3" class="t" font-size="13">Missing checks</text>
-<text x="168.9" y="212.3" class="t" font-size="13">Agent guesses or quietly skips them</text>
-<text x="506.4" y="212.3" class="t" font-size="13">Script fails or marks them <tspan class="c">na</tspan>, <tspan class="c">partial</tspan>, or <tspan class="c">untested</tspan></text>
-<line x1="22.0" y1="228.2" x2="858.0" y2="228.2" class="rule"/>
-<text x="32.0" y="251.8" class="t" font-size="13">Context cost</text>
-<text x="168.9" y="251.8" class="t" font-size="13">Large prompt loaded on every matching turn</text>
-<text x="506.4" y="251.8" class="t" font-size="13">Short <tspan class="c">SKILL.md</tspan>; scripts and details load only when</text>
-<text x="506.4" y="271.4" class="t" font-size="13">called</text>
+<text x="32.0" y="172.8" class="t" font-size="13">Verification</text>
+<text x="167.3" y="172.8" class="t" font-size="13">Agent guesses or quietly skips checks</text>
+<text x="518.1" y="172.8" class="t" font-size="13">Python scripts verify objective facts (<tspan class="c">na</tspan>, <tspan class="c">partial</tspan>,</text>
+<text x="518.1" y="192.3" class="t" font-size="13"><tspan class="c">untested</tspan>)</text>
+<line x1="22.0" y1="208.2" x2="858.0" y2="208.2" class="rule"/>
+<text x="32.0" y="231.8" class="t" font-size="13">State</text>
+<text x="167.3" y="231.8" class="t" font-size="13">Hand-maintained notes or memory files that drift</text>
+<text x="518.1" y="231.8" class="t" font-size="13">Rebuilt on demand from code, Git, logs, or a temp brief</text>
+<line x1="22.0" y1="247.7" x2="858.0" y2="247.7" class="rule"/>
+<text x="32.0" y="271.3" class="t" font-size="13">Context cost</text>
+<text x="167.3" y="271.3" class="t" font-size="13">Large prompt loaded on every matching turn; dilutes</text>
+<text x="167.3" y="290.8" class="t" font-size="13">attention</text>
+<text x="518.1" y="271.3" class="t" font-size="13">Brief plain sentences; scripts and references load only</text>
+<text x="518.1" y="290.8" class="t" font-size="13">when needed</text>
 </svg>

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 410" width="100%" role="img" aria-labelledby="t d">
 <title id="t">Design principles</title>
-<desc id="d">- Short prompts, real scripts (scripts): Each SKILL.md stays brief. Real checks, parsing, and rendering live in tested Python scripts instead of prose rules.
+<desc id="d">- Short prompts, real scripts (minimal): Each SKILL.md fills only missing context. Objective checks, parsing, and rendering live in tested Python scripts; pure judgment stays in plain prose.
 - Derived from source, never stale (fresh): Guardrail results, history views, and SVG cards are rebuilt from current files, Git, or logs on demand instead of hand-edited.
 - Read-only until you say yes (approval): Audits and history lookups never modify your repo. Writes happen only on explicit invocation or after you approve the plan.
 - Honest about unknowns (honest): Unrun commands get an untested pill, partial scans say partial, and skipped rules are recorded as na instead of faking green.
@@ -79,10 +79,11 @@
 </style>
 <rect x="2.0" y="2.0" width="431.0" height="158.6" rx="12" class="card"/>
 <rect x="20.0" y="20.0" width="67.0" height="23.0" rx="11.5" class="pill-amber"/>
-<text x="30.0" y="34.5" class="pt-amber mono" font-size="11">scripts</text>
+<text x="30.0" y="34.5" class="pt-amber mono" font-size="11">minimal</text>
 <text x="20.0" y="69.8" class="t" font-size="16"><tspan class="b">Short prompts, real scripts</tspan></text>
-<text x="20.0" y="94.0" class="t m" font-size="13.5">Each <tspan class="c">SKILL.md</tspan> stays brief. Real checks, parsing, and</text>
-<text x="20.0" y="114.9" class="t m" font-size="13.5">rendering live in tested Python scripts instead of prose rules.</text>
+<text x="20.0" y="94.0" class="t m" font-size="13.5">Each <tspan class="c">SKILL.md</tspan> fills only missing context. Objective checks,</text>
+<text x="20.0" y="114.9" class="t m" font-size="13.5">parsing, and rendering live in tested Python scripts; pure</text>
+<text x="20.0" y="135.8" class="t m" font-size="13.5">judgment stays in plain prose.</text>
 <rect x="447.0" y="2.0" width="431.0" height="158.6" rx="12" class="card"/>
 <rect x="465.0" y="20.0" width="53.5" height="23.0" rx="11.5" class="pill-amber"/>
 <text x="475.0" y="34.5" class="pt-amber mono" font-size="11">fresh</text>

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 289" width="100%" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 348" width="100%" role="img" aria-labelledby="t d">
 <title id="t">When to use each skill</title>
 <desc id="d">When to use each skill
 
@@ -6,7 +6,8 @@
 ---------
  foundation  Setting up or auditing guardrails in a Python or JS/TS repo  Tiny scripts, generated code, or repos without mise 
  remember  Resuming work, switching agents, chasing recurring bugs, or touching unfamiliar code  Small edits where reading the current file already tells the full story 
- readme  Writing or rewriting a project README with runnable commands  Quick typo fixes or one-paragraph edits</desc>
+ readme  Writing or rewriting a project README with runnable commands  Quick typo fixes or one-paragraph edits 
+ semantic-instructions  Creating, editing, reviewing, or simplifying SKILL.md, AGENTS.md, or prompts  Writing regular application code or end-user documentation</desc>
 <style>
 .card{fill:#ffffff;stroke:#e5e7eb}
 .inset{fill:#f0f2f6}
@@ -78,25 +79,32 @@
 }
 @media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}
 </style>
-<rect x="2.0" y="2.0" width="876.0" height="285.2" rx="12" class="card"/>
+<rect x="2.0" y="2.0" width="876.0" height="344.2" rx="12" class="card"/>
 <text x="22.0" y="38.8" class="t" font-size="16"><tspan class="b">When to use each skill</tspan></text>
 <rect x="22.0" y="54.8" width="836.0" height="35.4" rx="6" class="inset"/>
 <text x="32.0" y="76.3" class="th" font-size="11">SKILL</text>
-<text x="176.3" y="76.3" class="th" font-size="11">REACH FOR IT WHEN</text>
-<text x="512.4" y="76.3" class="th" font-size="11">SKIP IT WHEN</text>
+<text x="283.5" y="76.3" class="th" font-size="11">REACH FOR IT WHEN</text>
+<text x="568.4" y="76.3" class="th" font-size="11">SKIP IT WHEN</text>
 <text x="32.0" y="113.8" class="t" font-size="13"><tspan class="c">foundation</tspan></text>
-<text x="176.3" y="113.8" class="t" font-size="13">Setting up or auditing guardrails in a Python or</text>
-<text x="176.3" y="133.3" class="t" font-size="13">JS/TS repo</text>
-<text x="512.4" y="113.8" class="t" font-size="13">Tiny scripts, generated code, or repos without <tspan class="c">mise</tspan></text>
+<text x="283.5" y="113.8" class="t" font-size="13">Setting up or auditing guardrails in a Python</text>
+<text x="283.5" y="133.3" class="t" font-size="13">or JS/TS repo</text>
+<text x="568.4" y="113.8" class="t" font-size="13">Tiny scripts, generated code, or repos without</text>
+<text x="568.4" y="133.3" class="t" font-size="13"><tspan class="c">mise</tspan></text>
 <line x1="22.0" y1="149.2" x2="858.0" y2="149.2" class="rule"/>
 <text x="32.0" y="172.8" class="t" font-size="13"><tspan class="c">remember</tspan></text>
-<text x="176.3" y="172.8" class="t" font-size="13">Resuming work, switching agents, chasing recurring</text>
-<text x="176.3" y="192.3" class="t" font-size="13">bugs, or touching unfamiliar code</text>
-<text x="512.4" y="172.8" class="t" font-size="13">Small edits where reading the current file already tells</text>
-<text x="512.4" y="192.3" class="t" font-size="13">the full story</text>
+<text x="283.5" y="172.8" class="t" font-size="13">Resuming work, switching agents, chasing</text>
+<text x="283.5" y="192.3" class="t" font-size="13">recurring bugs, or touching unfamiliar code</text>
+<text x="568.4" y="172.8" class="t" font-size="13">Small edits where reading the current file</text>
+<text x="568.4" y="192.3" class="t" font-size="13">already tells the full story</text>
 <line x1="22.0" y1="208.2" x2="858.0" y2="208.2" class="rule"/>
 <text x="32.0" y="231.8" class="t" font-size="13"><tspan class="c">readme</tspan></text>
-<text x="176.3" y="231.8" class="t" font-size="13">Writing or rewriting a project README with</text>
-<text x="176.3" y="251.3" class="t" font-size="13">runnable commands</text>
-<text x="512.4" y="231.8" class="t" font-size="13">Quick typo fixes or one-paragraph edits</text>
+<text x="283.5" y="231.8" class="t" font-size="13">Writing or rewriting a project README with</text>
+<text x="283.5" y="251.3" class="t" font-size="13">runnable commands</text>
+<text x="568.4" y="231.8" class="t" font-size="13">Quick typo fixes or one-paragraph edits</text>
+<line x1="22.0" y1="267.2" x2="858.0" y2="267.2" class="rule"/>
+<text x="32.0" y="290.8" class="t" font-size="13"><tspan class="c">semantic-instructions</tspan></text>
+<text x="283.5" y="290.8" class="t" font-size="13">Creating, editing, reviewing, or simplifying</text>
+<text x="283.5" y="310.3" class="t" font-size="13"><tspan class="c">SKILL.md</tspan>, <tspan class="c">AGENTS.md</tspan>, or prompts</text>
+<text x="568.4" y="290.8" class="t" font-size="13">Writing regular application code or end-user</text>
+<text x="568.4" y="310.3" class="t" font-size="13">documentation</text>
 </svg>

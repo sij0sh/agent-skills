@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 258" width="100%" role="img" aria-labelledby="t d">
-<title id="t">readme: script-gated README writer with SVG cards</title>
+<title id="t">readme: SVG-card README renderer and verifier</title>
 <desc id="d">Agent skill
 
- readme: script-gated README writer with SVG cards
+ readme: SVG-card README renderer and verifier
 
-Left to themselves, coding agents invent commands, skip verification, and produce generic READMEs. readme drives the agent through a five-step pipeline and renders each section as a GitHub-safe light/dark SVG card.
+readme is an agent skill that turns a temporary JSON brief into a project README.md with GitHub-safe SVG cards.
 
-The agent never decides when it is done. A Python script checks every step, refuses to advance on missing files or stale cards, and marks any unrun command as untested.</desc>
+The model inspects the repo and drafts the brief in its own order. Deterministic Python scripts render the cards and verify the finished README.</desc>
 <style>
 .card{fill:#ffffff;stroke:#e5e7eb}
 .inset{fill:#f0f2f6}
@@ -83,9 +83,9 @@ The agent never decides when it is done. A Python script checks every step, refu
 <rect x="2.0" y="2.0" width="876.0" height="5" class="bar-accent" clip-path="url(#clip1)"/>
 <rect x="30.0" y="34.0" width="108.0" height="23.0" rx="11.5" class="pill-accent"/>
 <text x="40.0" y="48.5" class="pt-accent up" font-size="11">AGENT SKILL</text>
-<text x="30.0" y="100.5" class="t h1" font-size="30"><tspan class="b">readme: script-gated README writer with SVG cards</tspan></text>
-<text x="30.0" y="135.3" class="t m" font-size="15.5">Left to themselves, coding agents invent commands, skip verification, and produce generic READMEs. <tspan class="b">readme</tspan></text>
-<text x="30.0" y="160.1" class="t m" font-size="15.5">drives the agent through a five-step pipeline and renders each section as a GitHub-safe light/dark SVG card.</text>
-<text x="30.0" y="194.9" class="t m" font-size="15.5">The agent never decides when it is done. A Python script checks every step, refuses to advance on missing files</text>
-<text x="30.0" y="219.7" class="t m" font-size="15.5">or stale cards, and marks any unrun command as <tspan class="c">untested</tspan>.</text>
+<text x="30.0" y="100.5" class="t h1" font-size="30"><tspan class="b">readme: SVG-card README renderer and verifier</tspan></text>
+<text x="30.0" y="135.3" class="t m" font-size="15.5"><tspan class="b">readme</tspan> is an agent skill that turns a temporary JSON brief into a project <tspan class="c">README.md</tspan> with GitHub-safe SVG</text>
+<text x="30.0" y="160.1" class="t m" font-size="15.5">cards.</text>
+<text x="30.0" y="194.9" class="t m" font-size="15.5">The model inspects the repo and drafts the brief in its own order. Deterministic Python scripts render the cards</text>
+<text x="30.0" y="219.7" class="t m" font-size="15.5">and verify the finished README.</text>
 </svg>

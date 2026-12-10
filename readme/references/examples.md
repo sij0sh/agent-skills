@@ -12,7 +12,7 @@ Better:
 ```json
 "lead": [
   "**readme** is an agent skill that writes a project's `README.md`. Each section renders as an SVG card that keeps its design on GitHub.",
-  "The agent never decides when it is finished. A script hands out one step at a time and refuses to advance until that step's check passes."
+  "The model decides how to inspect and draft the content. Deterministic scripts render the SVGs and refuse to pass until the brief and README check out."
 ]
 ```
 Says what it does, how, and one guarantee. No adjectives, no section list.
@@ -23,7 +23,7 @@ Weak: `{"q": "What is a \"step check\"?", "a": "The check component."}`
 
 Better:
 ```json
-{"q": "Step check", "a": "Code that runs on `done`. It advances the workflow or prints what is still missing."}
+{"q": "Verification check", "a": "Code that runs on `verify`. It lints the brief, SVGs, and README and deletes the temp dir on pass."}
 ```
 Noun label; answer = definition + why it matters, 1-2 sentences.
 
@@ -33,7 +33,7 @@ Weak: `{"name": "Validation", "body": "Data is validated efficiently."}`
 
 Better:
 ```json
-{"name": "outline", "body": "Fill `explainer` in the temp brief. Checked against field caps, ASCII, and that each part's file exists."}
+{"name": "render", "body": "Run `svgcards.py render` against the temp brief. Writes GitHub-safe SVGs and `body.md` after validating caps and ASCII."}
 ```
 Short verb name; body names the mechanism and the artifact.
 
@@ -47,17 +47,17 @@ Weak:
 Better:
 ```json
 {
-  "name": "Workflow state machine",
+  "name": "Brief initializer and verifier",
   "file": "scripts/readmeflow.py",
-  "tools": ["start", "status", "done", "--root"],
-  "what": "Drives a run step by step. On `done` it runs the step's check before moving on.",
+  "tools": ["init", "verify", "--root"],
+  "what": "Initializes the temp brief skeleton and verifies the finished README and rendered SVGs.",
   "how": [
-    "Fixed order: inspect, outline, render, draft, verify.",
-    "`start` writes a brief skeleton in an OS temp dir.",
-    "Each check names every missing field at once.",
-    "Non-ASCII characters in the brief are listed and refused."
+    "`init` writes a fresh `brief.json` skeleton in an OS temp dir.",
+    "`verify` checks brief fields, part paths, SVG XML freshness, and README lint.",
+    "Non-ASCII characters and broken local links are listed and refused.",
+    "Deletes the temp run directory once `verify` passes."
   ],
-  "why": "An agent left alone declares victory early. Hard checks turn \"done\" into something testable."
+  "why": "Deterministic checks catch stale SVGs, broken links, and unverified claims without putting the model on workflow rails."
 }
 ```
 What = job. How = thresholds/order/guards from code, front-loaded. Why = failure prevented.
@@ -76,7 +76,7 @@ Tag = real invariant id or short label; body = the rule, then what happens on fa
 
 Weak: `"**Note:** this is very important."`
 
-Better: `"**The key idea:** the agent fills one temporary JSON brief and a script gates every step."`
+Better: `"**The key idea:** let the model draft one JSON brief and let deterministic scripts render and verify the README."`
 
 One punchy sentence the whole design hangs on.
 
@@ -90,10 +90,10 @@ Weak:
 Better:
 ```json
 "first_use": {
-  "command": "python3 ~/.agents/skills/readme/scripts/readmeflow.py start",
-  "expected": "STEP: INSPECT\nRead the project before writing. Cover what exists:",
+  "command": "python3 ~/.agents/skills/readme/scripts/readmeflow.py init",
+  "expected": "brief: /tmp/readme-skill-.../brief.json\nbody: /tmp/readme-skill-.../body.md",
   "lang": "bash",
-  "note": "In the agent, ask for `/readme`; it runs the workflow itself. To see step 1 directly:"
+  "note": "In the agent, ask for `/readme`. To initialize a temp brief directly:"
 }
 ```
 Real command, real output, a note on what the command does. `render` turns it into a card plus copyable fences.

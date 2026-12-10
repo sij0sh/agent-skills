@@ -1,16 +1,14 @@
-"""State machine that drives the readme skill.
+"""Initialize and verify the readme skill's temporary brief and generated README.
 
 Run from the project root. Python 3.9+; standard library only.
 
 Ephemeral run files live in an OS temp dir per project root (removed on verify):
-  workflow.json  current run; script owns it
-  brief.json     findings + explainer spec; agent writes it; script reads it
+  brief.json     findings + explainer spec; agent writes it; scripts read it
   body.md        README sections rendered by svgcards.py (SVG cards + nav)
 """
 import argparse
 import json
 import re
-import shlex
 import shutil
 import sys
 import xml.etree.ElementTree as ET
@@ -18,14 +16,6 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import svgcards  # noqa: E402
-
-SKILL_DIR = Path(__file__).resolve().parent.parent
-REFS = SKILL_DIR / 'references'
-SVGCARDS = Path(__file__).resolve().parent / 'svgcards.py'
-
-
-def state_path(root):
-    return svgcards.run_dir(root) / 'workflow.json'
 
 
 def brief_path(root):
@@ -35,7 +25,6 @@ def brief_path(root):
 def body_path(root):
     return svgcards.body_path(root)
 
-ORDER = ['inspect', 'outline', 'render', 'draft', 'verify']
 
 SKELETON = {
     'target': 'README.md',
@@ -58,78 +47,13 @@ SKELETON = {
     'unverified': [],
 }
 
-PROMPTS = {
-    'inspect': (
-        'Read the project before writing. Cover what exists:\n'
-        '- Existing README, docs, architecture notes, ADRs, any explainer HTML: '
-        'correct commands, claims, terms, voice.\n'
-        '- Manifest and entry points (package.json, pyproject.toml, Cargo.toml, go.mod, ...).\n'
-        '- Source modules: what each does, the files it lives in, the hooks/commands/APIs it touches.\n'
-        '- Config, thresholds, defaults, env vars, commands; invariants and tests that enforce rules.\n'
-        '- Install, run, test, and removal paths: scripts, CLI --help, host-app settings.\n'
-        'Fill {brief}: `target` (README path), `sources` (files and commands read), '
-        '`install` and `removal` (`command`, or `na` with the reason, e.g. hosted '
-        'service), `first_use` (smallest runnable `command` and its `expected` '
-        'result), `keep` (correct existing content to preserve). Optional per command: '
-        '`lang` (fence language, default bash), `note` (1-2 sentences: what it does, or '
-        'what remains after removal), `install.prereq` (short pill, e.g. `Python 3.9+`). '
-        'Use only commands found in the repo; never invent one.\n'
-        'Done when target, sources, install, first_use, and removal are filled.'
-    ),
-    'outline': (
-        'Read {template_md}, {style}, {design}, and {examples}. Fill `explainer` in '
-        '{brief}: an explainer for a reader new to the project. Teach what it is, '
-        'how it works, and why each piece exists. Every fact needs a source you read.\n'
-        '1. `title`, `tag` (optional short category pill, e.g. `CLI tool`, `Agent skill`; '
-        'omit if the title is clear; never append `101`), `lead` (1-2 short paragraphs: '
-        'what it does, how, one key guarantee; never list the README sections).\n'
-        '2. `how`: `steps` = the pipeline/lifecycle in run order (short lowercase '
-        'names), `intro`, `key_idea` (the one insight, bold label first). Plain '
-        'language; no undefined jargon.\n'
-        '3. `terms`: concepts the parts rely on, as a noun label (`brief.json`, '
-        '`Step check`) + 1-2 sentence answer.\n'
-        '4. `parts.items`: one per real module: `file` (existing path), `tools` '
-        '(hooks/commands/files it touches), `what`, `how` (bullets), `why`.\n'
-        '5. Optional, only with source: `output` (what the user/system gets, as a '
-        'table), `reference.tables` (triggers, controls, config), `principles` '
-        '(rules/invariants with `tag`), `footer` (sources line). Delete or null '
-        'what has no source.\n'
-        'Field caps and inline markup (`code`, **bold**): {design}. ASCII only.\n'
-        'Done when the spec validates.'
-    ),
-    'render': (
-        'Run: {python} {svgcards} --root {root} render\n'
-        'It writes one SVG per section under `assets` and the README body to {body}. '
-        'Open 1-2 SVGs (browser) to check nothing overflows; if text crowds, shorten '
-        'the field in the brief and render again. Never hand-edit generated files.\n'
-        'Done when the files on disk match the brief.'
-    ),
-    'draft': (
-        'Write `target`: paste {body} verbatim (it already holds every section, '
-        'including `## Getting started` with the commands). Existing README: add '
-        'preserved `keep` content after it. Then append `<sub>` + `explainer.footer` '
-        '+ `</sub>` if set. See {template_md}. Change no other file.\n'
-        'Done when `target` exists.'
-    ),
-    'verify': (
-        'Run `install` and `first_use` when safe (no system-wide install, no '
-        'network side effects, no secrets). Expected output must come from a real '
-        'run. Each command you could not run: add its key (`install`, `first_use`, '
-        '`removal`) to `unverified`, re-run render (adds an `untested` pill) and re-paste '
-        '{body}. Re-read the README against {style}.\n'
-        'Then run `done`; it lints the README (ASCII, placeholders, links and images, '
-        'required sections in order, verbatim commands, current body.md included '
-        'unchanged). Fix and rerun '
-        'until it passes.'
-    ),
-}
 
 # --- brief ------------------------------------------------------------------
 
 def load_brief(root):
     path = brief_path(root)
     if not path.exists():
-        raise ValueError(f'{path} is missing. Run `start`.')
+        raise ValueError(f'{path} is missing. Run `init`.')
     brief = json.loads(path.read_text(encoding='utf-8'))
     text = json.dumps(brief, ensure_ascii=False)
     bad = sorted({c for c in text if ord(c) > 127})
@@ -155,31 +79,28 @@ def one_of(errors, brief, key):
 
 def raise_if(errors):
     if errors:
-        raise ValueError('\n  - '.join(['Step not done:'] + errors))
+        raise ValueError('\n  - '.join(['Verification failed:'] + errors))
 
 
-def check_inspect(root, state, args):
-    b = load_brief(root)
+def check_brief(root, brief):
     errors = []
-    need(errors, filled(b.get('target')), '`target` is empty.')
-    need(errors, any(filled(s) for s in b.get('sources') or []), '`sources` is empty.')
-    one_of(errors, b, 'install')
-    one_of(errors, b, 'removal')
-    fu = b.get('first_use') or {}
+    need(errors, filled(brief.get('target')), '`target` is empty.')
+    need(errors, any(filled(s) for s in brief.get('sources') or []), '`sources` is empty.')
+    one_of(errors, brief, 'install')
+    one_of(errors, brief, 'removal')
+    fu = brief.get('first_use') or {}
     need(errors, filled(fu.get('command')) and filled(fu.get('expected')),
          '`first_use` needs `command` and `expected`.')
-    raise_if(errors)
-
-
-def check_outline(root, state, args):
-    b = load_brief(root)
-    ex = b.get('explainer')
-    errors = svgcards.validate_brief(b)
-    if not errors:
+    if not isinstance(brief.get('unverified'), list):
+        errors.append('`unverified` must be a list.')
+    ex_errors = svgcards.validate_brief(brief)
+    errors.extend(ex_errors)
+    if not ex_errors:
+        ex = brief.get('explainer') or {}
         for i, part in enumerate(ex['parts']['items']):
             if not (root / part['file']).exists():
                 errors.append(f'explainer.parts.items[{i}].file not found: {part["file"]}')
-    raise_if(errors)
+    return errors
 
 
 def stale_files(root, brief):
@@ -192,23 +113,6 @@ def stale_files(root, brief):
                 stale.append(path.name)
     if stale:
         raise ValueError('Rendered files missing or stale; run render again:\n  - ' + '\n  - '.join(stale))
-
-
-def check_render(root, state, args):
-    brief = load_brief(root)
-    raise_if(svgcards.validate_brief(brief))
-    stale_files(root, brief)
-    for path in sorted((root / svgcards.assets_dir(brief)).glob('*.svg')):
-        try:
-            ET.parse(path)
-        except ET.ParseError as error:
-            raise ValueError(f'{path.relative_to(root)} is not valid XML: {error}')
-
-
-def check_draft(root, state, args):
-    target = load_brief(root).get('target')
-    if not (root / target).is_file():
-        raise ValueError(f'README not found: {target}')
 
 
 # --- README lint --------------------------------------------------------------
@@ -240,6 +144,8 @@ def headings(text):
 
 def lint(root, brief):
     target = root / brief['target']
+    if not target.is_file():
+        return [f'README not found: {brief["target"]}']
     text = target.read_text(encoding='utf-8')
     errors = []
     for no, line in enumerate(text.splitlines(), 1):
@@ -260,7 +166,7 @@ def lint(root, brief):
                 errors.append(f'line {no}: missing link target {local}')
     body = body_path(root)
     if not body.is_file():
-        errors.append(f'{body} missing; go back to render.')
+        errors.append(f'{body} missing; run svgcards.py render.')
     elif body.read_text(encoding='utf-8').strip() not in text:
         errors.append(f'README does not contain {body.name} verbatim; re-render and paste it unchanged.')
     heads = headings(text)
@@ -280,34 +186,7 @@ def lint(root, brief):
     return errors
 
 
-def check_verify(root, state, args):
-    brief = load_brief(root)
-    if not isinstance(brief.get('unverified'), list):
-        raise ValueError('`unverified` must be a list.')
-    stale_files(root, brief)
-    raise_if(lint(root, brief))
-
-
-CHECKS = {
-    'inspect': check_inspect,
-    'outline': check_outline,
-    'render': check_render,
-    'draft': check_draft,
-    'verify': check_verify,
-}
-
-
-def done_message(root, state):
-    brief = load_brief(root)
-    return '\n'.join([
-        'DONE: README complete. Report to the user:',
-        f'- Path: {brief["target"]}; SVGs in {svgcards.assets_dir(brief)}/',
-        '- Summary: 1-2 lines on what changed.',
-        f'- Unverified: {len(brief["unverified"])} item(s) from brief `unverified`.',
-    ])
-
-
-# --- state ------------------------------------------------------------------
+# --- commands ---------------------------------------------------------------
 
 def write_json(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -316,66 +195,44 @@ def write_json(path, data):
     tmp.replace(path)
 
 
-def load_state(root):
-    path = state_path(root)
-    if not path.exists():
-        raise ValueError('No workflow in progress. Run `start`.')
-    return json.loads(path.read_text(encoding='utf-8'))
-
-
-def show(root, state):
-    phase = state['phase']
-    print(f'STEP: {phase.upper()}')
-    print(PROMPTS[phase].format(
-        brief=brief_path(root), body=body_path(root), root=shlex.quote(str(root)),
-        python=shlex.quote(sys.executable), svgcards=shlex.quote(str(SVGCARDS)),
-        template_md=REFS / 'template.md', style=REFS / 'style.md',
-        design=REFS / 'design.md', examples=REFS / 'examples.md'))
-    launcher = f'{shlex.quote(sys.executable)} {shlex.quote(str(Path(__file__).resolve()))}'
-    if root != Path.cwd().resolve():
-        launcher += f' --root {shlex.quote(str(root))}'
-    print(f'\nThen run: {launcher} done')
-    print('Do NOT skip ahead or edit the state file.')
-
-
-def start(root):
+def init_run(root):
     rdir = svgcards.run_dir(root)
     shutil.rmtree(rdir, ignore_errors=True)
     write_json(brief_path(root), SKELETON)
-    state = {'phase': ORDER[0]}
-    write_json(state_path(root), state)
-    return state
+    print(f'brief: {brief_path(root)}')
+    print(f'body: {body_path(root)}')
 
 
-def complete(root, state, args):
-    phase = state['phase']
-    CHECKS[phase](root, state, args)
-    if phase == ORDER[-1]:
-        message = done_message(root, state)
-        shutil.rmtree(svgcards.run_dir(root), ignore_errors=True)
-        print(message)
-        return
-    state['phase'] = ORDER[ORDER.index(phase) + 1]
-    write_json(state_path(root), state)
-    show(root, state)
+def verify_run(root):
+    brief = load_brief(root)
+    raise_if(check_brief(root, brief))
+    stale_files(root, brief)
+    for path in sorted((root / svgcards.assets_dir(brief)).glob('*.svg')):
+        try:
+            ET.parse(path)
+        except ET.ParseError as error:
+            raise ValueError(f'{path.relative_to(root)} is not valid XML: {error}')
+    raise_if(lint(root, brief))
+    target = brief['target']
+    assets = svgcards.assets_dir(brief)
+    unverified = len(brief['unverified'])
+    shutil.rmtree(svgcards.run_dir(root), ignore_errors=True)
+    print(f'PASS: {target} ({assets}/, unverified={unverified})')
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--root', type=Path, default=Path.cwd(), help='project root (default: cwd)')
     commands = parser.add_subparsers(dest='command', required=True)
-    commands.add_parser('start', help='begin a fresh run (replaces any current one and the brief)')
-    commands.add_parser('status', help='show the current step without changing it')
-    commands.add_parser('done', help='verify the step and advance')
+    commands.add_parser('init', help='create a fresh temp brief.json skeleton and print its path')
+    commands.add_parser('verify', help='validate brief, rendered SVGs, and README; remove temp dir on pass')
     args = parser.parse_args()
     root = args.root.resolve()
     try:
-        if args.command == 'start':
-            show(root, start(root))
-        elif args.command == 'status':
-            show(root, load_state(root))
+        if args.command == 'init':
+            init_run(root)
         else:
-            complete(root, load_state(root), args)
+            verify_run(root)
     except (ValueError, OSError, json.JSONDecodeError, KeyError, TypeError, AttributeError) as error:
         print(f'ERROR: {error}', file=sys.stderr)
         return 1

@@ -7,13 +7,13 @@ Touches: investigate, inspect, trace, show, query
 
 What it does. Searches your current code, Git history, and past agent chat logs to recover why code is written the way it is.
 
-Why it matters. The reason behind a tricky fix or rule often lives in an old chat or commit. Without it, a fresh agent deletes the workaround or repeats the same mistake.
+Why it matters. The reason behind a tricky fix or rule often lives in an old chat or commit. Without it, a fresh agent deletes the workaround or repeats the mistake.
 
 How it works.
 
 - Reads local session logs from Claude Code, Pi, Codex, and similar harnesses alongside Git and source files.
-- Builds a queryable SQLite view on demand instead of keeping a stale memory file that agents forget to update.
-- Returns evidence leads with exact commit SHAs and session refs so the agent checks facts against current code.
+- Builds a queryable SQLite view on demand instead of keeping a stale memory file.
+- Returns evidence leads with exact commit SHAs and session refs to check against current code.
 - Writes nothing into your repo; local caches stay in ~/.cache/remember.</desc>
 <style>
 .card{fill:#ffffff;stroke:#e5e7eb}
@@ -110,15 +110,15 @@ How it works.
 <text x="460.0" y="130.5" class="label-accent" font-size="10.5">WHY IT MATTERS</text>
 <text x="460.0" y="153.2" class="t m" font-size="13">The reason behind a tricky fix or rule often lives in an old chat</text>
 <text x="460.0" y="172.7" class="t m" font-size="13">or commit. Without it, a fresh agent deletes the workaround or</text>
-<text x="460.0" y="192.2" class="t m" font-size="13">repeats the same mistake.</text>
+<text x="460.0" y="192.2" class="t m" font-size="13">repeats the mistake.</text>
 <rect x="24.0" y="224.0" width="832.0" height="142.0" rx="8" class="inset"/>
 <text x="38.0" y="247.0" class="label-accent" font-size="10.5">HOW IT WORKS</text>
 <circle cx="41.0" cy="264.5" r="2.2" class="dot"/>
 <text x="50.0" y="269.6" class="t m" font-size="13">Reads local session logs from Claude Code, Pi, Codex, and similar harnesses alongside Git and source files.</text>
 <circle cx="41.0" cy="290.0" r="2.2" class="dot"/>
-<text x="50.0" y="295.1" class="t m" font-size="13">Builds a queryable SQLite view on demand instead of keeping a stale memory file that agents forget to update.</text>
+<text x="50.0" y="295.1" class="t m" font-size="13">Builds a queryable SQLite view on demand instead of keeping a stale memory file.</text>
 <circle cx="41.0" cy="315.5" r="2.2" class="dot"/>
-<text x="50.0" y="320.6" class="t m" font-size="13">Returns evidence leads with exact commit SHAs and session refs so the agent checks facts against current code.</text>
+<text x="50.0" y="320.6" class="t m" font-size="13">Returns evidence leads with exact commit SHAs and session refs to check against current code.</text>
 <circle cx="41.0" cy="341.0" r="2.2" class="dot"/>
 <text x="50.0" y="346.1" class="t m" font-size="13">Writes nothing into your repo; local caches stay in <tspan class="c">~/.cache/remember</tspan>.</text>
 </svg>

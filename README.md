@@ -1,4 +1,4 @@
-<a><img src="docs/assets/readme/hero.svg" alt="agent-skills: script-backed skills for coding agents" width="100%"></a>
+<a><img src="docs/assets/readme/hero.svg" alt="agent-skills: minimal skills for coding agents" width="100%"></a>
 
 <p align="center">
 
@@ -8,7 +8,7 @@
 
 ## The parts
 
-Each skill lives in its own folder with its own scripts, tests, and README.
+Each skill lives in its own folder with its own `SKILL.md`, README, and (where deterministic checks apply) scripts and tests.
 
 <a><img src="docs/assets/readme/part-1.svg" alt="1. foundation" width="100%"></a>
 
@@ -16,17 +16,19 @@ Each skill lives in its own folder with its own scripts, tests, and README.
 
 <a><img src="docs/assets/readme/part-3.svg" alt="3. readme" width="100%"></a>
 
+<a><img src="docs/assets/readme/part-4.svg" alt="4. semantic-instructions" width="100%"></a>
+
 ## Quick reference
 
-When to reach for each skill, and how script-backed skills differ from prompt-only ones.
+When to reach for each skill, and how minimal skills differ from verbose prompt rails.
 
 <a><img src="docs/assets/readme/reference-1.svg" alt="When to use each skill" width="100%"></a>
 
-<a><img src="docs/assets/readme/reference-2.svg" alt="Script-backed vs. prompt-only skills" width="100%"></a>
+<a><img src="docs/assets/readme/reference-2.svg" alt="Minimal skills vs. verbose prompt rails" width="100%"></a>
 
 ## Design principles
 
-What all three skills share under the hood.
+What all four skills share under the hood.
 
 <a><img src="docs/assets/readme/principles.svg" alt="Design principles" width="100%"></a>
 
@@ -37,7 +39,7 @@ What all three skills share under the hood.
 ```bash
 git clone git@github.com:sij0sh/agent-skills.git
 cd agent-skills
-for s in foundation remember readme; do
+for s in foundation remember readme semantic-instructions; do
   ln -s "$PWD/$s" ~/.agents/skills/$s
   ln -s "$PWD/$s" ~/.claude/skills/$s
 done
@@ -46,7 +48,7 @@ done
 <a><img src="docs/assets/readme/start-use.svg" alt="2. First run" width="100%"></a>
 
 ```bash
-python3 ~/.agents/skills/foundation/scripts/check_convictions.py --root .
+python3 foundation/scripts/check_convictions.py --root .
 ```
 
 ```text
@@ -67,8 +69,8 @@ PASS
 <a><img src="docs/assets/readme/start-uninstall.svg" alt="3. Uninstall" width="100%"></a>
 
 ```bash
-rm ~/.agents/skills/{foundation,remember,readme} ~/.claude/skills/{foundation,remember,readme}
+rm ~/.agents/skills/{foundation,remember,readme,semantic-instructions} ~/.claude/skills/{foundation,remember,readme,semantic-instructions}
 rm -rf ~/.cache/remember
 ```
 
-<sub>Derived from `foundation/SKILL.md`, `remember/SKILL.md`, `readme/SKILL.md`, each skill's README, `mise.toml`, and `readme/scripts/`.</sub>
+<sub>Derived from `foundation/SKILL.md`, `remember/SKILL.md`, `readme/SKILL.md`, `semantic-instructions/SKILL.md`, each skill's README, `mise.toml`, and `readme/scripts/`.</sub>

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.8 - 2026-12-10
+
+- Replace the five-step `start`/`status`/`done` state machine with stateless `init` and `verify`; `verify` checks the brief, rendered SVGs, and README, then removes the temp dir.
+- Trim `SKILL.md` to the purpose, three commands, and pointers to the reference docs.
+
 ## 0.1.7 - 2026-12-09
 
 - `how` and `terms` are optional in the brief (`null` omits the section from validate, render, and lint); `the parts` and `getting started` stay required.

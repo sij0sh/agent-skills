@@ -2,7 +2,7 @@
 <title id="t">3. Uninstall</title>
 <desc id="d">3. Uninstall
 
-Removes the symlinks only. Any README.md and docs/assets/readme/ cards you already generated stay untouched.
+Removes the skill symlinks. Generated READMEs and SVGs stay in your repos.
 
 rm ~/.agents/skills/readme ~/.claude/skills/readme</desc>
 <style>
@@ -84,5 +84,5 @@ rm ~/.agents/skills/readme ~/.claude/skills/readme</desc>
 <text x="56.0" y="39.8" class="t" font-size="16"><tspan class="b">Uninstall</tspan></text>
 <rect x="786.3" y="21.5" width="73.7" height="23.0" rx="11.5" class="pill-amber"/>
 <text x="796.3" y="36.0" class="pt-amber mono" font-size="11">untested</text>
-<text x="20.0" y="70.2" class="t m" font-size="13.5">Removes the symlinks only. Any README.md and docs/assets/readme/ cards you already generated stay untouched.</text>
+<text x="20.0" y="70.2" class="t m" font-size="13.5">Removes the skill symlinks. Generated READMEs and SVGs stay in your repos.</text>
 </svg>

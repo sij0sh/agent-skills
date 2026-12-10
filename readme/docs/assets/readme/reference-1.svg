@@ -1,14 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 310" width="100%" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 261" width="100%" role="img" aria-labelledby="t d">
 <title id="t">Commands</title>
 <desc id="d">Commands
 
- Command  Effect 
+ Command  What it does 
 ------
- readmeflow.py start  Begin a fresh run, write the temp brief skeleton, and print step 1. 
- readmeflow.py done  Check the current step and advance to the next one, or finish with DONE. 
- readmeflow.py status  Reprint the current step without changing state (useful after context compaction). 
- svgcards.py render  Render all SVG cards under docs/assets/readme/ and write the temp body.md. 
- --root PATH  Target another project root from either script.</desc>
+ readmeflow.py init  Write a fresh temp brief.json skeleton and print brief and body paths. 
+ svgcards.py render  Validate brief.json, render SVGs under assets, and write body.md. 
+ readmeflow.py verify  Validate brief, SVGs, and README.md; delete the temp dir on pass. 
+
+Pass --root DIR if running outside the target repository root.</desc>
 <style>
 .card{fill:#ffffff;stroke:#e5e7eb}
 .inset{fill:#f0f2f6}
@@ -80,23 +80,19 @@
 }
 @media (prefers-reduced-motion: reduce){.chip,.signal{animation:none}.signal{opacity:0}}
 </style>
-<rect x="2.0" y="2.0" width="876.0" height="305.7" rx="12" class="card"/>
+<rect x="2.0" y="2.0" width="876.0" height="257.4" rx="12" class="card"/>
 <text x="22.0" y="38.8" class="t" font-size="16"><tspan class="b">Commands</tspan></text>
 <rect x="22.0" y="54.8" width="836.0" height="35.4" rx="6" class="inset"/>
 <text x="32.0" y="76.3" class="th" font-size="11">COMMAND</text>
-<text x="285.8" y="76.3" class="th" font-size="11">EFFECT</text>
-<text x="32.0" y="113.8" class="t" font-size="13"><tspan class="c">readmeflow.py start</tspan></text>
-<text x="285.8" y="113.8" class="t" font-size="13">Begin a fresh run, write the temp brief skeleton, and print step 1.</text>
+<text x="302.9" y="76.3" class="th" font-size="11">WHAT IT DOES</text>
+<text x="32.0" y="113.8" class="t" font-size="13"><tspan class="c">readmeflow.py init</tspan></text>
+<text x="302.9" y="113.8" class="t" font-size="13">Write a fresh temp <tspan class="c">brief.json</tspan> skeleton and print <tspan class="c">brief</tspan> and <tspan class="c">body</tspan> paths.</text>
 <line x1="22.0" y1="129.7" x2="858.0" y2="129.7" class="rule"/>
-<text x="32.0" y="153.3" class="t" font-size="13"><tspan class="c">readmeflow.py done</tspan></text>
-<text x="285.8" y="153.3" class="t" font-size="13">Check the current step and advance to the next one, or finish with <tspan class="c">DONE</tspan>.</text>
+<text x="32.0" y="153.3" class="t" font-size="13"><tspan class="c">svgcards.py render</tspan></text>
+<text x="302.9" y="153.3" class="t" font-size="13">Validate <tspan class="c">brief.json</tspan>, render SVGs under <tspan class="c">assets</tspan>, and write <tspan class="c">body.md</tspan>.</text>
 <line x1="22.0" y1="169.2" x2="858.0" y2="169.2" class="rule"/>
-<text x="32.0" y="192.8" class="t" font-size="13"><tspan class="c">readmeflow.py status</tspan></text>
-<text x="285.8" y="192.8" class="t" font-size="13">Reprint the current step without changing state (useful after context compaction).</text>
+<text x="32.0" y="192.8" class="t" font-size="13"><tspan class="c">readmeflow.py verify</tspan></text>
+<text x="302.9" y="192.8" class="t" font-size="13">Validate brief, SVGs, and <tspan class="c">README.md</tspan>; delete the temp dir on pass.</text>
 <line x1="22.0" y1="208.7" x2="858.0" y2="208.7" class="rule"/>
-<text x="32.0" y="232.3" class="t" font-size="13"><tspan class="c">svgcards.py render</tspan></text>
-<text x="285.8" y="232.3" class="t" font-size="13">Render all SVG cards under <tspan class="c">docs/assets/readme/</tspan> and write the temp <tspan class="c">body.md</tspan>.</text>
-<line x1="22.0" y1="248.2" x2="858.0" y2="248.2" class="rule"/>
-<text x="32.0" y="271.8" class="t" font-size="13"><tspan class="c">--root PATH</tspan></text>
-<text x="285.8" y="271.8" class="t" font-size="13">Target another project root from either script.</text>
+<text x="22.0" y="233.8" class="t m" font-size="12.5">Pass <tspan class="c">--root DIR</tspan> if running outside the target repository root.</text>
 </svg>
