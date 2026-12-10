@@ -1,0 +1,22 @@
+[
+  {"name": "pipeline", "after": "how", "kind": "flow", "alt": "init -> render -> verify",
+   "spec": {"steps": ["init", "render", "verify"]}},
+  {"name": "architecture", "after": "parts", "kind": "graph", "alt": "Brief feeds render and custom SVGs; verify checks both",
+   "spec": {"columns": [
+     [{"id": "brief", "label": "brief.json", "note": "agent writes", "tone": "accent"}],
+     [{"id": "render", "label": "render", "note": "recipes"}, {"id": "custom", "label": "custom SVG", "note": "svgkit"}],
+     [{"id": "verify", "label": "verify", "note": "svglint", "tone": "amber"}]],
+     "edges": [["brief", "render"], ["brief", "custom"], ["render", "verify"], ["custom", "verify"]]}},
+  {"name": "copyable", "after": "output", "kind": "bars", "alt": "Share of README text that is selectable",
+   "source": "tests/test_mdbody.py", "spec": {"unit": "%", "max": 100, "items": [
+     {"label": "all-SVG cards", "value": 18}, {"label": "hybrid", "value": 92}]}},
+  {"name": "cycle", "after": "part-1", "kind": "loop", "alt": "Edit brief, render, verify until PASS",
+   "spec": {"items": [{"label": "edit brief"}, {"label": "render"}, {"label": "verify"}], "center": "until PASS"}},
+  {"name": "stack", "after": "reference", "kind": "layers", "alt": "Markdown on top of recipes on top of svgkit",
+   "spec": {"items": [{"label": "README.md", "note": "prose, tables, commands"},
+                      {"label": "svgrecipes", "note": "hero, flow, graph, bars"},
+                      {"label": "svgkit", "note": "palette and primitives"}]}},
+  {"name": "before-after", "after": "principles", "kind": "compare", "alt": "All-SVG cards versus hybrid",
+   "spec": {"before": {"title": "All SVG cards", "items": ["Text cannot be copied", "Click opens the raw SVG"]},
+            "after": {"title": "Hybrid", "items": ["Prose is markdown", "Pictures are unlinked SVG"]}}}
+]

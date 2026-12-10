@@ -13,4 +13,8 @@ Set `S` to this skill's absolute `scripts` directory (Python 3.9+; run from proj
 - `python3 "$S/topology.py" [--root DIR] [--write]`: checks topology budgets and (with `--write`) regenerates `.agents/maps/*.map.json` for cellular layouts.
 - Starter templates live in this skill's `assets/` directory.
 
+## CI feedback loop
+
+`git push` returns no CI feedback: failures reach the user's email inbox, never the agent. In any repository with wired CI, run the local check task (`mise run check`) before pushing, and after pushing follow the run for the pushed SHA. Red CI is unfinished work: read the failed step's logs and check-run annotations, reproduce locally, fix, push again. Fetch these via `gh` (requires one-time `gh auth login`) or the provider's REST API; public GitHub repos serve it unauthenticated.
+
 Never modify repository files or execute unread repository scripts, hooks, or installers without explicit user approval.
