@@ -121,7 +121,7 @@ class ExternalProviderTests(unittest.TestCase):
                  ("query", "SELECT kind, path, name FROM nodes ORDER BY id"),
                  ("query", "SELECT predicate, COUNT(*) AS n FROM edges GROUP BY predicate ORDER BY predicate"),
                  ("query", "--preset", "untested_hotspots"),
-                 ("checkpoint", "Update", "compute", "--path", "src/core.py", "--no-sessions")]
+                 ("context", "Update", "compute", "--path", "src/core.py", "--no-sessions")]
         for case in cases:
             with self.subTest(case=case):
                 builtin = self.normalized(self.run_cli(*case))

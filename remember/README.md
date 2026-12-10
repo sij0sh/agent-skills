@@ -16,7 +16,7 @@ Four capabilities backed by one read-only Python CLI (`scripts/remember.py`).
 
 <a><img src="docs/assets/readme/part-3.svg" alt="3. query" width="100%"></a>
 
-<a><img src="docs/assets/readme/part-4.svg" alt="4. checkpoint &amp; slices" width="100%"></a>
+<a><img src="docs/assets/readme/part-4.svg" alt="4. context &amp; slices" width="100%"></a>
 
 ## Quick reference
 

@@ -14,7 +14,7 @@ and the incremental `slice-index/` sidecar (`index.sqlite` + optional `embedding
 3. `query/engine.py` builds the disposable SQLite connection from `Input` rows.
 4. `core/envelope.py` adds coverage and clipping; `core/delivery.py` pages and byte-fits output.
 5. `core/continuations.py` encodes a re-run descriptor. Nothing is written to the analyzed repository.
-6. `ops/checkpoint.py` emits retcon's `CuratedCheckpoint` v2 unpaged to stdout (no envelope).
+6. `ops/context.py` emits a `ContextPacket` v1 unpaged to stdout (no envelope).
 7. `ops/slices.py` emits a `HistoricSliceSet`: `facts/session_slices.py` cuts `facts/lineage.py` chains at compactions, `facts/slice_index.py` maintains the incremental sidecar index (with `facts/slice_passages.py` and `facts/slice_cards.py`), and `ops/slice_rank.py` runs hybrid RRF + floating-depth gating (using optional `ops/ml_models.py`). Phase 2 operations (`investigate`, `inspect`, `activity`, `signals`, `trace`) pre-filter candidates via `slice_index` with query-specific tuning.
 
 ## Packages (`scripts/helper/`)
@@ -52,5 +52,5 @@ digests); a provider only turns the capture into `nodes`, `edges`, `gaps`, `cove
 - Static edges are possible links; tests are candidates and are never executed.
 - Each view reports `leads_found`, `none_found_in_scanned_scope`, `not_searched` or `unavailable`.
 - Layer 1 only: deterministic evidence, no LLM calls, no Node. Curation/session execution belong to Layer 3
-  consumers (old code at tag `archive/pre-journal-split`); retcon (Layer 2) consumes `checkpoint`.
-- `tests/schemas/curated-checkpoint.v2.json` and `tests/schemas/historic-slice-set.json` are byte copies of retcon's schemas; update both repos together.
+  consumers (old code at tag `archive/pre-journal-split`). `remember` knows no consumer; callers adapt its JSON.
+- `tests/schemas/context-packet.v1.json` and `tests/schemas/slices.v1.json` are remember-owned output contracts.

@@ -222,13 +222,12 @@ def _validate_output(spec, body):
             "timestamp": item.get("timestamp") if isinstance(item.get("timestamp"), str) else None,
         })
 
-    hints = body.get("checkpoint_hints") or {}
-    if not isinstance(hints, dict):
-        raise ValueError(f"plugin {spec.name!r} 'checkpoint_hints' must be an object")
-    checkpoint_hints = {
-        "files": [str(p) for p in (hints.get("files") or ()) if isinstance(p, str) and p.strip()],
-        "verified_pitfalls": list(hints.get("verified_pitfalls") or ()),
-        "topics": [str(t) for t in (hints.get("topics") or ()) if isinstance(t, str) and t.strip()],
+    raw_signals = body.get("signals") or {}
+    if not isinstance(raw_signals, dict):
+        raise ValueError(f"plugin {spec.name!r} 'signals' must be an object")
+    signals = {
+        "paths": [str(p) for p in (raw_signals.get("paths") or ()) if isinstance(p, str) and p.strip()],
+        "topics": [str(t) for t in (raw_signals.get("topics") or ()) if isinstance(t, str) and t.strip()],
     }
 
     return {
@@ -236,7 +235,7 @@ def _validate_output(spec, body):
         "schema_version": PROTOCOL_SCHEMA,
         "tables": tables,
         "leads": leads,
-        "checkpoint_hints": checkpoint_hints,
+        "signals": signals,
     }
 
 

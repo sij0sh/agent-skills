@@ -224,8 +224,8 @@ class RuntimeOpsMixin:
         providers.load({"commits", "changes"})
         packet, active_state = investigate.collect(args, providers, deadline, goal, paths, args.error,
                                                    sessions=not args.no_sessions)
-        self.checkpoint_hints.clear()
-        self.checkpoint_hints.update(providers.checkpoint_hints)
+        self.plugin_leads = list(providers.plugin_leads)
+        self.plugin_signals = providers.plugin_signals
         active = packet.active
         deadline.check()
         leads = list(packet.leads.values())

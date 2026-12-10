@@ -7,7 +7,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import audit_presets, checkpoint, graph_cli, investigate, slices
+from . import audit_presets, context, graph_cli, investigate, slices
 from ..query import catalog
 from ..facts import plugins
 from ..core import continuations, delivery
@@ -58,9 +58,9 @@ def normalize_prefix(argv):
 
 def normalize(args, argv):
     args = derive(args)
-    if args.action in ("query", "inspect", "show", "activity", "signals", "trace", "investigate", "checkpoint", "slices"):
+    if args.action in ("query", "inspect", "show", "activity", "signals", "trace", "investigate", "context", "slices"):
         policy = POLICIES[args.budget]
-        if args.action in ("investigate", "checkpoint", "slices"):
+        if args.action in ("investigate", "context", "slices"):
             # Old work is the point of prior_work: always read the deep commit window (cheap).
             policy = {**policy, "max_commits": POLICIES["deep"]["max_commits"]}
         for key, value in policy.items():
@@ -116,7 +116,7 @@ class Runtime(RuntimeInspectMixin, RuntimeOpsMixin):
         self.request = request
         self.args = request.args
         self.store = resolve_provider(self.args.repo, self.args.cache, getattr(self.args, 'graph_cmd', None))
-        self.checkpoint_hints = {"files": [], "verified_pitfalls": [], "topics": []}
+        self.plugin_leads, self.plugin_signals = [], {"paths": [], "topics": []}
 
     def base_argv(self):
         argv = list(self.request.argv)
@@ -356,22 +356,23 @@ def run_graph(args, argv, expected):
     return 0
 
 
-def run_checkpoint(args, argv, expected):
-    """Raw CuratedCheckpoint v2 on stdout: no envelope, no paging, so it pipes into `retcon compile`."""
+def run_context(args, argv, expected):
+    """Raw ContextPacket v1 on stdout: no envelope, no paging."""
     for key, value in {"plan": False, "session": None, "frontier": None}.items():
         setattr(args, key, getattr(args, key, value))
     runtime = Runtime(Request(args, tuple(argv)))
 
     def history():
         with Deadline(30) as deadline:
-            return runtime.investigate(deadline).document["results"]
-    doc = checkpoint.build(args, runtime.store, GitResolver(), history, hints=runtime.checkpoint_hints)
+            rows = runtime.investigate(deadline).document["results"]
+        return rows, runtime.plugin_leads, runtime.plugin_signals
+    doc = context.build(args, runtime.store, GitResolver(), history)
     sys.stdout.write(json.dumps(doc, indent=2) + "\n")
     return 0
 
 
 def run_slices(args, argv, expected):
-    """Raw HistoricSliceSet on stdout (no envelope, no paging) so it pipes into retcon; table is a summary."""
+    """Raw HistoricSliceSet on stdout (no envelope, no paging); table is a summary."""
     explicit = any(token == "--limit" or token.startswith("--limit=") for token in argv)
     args.slice_limit = args.limit if explicit else None
     runtime = Runtime(Request(args, tuple(argv)))
@@ -388,7 +389,7 @@ def run_slices(args, argv, expected):
     return 0
 
 
-ROUTES = {"runtime": run_runtime, "describe": run_describe, "graph": run_graph, "checkpoint": run_checkpoint,
+ROUTES = {"runtime": run_runtime, "describe": run_describe, "graph": run_graph, "context": run_context,
           "slices": run_slices}
 
 

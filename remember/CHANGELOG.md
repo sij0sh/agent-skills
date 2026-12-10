@@ -2,6 +2,15 @@
 
 One entry per release. A release bumps `VERSION` and adds one entry here.
 
+## [0.5.49] - 2026-12-09
+
+Boundary refactor (`.agents/artifacts/boundary-refactor.md`): remember knows no consumer.
+
+- **Breaking:** `checkpoint` → `context` (`ops/context.py`): `ContextPacket` v1 with `query`, `repo`, uniform `files[]` (`path`, `reason`, `bytes`, optional symbol `ranges`), `repo_map`, structured `pitfalls[]` (`text`, `paths`, `cite`, `timestamp`, `source`, `verified`), `test_cmd`, `budget`. Dropped `recommended_thinking`, `closing_anchor`, `orient_think`, `task`, `options`, `--thinking`, `--write-path`, `--prompt-style`; `--baseline`/`--no-baseline` → `--test-cmd`/`--no-test-cmd`.
+- **Breaking:** Fact-Plugin `checkpoint_hints` → optional `signals: {paths, topics}`; `context --include-pitfalls` verifies plugin `pitfall` leads directly.
+- **Breaking:** `slices` `native_branch_eligible` → `ancestry_complete` (recorded parent ids); `--max-prefix-tokens` removed (`est_tokens` still emitted).
+- Vendored `curated-checkpoint.v2.json`, `historic-slice-set.json` and fixtures removed; own `tests/schemas/context-packet.v1.json`, `tests/schemas/slices.v1.json`.
+
 ## [0.5.48] - 2026-12-09
 
 - README re-rendered with part badges; `How it works` and `Key terms` dropped.

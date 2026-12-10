@@ -106,7 +106,7 @@ class RecordingProviderMixin:
         self.plugin_tables.clear()
         self.plugin_table_owners.clear()
         self.plugin_leads = []
-        self.checkpoint_hints = {"files": [], "verified_pitfalls": [], "topics": []}
+        self.plugin_signals = {"paths": [], "topics": []}
         self.load({"recordings", "operations", "checkpoints", "commit_links"})
 
     def load_recordings(self):

@@ -20,7 +20,6 @@ SAMPLE_PLUGIN = textwrap.dedent("""
     rows = []
     leads = []
     hint_files = []
-    hint_pitfalls = []
     for entry in req.get("entries", []):
         payload = entry.get("payload") or {}
         for item in payload.get("items", []):
@@ -40,12 +39,6 @@ SAMPLE_PLUGIN = textwrap.dedent("""
                 "cite": entry.get("cite"),
                 "timestamp": entry.get("timestamp"),
             })
-            if item["kind"] == "pitfall" and item["status"] == "active":
-                hint_pitfalls.append({
-                    "text": item["text"],
-                    "paths": item.get("paths", []),
-                    "timestamp": entry.get("timestamp"),
-                })
         hint_files.extend(payload.get("files", []))
     json.dump({
         "schema_version": 1,
@@ -56,9 +49,8 @@ SAMPLE_PLUGIN = textwrap.dedent("""
             }
         },
         "leads": leads,
-        "checkpoint_hints": {
-            "files": hint_files,
-            "verified_pitfalls": hint_pitfalls,
+        "signals": {
+            "paths": hint_files,
             "topics": ["ext-topic"],
         },
     }, sys.stdout)
@@ -240,9 +232,9 @@ class CustomEntriesAndPluginsTests(unittest.TestCase):
         suppressed = doc["coverage"]["selection"]["suppressed"]
         self.assertGreaterEqual(suppressed.get("plugin_superseded", 0), 1)
 
-    def test_checkpoint_consumes_hints_and_verifies_pitfalls(self):
+    def test_context_consumes_signals_and_verifies_pitfall_leads(self):
         res = invoke([
-            "checkpoint", "runner",
+            "context", "runner",
             "--path", "src/app.py",
             "--include-pitfalls",
             *self._base(self.session_with_custom),
@@ -250,11 +242,13 @@ class CustomEntriesAndPluginsTests(unittest.TestCase):
         ])
         doc = res.json()
         self.assertEqual(res.returncode, 0, doc)
-        self.assertEqual(doc["schema_version"], 2)
-        self.assertIn("src/app.py", doc["files"])
-        self.assertIn("src/helper.py", doc["files"])
-        self.assertIn("verified_pitfalls", doc)
-        self.assertTrue(any("Never mutate shared dict" in p for p in doc["verified_pitfalls"]))
+        self.assertEqual(doc["schema_version"], 1)
+        reasons = {f["path"]: f["reason"] for f in doc["files"]}
+        self.assertEqual(reasons.get("src/app.py"), "target")
+        self.assertIn("src/helper.py", reasons, res.stderr)
+        hit = next(p for p in doc["pitfalls"] if "Never mutate shared dict" in p["text"])
+        self.assertEqual(hit["source"], "plugin:sample-ext")
+        self.assertTrue(hit["verified"] and hit["paths"] and hit["timestamp"])
 
     def test_broken_plugin_fails_strictly(self):
         bad_descriptor = json.dumps({

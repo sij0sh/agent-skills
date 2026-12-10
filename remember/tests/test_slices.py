@@ -13,7 +13,7 @@ from support import invoke
 
 ENV_DROP = ("PI_SESSION_FILE", "PI_SESSION_ID", "CODEX_THREAD_ID", "CLAUDE_SESSION_ID", "CLAUDE_CODE_SESSION_ID",
             "DSH_SESSION_ID", "ANTIGRAVITY_CONVERSATION_ID")
-SCHEMA = json.loads((SCHEMAS / "historic-slice-set.json").read_text(encoding="utf-8"))
+SCHEMA = json.loads((SCHEMAS / "slices.v1.json").read_text(encoding="utf-8"))
 
 
 class Clock:
@@ -128,7 +128,7 @@ class SlicesTests(unittest.TestCase):
         self.assertEqual((item["start_kind"], item["end_kind"], item["index"]), ("root", "clean_stop", 0))
         self.assertEqual((item["as_of"]["sha"], item["as_of"]["basis"]), (sha, "witnessed_commit"))
         self.assertEqual(item["as_of"]["dirty_paths"], [])
-        self.assertTrue(item["native_branch_eligible"])
+        self.assertTrue(item["ancestry_complete"])
         self.assertIn("app.py", item["files_at_x"])
         self.assertIn("edit:app.py", item["relevance"]["evidence"])
         self.assertEqual(set(item["relevance"]["channels"]), {"structural", "lexical"})
@@ -234,13 +234,6 @@ class SlicesTests(unittest.TestCase):
         self.assertIn("kind:read_content", doc["slices"][0]["relevance"]["evidence"])
         self.assertTrue(any(p["source_kind"] == "read_content" and "Asmodean" in p["text"]
                             for p in doc["slices"][0]["passages"]))
-
-    def test_token_cap_only_clears_native_eligibility(self):
-        sha = self.commit_fix()
-        self.session("s1", self.fix_session(sha, Clock()))
-        item = self.slices("widget", "deadlock", "--path", "app.py", "--max-prefix-tokens", "10")["slices"][0]
-        self.assertFalse(item["native_branch_eligible"])
-        self.assertGreater(item["est_tokens"], 10)
 
     def test_requires_a_signal(self):
         env = {"TRACE_SESSIONS_SETTINGS": str(self.settings), **{name: None for name in ENV_DROP}}

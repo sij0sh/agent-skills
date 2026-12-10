@@ -50,8 +50,8 @@ OPERATIONS = {op.name: op for op in (
               "runtime", "Before building or resuming: pitfalls, invariants, task state, decisions."),
     Operation("inspect", "Collect source, consumers, dependencies and relevant history.",
               "runtime", "Collect source, consumers, dependencies and relevant history."),
-    Operation("checkpoint", "Emit a retcon CuratedCheckpoint v2 JSON document to stdout (unpaged).",
-              "checkpoint", "Emit a retcon CuratedCheckpoint v2 for a goal: files, invariants, baseline."),
+    Operation("context", "Emit a ContextPacket JSON document to stdout (unpaged): ranked files, ranges, map, pitfalls.",
+              "context", "Goal-ranked files with symbol ranges, repo map, verified pitfalls, test command."),
     Operation("slices", "Emit a HistoricSliceSet JSON of relevant session slices to stdout (unpaged).",
               "slices", "Rank compaction-bounded session slices for a goal, each with its Git anchor."),
 )}
@@ -105,9 +105,9 @@ ACTIVITY = ("activity", "signals")
 SIGNALS = ("signals",)
 TRACE = ("trace",)
 INVESTIGATE = ("investigate",)
-CHECKPOINT = ("checkpoint",)
+CONTEXT = ("context",)
 SLICES = ("slices",)
-RETRIEVE = INVESTIGATE + CHECKPOINT  # checkpoint runs investigate for its history rows
+RETRIEVE = INVESTIGATE + CONTEXT  # context runs investigate for its history rows
 HISTORIC = RETRIEVE + SLICES
 GRAPH_ARGS = (
     arg("--kind", ops=("map", "find"), action="append", choices=("file", "directory", "symbol", "external", "occurrence")),
@@ -185,8 +185,6 @@ GRAPH_ARGS = (
     *(arg("--" + name, ops=HISTORIC, type=positive)
       for name in ("max-recordings", "max-candidates", "max-scan-bytes", "max-events", "max-commits")),
     arg("--symbol", ops=SLICES, action="append", default=[], help="Identifier whose Git pickaxe commits are targets; repeatable"),
-    arg("--max-prefix-tokens", ops=SLICES, type=positive, default=48000,
-        help="Slices above this estimate are not native_branch_eligible (48000)"),
     arg("--export-snapshots", ops=SLICES, action="store_true",
         help="Inline exact text of files dirty (uncommitted) at each slice end"),
     arg("--cards", ops=SLICES, action="store_true",
@@ -211,19 +209,15 @@ GRAPH_ARGS = (
         help="Force rebuild of the sidecar slice index"),
     arg("--plan", ops=SIGNALS, action="store_true", help="Describe signal steps without loading providers"),
     arg("--no-sessions", ops=SIGNALS, action="store_true", help="Views report not_searched"),
-    arg("--write-path", ops=CHECKPOINT, action="append", default=[], help="Path the worker may edit (task.write_paths)"),
-    arg("--thinking", ops=CHECKPOINT, choices=("off", "low", "high", "max"), default="low",
-        help="Recommended worker thinking effort (low)"),
-    arg("--prompt-style", ops=CHECKPOINT, choices=("plain", "contract", "prose"), help="retcon Turn-1 prompt style"),
-    arg("--baseline", ops=CHECKPOINT, help="Baseline test command; default auto-detected"),
-    arg("--no-baseline", ops=CHECKPOINT, action="store_true", help="Omit baseline_cmd"),
-    arg("--max-read-bytes", ops=CHECKPOINT, type=positive, help="retcon pre-read byte budget (options.maxReadBytes)"),
-    arg("--max-single-file-bytes", ops=CHECKPOINT, type=positive,
-        help="Whole-file read cap; larger files become symbol slices (default 14000; options.maxSingleFileBytes)"),
-    arg("--no-repo-map", ops=CHECKPOINT, action="store_true", help="Omit repo_map (tree paths + symbol line index)"),
-    arg("--include-pitfalls", ops=CHECKPOINT, action="store_true",
-        help="Add up to 2 assistant findings whose paths have no commits since"),
-    arg("--budget", ops=("query", "inspect", "show", "activity", "signals", "trace", "investigate", "checkpoint"),
+    arg("--test-cmd", ops=CONTEXT, help="Test command for test_cmd; default auto-detected"),
+    arg("--no-test-cmd", ops=CONTEXT, action="store_true", help="Omit test_cmd"),
+    arg("--max-read-bytes", ops=CONTEXT, type=positive, help="Byte budget across emitted files (default 48000)"),
+    arg("--max-single-file-bytes", ops=CONTEXT, type=positive,
+        help="Whole-file cap; larger files carry symbol ranges (default 14000)"),
+    arg("--no-repo-map", ops=CONTEXT, action="store_true", help="Omit repo_map (tree paths + symbol line index)"),
+    arg("--include-pitfalls", ops=CONTEXT, action="store_true",
+        help="Add up to 2 plugin/session pitfalls whose paths have no commits since"),
+    arg("--budget", ops=("query", "inspect", "show", "activity", "signals", "trace", "investigate", "context"),
         choices="POLICIES", default="standard"),
     arg("--budget", ops=SLICES, choices="POLICIES", default="deep", help="Scan policy (deep: archaeology spans months)"),
 )

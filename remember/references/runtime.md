@@ -6,12 +6,12 @@
 - `--path` adds one `signals PATH` expansion per path, max 3.
 - `scope.archive_horizon` is the oldest commit or session that the tool scans. A "not found" result covers only this horizon.
 
-## checkpoint
+## context
 
-- Unpaged `CuratedCheckpoint` v2 on stdout; errors use the JSON error envelope (exit 2).
-- Generic goal words or no recordings: history skipped; graph impact and `--path` targets still apply.
-- `--no-sessions` skips history; `repo` omitted outside Git; unborn HEAD omits `repo.head`.
-- Files: `--path`, goal-ranked, hints, impact; packed to `--max-read-bytes`; >14 KB → symbol slices; rest → `repo_map`.
+- Unpaged `ContextPacket` v1 on stdout; errors: JSON error envelope (exit 2).
+- Generic GOAL, no recordings or `--no-sessions`: no history; graph and `--path` still apply. No Git: no `repo`.
+- `files[]` `{path, reason, bytes, ranges?}`: packed to `--max-read-bytes`; >14 KB → `ranges`; rest → `repo_map`.
+- `--include-pitfalls`: plugin/session pitfalls with 0 commits on their paths since.
 
 ## slices
 

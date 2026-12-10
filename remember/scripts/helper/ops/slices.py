@@ -20,7 +20,6 @@ from ..facts.session_digests import commit_details
 from ..git import file_history
 from . import commit_rank, ml_models, slice_rank
 
-DEFAULT_MAX_PREFIX_TOKENS = 48_000
 MAX_FILES_AT_X = 40
 MAX_EXPORTED_PASSAGES = 6
 EMBED_BATCH_CHUNKS = 512
@@ -185,7 +184,6 @@ def build(args, providers, deadline, paths):
     if not (words or paths or symbols or errors):
         raise ValueError("slices needs descriptive GOAL words, --path, --symbol or --error")
     limit = getattr(args, "slice_limit", None)
-    max_tokens = getattr(args, "max_prefix_tokens", None) or DEFAULT_MAX_PREFIX_TOKENS
     root = providers.resolver.repo(providers.store.root)
     aliases, shas, symbol_paths = expand_targets(providers.resolver, root, paths, symbols, args.max_commits)
     targets = set(paths) | aliases | symbol_paths
@@ -334,7 +332,7 @@ def build(args, providers, deadline, paths):
                    if (sid, p["passage_idx"]) in passage_fused else {}),
             } for p in top_p]
 
-        out.append(emit(ctx, row, entries_map[sid], card, relevance, targets, max_tokens,
+        out.append(emit(ctx, row, entries_map[sid], card, relevance, targets,
                         with_card, with_snapshots, exported_passages))
 
     coverage = {
@@ -346,7 +344,7 @@ def build(args, providers, deadline, paths):
             "slices": out, "coverage": coverage}
 
 
-def emit(ctx, row, entries, card, relevance, targets, max_tokens, with_card, with_snapshots, exported_passages=None):
+def emit(ctx, row, entries, card, relevance, targets, with_card, with_snapshots, exported_passages=None):
     rec = row["recording_id"]
     chain = session_slices.ancestors(ctx.lineage.get(rec, {}), row["end_entry_id"])
     anchor = as_of(ctx, row, chain)
@@ -362,8 +360,7 @@ def emit(ctx, row, entries, card, relevance, targets, max_tokens, with_card, wit
         "start_kind": row["start_kind"], "end_kind": row["end_kind"], "closed": bool(row["closed"]),
         "start_timestamp": row.get("start_timestamp"), "end_timestamp": row.get("end_timestamp"),
         "est_tokens": row["est_tokens"],
-        "native_branch_eligible": bool(row.get("harness") == "pi" and row.get("ancestry_basis") == "recorded"
-                                       and row["est_tokens"] <= max_tokens),
+        "ancestry_complete": row.get("ancestry_basis") == "recorded",
         "first_request": row.get("first_request") or "",
         "as_of": anchor_public, "files_at_x": files, "relevance": relevance,
     }
@@ -381,14 +378,14 @@ def emit(ctx, row, entries, card, relevance, targets, max_tokens, with_card, wit
     return item
 
 
-TABLE_COLUMNS = ("slice_id", "end_timestamp", "harness", "span", "tokens", "native", "score", "channels",
+TABLE_COLUMNS = ("slice_id", "end_timestamp", "harness", "span", "tokens", "ancestry", "score", "channels",
                  "as_of", "request")
 
 
 def table_rows(doc):
     return [{"slice_id": s["slice_id"], "end_timestamp": s["end_timestamp"], "harness": s["harness"],
              "span": f"{s['start_kind']}#{s['index']}->{s['end_kind']}", "tokens": s["est_tokens"],
-             "native": s["native_branch_eligible"], "score": s["relevance"]["score"],
+             "ancestry": s["ancestry_complete"], "score": s["relevance"]["score"],
              "channels": ",".join(sorted(s["relevance"]["channels"])),
              "as_of": (s["as_of"].get("sha") or "")[:10], "request": s["first_request"][:60]}
             for s in doc["slices"]]

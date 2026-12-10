@@ -41,7 +41,7 @@ class Providers(RecordingProviderMixin):
         self.plugin_tables = {}
         self.plugin_table_owners = {}
         self.plugin_leads = []
-        self.checkpoint_hints = {"files": [], "verified_pitfalls": [], "topics": []}
+        self.plugin_signals = {"paths": [], "topics": []}
 
     def load(self, names):
         for provider in catalog.providers_for(names):
@@ -217,10 +217,8 @@ class Providers(RecordingProviderMixin):
             }
             for lead in out["leads"]:
                 self.plugin_leads.append({**lead, "plugin": spec.name})
-            hints = out["checkpoint_hints"]
-            self.checkpoint_hints["files"].extend(hints.get("files") or ())
-            self.checkpoint_hints["verified_pitfalls"].extend(hints.get("verified_pitfalls") or ())
-            self.checkpoint_hints["topics"].extend(hints.get("topics") or ())
+            for key in ("paths", "topics"):
+                self.plugin_signals[key].extend(out["signals"][key])
             ran.append(out)
         return ran
 

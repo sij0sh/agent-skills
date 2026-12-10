@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "historic-slice-set.json",
+  "$id": "slices.v1.json",
   "title": "HistoricSliceSet (remember slices)",
   "description": "Compaction-bounded session slices ranked by hybrid passage retrieval and adaptive floating-depth gating.",
   "type": "object",
@@ -141,7 +141,7 @@
         "start_timestamp",
         "end_timestamp",
         "est_tokens",
-        "native_branch_eligible",
+        "ancestry_complete",
         "first_request",
         "as_of",
         "files_at_x",
@@ -208,7 +208,8 @@
           "type": "integer",
           "minimum": 0
         },
-        "native_branch_eligible": {
+        "ancestry_complete": {
+          "description": "Every entry from root to end_entry_id carries a recorded parent id (not inferred from event order).",
           "type": "boolean"
         },
         "first_request": {

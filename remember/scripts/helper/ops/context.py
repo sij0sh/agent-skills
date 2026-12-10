@@ -1,6 +1,7 @@
-"""Emit a retcon CuratedCheckpoint v2 document (schemas/curated-checkpoint.v2.json) from graph, Git and history.
+"""Emit a ContextPacket v1 (tests/schemas/context-packet.v1.json): goal-ranked files, symbol ranges,
+repo map and verified pitfalls from graph, Git and history.
 
-Deterministic and unpaged: written straight to stdout so it pipes into `retcon compile`.
+Deterministic and unpaged: written straight to stdout. Retrieval evidence only; callers decide how to use it.
 """
 import collections
 import json
@@ -13,12 +14,12 @@ from pathlib import Path, PurePosixPath
 from ..graph import queries as graph_queries
 from ..graph.queries import impact
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 1
 HEX_SHA = re.compile(r"^[0-9a-f]{7,40}$")
 MAX_PITFALLS, MAX_FILES = 2, 16
-# Files above SLICE_BYTES are emitted as symbol-centered line slices (retcon FileSlice), never whole.
+# Files above SLICE_BYTES are emitted as symbol-centered line ranges, never whole.
 SLICE_BYTES, SLICE_PAD, SLICE_GAP, SLICE_LINES, FILE_SLICE_LINES, MAX_SLICES, HEADER_LINES = 14_000, 20, 10, 90, 180, 3, 100
-READ_BUDGET = 48_000  # retcon's default options.maxReadBytes
+READ_BUDGET = 48_000  # default --max-read-bytes
 MAX_RANKED, MAX_MAP_LINES, MAX_MAP_SYMBOLS, MAX_TREE_PATHS = 10, 12, 6, 6
 STOPWORDS = frozenset(
     "the and for with from into that this when then than make sure fix fixed fixes add use not are its need needs "
@@ -198,7 +199,7 @@ def innermost(rows):
 
 
 def slice_file(root, path, rows):
-    """<= MAX_SLICES symbol-centered FileSlice dicts for a large file; a header read when nothing matched."""
+    """<= MAX_SLICES symbol-centered line ranges for a large file; a header read when nothing matched."""
     try:
         total = len((Path(root) / path).read_text(encoding="utf-8", errors="replace").splitlines())
     except OSError:
@@ -235,21 +236,22 @@ def slice_bytes_of(lines, spec):
     return len("\n".join(lines[start:start + spec["limit"]]).encode("utf-8"))
 
 
-def file_specs(root, paths, matched, slice_bytes=SLICE_BYTES, budget=READ_BUDGET):
-    """Ordered live paths -> retcon FileSpecs packed into `budget` bytes (retcon's maxReadBytes).
+def file_entries(root, paths, matched, reasons, slice_bytes=SLICE_BYTES, budget=READ_BUDGET):
+    """Ordered live paths -> uniform `files[]` entries packed into `budget` bytes.
 
-    Whole files up to `slice_bytes`, symbol slices above. What does not fit is returned as `overflow`
-    (for the repo map) instead of being emitted for retcon to drop silently. Returns (specs, sliced, overflow).
+    Whole files up to `slice_bytes`; larger files carry symbol-centered `ranges`. What does not fit is
+    returned as `overflow` (for the repo map) rather than emitted. Returns (entries, sliced, overflow, used).
     """
-    specs, sliced, overflow, used, base = [], [], [], 0, Path(root)
+    entries, sliced, overflow, used, base = [], [], [], 0, Path(root)
     for path in paths:
         try:
             size = (base / path).stat().st_size
         except OSError:
             continue
+        entry = {"path": path, "reason": reasons.get(path, "ranked"), "bytes": size}
         if size <= slice_bytes:
             if used + size <= budget:
-                specs.append(path)
+                entries.append(entry)
                 used += size
             else:
                 overflow.append(path)
@@ -258,22 +260,22 @@ def file_specs(root, paths, matched, slice_bytes=SLICE_BYTES, budget=READ_BUDGET
             lines = (base / path).read_text(encoding="utf-8", errors="replace").split("\n")
         except OSError:
             continue
-        kept = []
+        ranges = []
         for part in slice_file(root, path, matched.get(path)):
             cost = slice_bytes_of(lines, part)
             if used + cost <= budget:
-                kept.append(part)
+                ranges.append({k: v for k, v in part.items() if k != "path"})
                 used += cost
-        if kept:
-            specs.extend(kept)
+        if ranges:
+            entries.append({**entry, "ranges": ranges})
             sliced.append(path)
         else:
             overflow.append(path)
-    return specs, sliced, overflow
+    return entries, sliced, overflow, used
 
 
 def repo_map(graph, selected, sliced, overflow, ranked, matched, symbols):
-    """retcon `repo_map`: top-level dirs for `git ls-files`, plus line-indexed symbols for sliced files and
+    """`repo_map`: top-level dirs for `git ls-files`, plus line-indexed symbols for sliced files and
     for relevant files that did not fit the read budget (never for weak matches elsewhere)."""
     dirs = []
     for path in [*selected, *ranked]:
@@ -319,117 +321,91 @@ def live_files(root, queue):
     return out
 
 
-def pitfalls(resolver, root, rows, plugin_pitfalls=()):
-    """Assistant findings and plugin pitfall hints whose referenced paths still exist and have no commits since."""
-    base, out = Path(root), []
-    for item in plugin_pitfalls or ():
-        if isinstance(item, dict):
-            text = line(item.get("text") or item.get("statement"))
-            paths = [str(p).strip().removeprefix("./") for p in (item.get("paths") or ())
-                     if isinstance(p, str) and p.strip()]
-            stamp = item.get("timestamp")
-            if not text or len(text) < 10:
-                continue
-            if paths and stamp:
-                if not all((base / p).is_file() for p in paths):
-                    continue
-                since = resolver.run(root, "log", "--oneline", f"--since={stamp}", "--", *paths)
-                if since is None or since.strip():
-                    continue
-                entry = f"{text} (0 commits on {', '.join(paths[:2])} since {str(stamp)[:10]})"
-            else:
-                continue
-        elif isinstance(item, str) and len(line(item)) >= 10:
-            entry = line(item)
-        else:
+def unchanged_since(resolver, root, paths, stamp):
+    """Every path exists and Git records no commit touching them since `stamp`."""
+    base = Path(root)
+    if not paths or not stamp or not all((base / p).is_file() for p in paths):
+        return False
+    since = resolver.run(root, "log", "--oneline", f"--since={stamp}", "--", *paths)
+    return since is not None and not since.strip()
+
+
+def pitfalls(resolver, root, rows, plugin_leads=()):
+    """Plugin pitfall leads, then assistant findings, whose paths still exist with no commits since."""
+    out, seen = [], set()
+
+    def add(text, paths, cite, stamp, source):
+        if text in seen or len(out) >= MAX_PITFALLS:
+            return
+        seen.add(text)
+        out.append({"text": text, "paths": paths, **({"cite": cite} if cite else {}), "timestamp": stamp,
+                    "source": source, "verified": True})
+
+    for lead in plugin_leads or ():
+        if lead.get("category") != "pitfall" or lead.get("status", "active") != "active":
             continue
-        if entry not in out:
-            out.append(entry)
-            if len(out) >= MAX_PITFALLS:
-                return out
+        text = line(lead.get("text"))
+        paths = paths_of(lead.get("paths"))
+        stamp = lead.get("timestamp")
+        if len(text) >= 10 and unchanged_since(resolver, root, paths, stamp):
+            add(text, paths, lead.get("cite"), stamp, f"plugin:{lead.get('plugin') or 'plugin'}")
     for row in rows:
         if (row.get("section") != "lead" or row.get("active_context")
                 or "assistant_finding" not in (row.get("kinds") or ())):
             continue
         stamp = row.get("timestamp")
         paths = [p for p in row.get("matched") or () if isinstance(p, str) and ("/" in p or "." in p)]
-        if not stamp or not paths or not all((base / p).is_file() for p in paths):
-            continue
-        since = resolver.run(root, "log", "--oneline", f"--since={stamp}", "--", *paths)
         text = line(row.get("excerpt"))
-        if since is None or since.strip() or len(text) < 20:
-            continue
-        out.append(f"{text} (0 commits on {', '.join(paths[:2])} since {str(stamp)[:10]})")
-        if len(out) >= MAX_PITFALLS:
-            break
+        if len(text) >= 20 and unchanged_since(resolver, root, paths, stamp):
+            add(text, paths, row.get("ref") if isinstance(row.get("ref"), str) else None, stamp, "session")
     return out
 
 
-def closing_anchor(goal, repo, files, baseline, targets, thinking):
-    lines = ["Context loaded."]
-    if repo:
-        lines.append(f"- Branch {repo.get('branch') or '?'} @ {(repo.get('head') or '?')[:10]}"
-                     + (" (dirty)" if repo.get("dirty") else ""))
-    lines.append(f"- Files read: {', '.join(files) if files else '(none)'}")
-    if baseline:
-        lines.append(f"- Baseline ran: `{baseline}`")
-    focus = f" (starting from {', '.join(targets[:2])})" if targets else ""
-    lines += ["", f"Task: {line(goal, 600)}", f"Next: implement{focus}, then verify."]
-    anchor = {"say": "\n".join(lines)}
-    if thinking != "off":
-        anchor["think"] = "Files and workspace state loaded. Ready to implement."
-    return anchor
-
-
 def paths_of(values):
-    return list(dict.fromkeys(p.strip().removeprefix("./") for p in values or () if p and p.strip()))
+    return list(dict.fromkeys(p.strip().removeprefix("./") for p in values or () if isinstance(p, str) and p.strip()))
 
 
-def build(args, store, resolver, history, hints=None):
-    """CuratedCheckpoint v2 dict. `history()` returns investigate rows; it may raise ValueError (no usable goal)."""
+def build(args, store, resolver, history):
+    """ContextPacket v1 dict. `history()` returns (investigate rows, plugin leads, plugin signals); it may
+    raise ValueError (no usable goal)."""
     goal = " ".join(args.goal or ()).strip()
     if not goal:
-        raise ValueError("checkpoint requires GOAL words")
+        raise ValueError("context requires GOAL words")
     root = store.root
-    targets, write_paths = paths_of(args.path), paths_of(args.write_path)
-    rows = []
+    targets = paths_of(args.path)
+    rows, plugin_leads, signals = [], [], {}
     if not args.no_sessions:
         try:
-            rows = history()
+            rows, plugin_leads, signals = history()
         except ValueError:  # generic goal words or no recordings: graph and targets still apply
-            rows = []
+            pass
     try:
         graph = graph_queries.get_graph(store, args)
     except (ValueError, OSError):
         graph = None
     repo = repo_info(resolver, root)
-    hint_files = paths_of((hints or {}).get("files"))
-    hint_pitfalls = list((hints or {}).get("verified_pitfalls") or ())
+    signal_paths = paths_of((signals or {}).get("paths"))
     symbols = symbol_index(graph)
     ranked, matched = rank_goal_files(root, graph, goal, symbols, exclude=targets)
     seeds = list(dict.fromkeys([*targets, *ranked[:3]]))
-    paths = live_files(root, [*targets, *ranked, *hint_files, *(impact_paths(graph, seeds, None if targets else 3) if graph and seeds else ()),
-                              *prior_paths(rows)])
-    files, sliced, overflow = file_specs(root, paths, matched, args.max_single_file_bytes or SLICE_BYTES,
-                                         args.max_read_bytes or READ_BUDGET)
+    impacted = impact_paths(graph, seeds, None if targets else 3) if graph and seeds else []
+    reasons = {}
+    for reason, group in (("target", targets), ("ranked", ranked), ("signal", signal_paths),
+                          ("impact", impacted), ("prior_work", list(prior_paths(rows)))):
+        for path in paths_of(group):
+            reasons.setdefault(path, reason)
+    paths = live_files(root, list(reasons))
+    single = args.max_single_file_bytes or SLICE_BYTES
+    budget = args.max_read_bytes or READ_BUDGET
+    files, sliced, overflow, used = file_entries(root, paths, matched, reasons, single, budget)
     read = [p for p in paths if p not in overflow]
     rmap = None if args.no_repo_map else repo_map(graph, read, sliced, overflow, ranked, matched, symbols)
-    baseline = None if args.no_baseline else (args.baseline or detect_baseline(root))
-    thinking = args.thinking
-    task = {"goal": goal, **({"targets": targets} if targets else {}),
-            **({"write_paths": write_paths} if write_paths else {})}
-    doc = {"schema_version": SCHEMA_VERSION, **({"repo": repo} if repo else {}), "task": task,
-           "recommended_thinking": thinking, "files": files, **({"repo_map": rmap} if rmap else {})}
-    if baseline:
-        doc["baseline_cmd"] = baseline
-    if args.include_pitfalls and repo and (found := pitfalls(resolver, repo["root"], rows, hint_pitfalls)):
-        doc["verified_pitfalls"] = found
-    if thinking != "off":
-        doc["orient_think"] = "Checking git state and reading relevant files."
-    doc["closing_anchor"] = closing_anchor(goal, repo, read, baseline, targets, thinking)
-    options = {**({"maxReadBytes": args.max_read_bytes} if args.max_read_bytes else {}),
-               **({"maxSingleFileBytes": args.max_single_file_bytes} if args.max_single_file_bytes else {}),
-               **({"prompt_style": args.prompt_style} if args.prompt_style else {})}
-    if options:
-        doc["options"] = options
+    test_cmd = None if args.no_test_cmd else (args.test_cmd or detect_baseline(root))
+    doc = {"schema_version": SCHEMA_VERSION, "query": {"goal": goal, "paths": targets},
+           **({"repo": repo} if repo else {}), "files": files, **({"repo_map": rmap} if rmap else {})}
+    if args.include_pitfalls and repo:
+        doc["pitfalls"] = pitfalls(resolver, repo["root"], rows, plugin_leads)
+    if test_cmd:
+        doc["test_cmd"] = test_cmd
+    doc["budget"] = {"max_read_bytes": budget, "max_single_file_bytes": single, "used_bytes": used}
     return doc

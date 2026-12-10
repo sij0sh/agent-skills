@@ -1,13 +1,13 @@
-"""Stdlib validator for the JSON Schema subset used by retcon's curated-checkpoint.v2.json.
+"""Stdlib validator for the JSON Schema subset used by remember's own output schemas (tests/schemas/).
 
-Driven by the vendored schema itself, so tests track retcon's SSOT rather than a hand-copied mirror.
+Driven by the schema files themselves, so tests track the schema rather than a hand-copied mirror.
 """
 import json
 import re
 from pathlib import Path
 
 SCHEMAS = Path(__file__).resolve().parent / "schemas"
-SCHEMA_PATH = SCHEMAS / "curated-checkpoint.v2.json"
+SCHEMA_PATH = SCHEMAS / "context-packet.v1.json"
 TYPES = {"object": dict, "array": list, "string": str, "boolean": bool, "number": (int, float)}
 
 
