@@ -23,3 +23,4 @@ state/
 .import_linter_cache/
 .mypy_cache/
 *.egg-info/
+AGENTS.md
