@@ -215,6 +215,30 @@ class CustomEntriesAndPluginsTests(unittest.TestCase):
         self.assertEqual([r["id"] for r in doc["results"]], ["D1", "D2", "P1"])
         self.assertEqual(doc["results"][0]["status"], "superseded")
 
+    def _write_xdg_plugins(self, base):
+        plugins = base / "remember" / "plugins.json"
+        plugins.parent.mkdir(parents=True)
+        plugins.write_text(json.dumps({"plugins": [json.loads(self.plugin_descriptor)]}), encoding="utf-8")
+        return plugins
+
+    def test_xdg_plugins_config_discovered(self):
+        """`$XDG_CONFIG_HOME/remember/plugins.json` registers plugins without --plugin or settings.json."""
+        xdg = self.home / "xdg"
+        self._write_xdg_plugins(xdg)
+        res = invoke(["describe", "ext_items"], env={"XDG_CONFIG_HOME": str(xdg)})
+        desc = res.json()
+        self.assertEqual(res.returncode, 0, desc)
+        self.assertEqual(desc["results"][0]["provider"], "plugin:sample-ext")
+
+    def test_relative_xdg_config_home_falls_back_to_home_config(self):
+        """A relative $XDG_CONFIG_HOME is ignored (XDG spec); ~/.config/remember/plugins.json applies."""
+        fake_home = self.home / "fakehome"
+        self._write_xdg_plugins(fake_home / ".config")
+        res = invoke(["describe", "ext_items"], env={"XDG_CONFIG_HOME": "relative/path", "HOME": str(fake_home)})
+        desc = res.json()
+        self.assertEqual(res.returncode, 0, desc)
+        self.assertEqual(desc["results"][0]["provider"], "plugin:sample-ext")
+
     def test_investigate_merges_active_leads_and_suppresses_inactive(self):
         res = invoke([
             "investigate", "runner",

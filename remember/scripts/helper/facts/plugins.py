@@ -1,9 +1,10 @@
 """Lazy subprocess Fact-Plugin protocol for opaque custom_entries (mirrors graph/external.py).
 
-Plugins are configured in settings.json (`"plugins": [...]`), via `$REMEMBER_PLUGINS`, or via `--plugin`.
+Plugins are configured via `--plugin`, `$REMEMBER_PLUGINS`, `$XDG_CONFIG_HOME/remember/plugins.json`,
+or settings.json (`"plugins": [...]`).
 A plugin subprocess is spawned ONLY if:
   (a) a SQL query names one of its declared `tables`, OR
-  (b) `investigate` / `checkpoint` runs AND `custom_entries` contains at least one row matching
+  (b) `investigate` / `context` runs AND `custom_entries` contains at least one row matching
       the plugin's `custom_types`.
 
 If no plugins are configured or no matching custom entries exist, zero subprocesses are started.
@@ -110,8 +111,15 @@ def _load_json_specs(raw_value, source):
     raise ValueError(f"{source}: expected a plugin object, list, or {{\"plugins\": [...]}}")
 
 
+def xdg_plugins_path():
+    """`$XDG_CONFIG_HOME/remember/plugins.json` (default `~/.config/remember/plugins.json`)."""
+    raw = (os.environ.get("XDG_CONFIG_HOME") or "").strip()
+    base = Path(raw) if raw and os.path.isabs(raw) else Path.home() / ".config"
+    return base / "remember" / "plugins.json"
+
+
 def configured_plugins(args=None):
-    """Load plugin descriptors from settings.json, $REMEMBER_PLUGINS, and --plugin CLI args."""
+    """Load plugin descriptors from --plugin args, $REMEMBER_PLUGINS, XDG plugins.json, and settings.json."""
     specs = []
     seen = set()
 
@@ -132,7 +140,13 @@ def configured_plugins(args=None):
         for spec in _load_json_specs(env_val, ENV_PLUGINS):
             add(spec)
 
-    # 3. settings.json ("plugins": [...])
+    # 3. $XDG_CONFIG_HOME/remember/plugins.json (user-scoped; keeps the tracked skill repo clean)
+    xdg_path = xdg_plugins_path()
+    if xdg_path.is_file():
+        for spec in _load_json_specs(str(xdg_path), str(xdg_path)):
+            add(spec)
+
+    # 4. settings.json ("plugins": [...])
     settings_path = discovery.SETTINGS
     if settings_path.is_file():
         try:

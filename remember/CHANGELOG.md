@@ -2,6 +2,10 @@
 
 One entry per release. A release bumps `VERSION` and adds one entry here.
 
+## [0.5.52] - 2026-12-11
+
+- Fact-Plugins also load from `$XDG_CONFIG_HOME/remember/plugins.json` (default `~/.config/remember/plugins.json`; relative `$XDG_CONFIG_HOME` ignored). Precedence: `--plugin` > `$REMEMBER_PLUGINS` > XDG > `settings.json`. User installs no longer dirty the tracked skill repo.
+
 ## [0.5.51] - 2026-12-10
 
 - Re-render README with readme 0.1.9: markdown prose, unlinked images, evidence-flow graph.
