@@ -23,11 +23,11 @@ Filename grammar:
 2. No global mutable store; each cell namespaces its own server cache keys (`['<cell>', ...]`).
 3. Intentional anti-DRY for domain logic: duplicate helpers under 50 LoC inside a cell; promote only pure, domain-free utilities used in 3+ cells to `src/kernel/stdlib/`.
 4. Declare every required env var in `.env.example`; never commit `.env` files or secrets.
-5. Budget thresholds and graduation tripwires live in `.agents/foundation.json`. Do not weaken boundary, linter, or topology configs without explicit user approval.
+5. Budget thresholds and graduation tripwires live in `scripts/guardrails.py`. Do not weaken boundary, linter, or topology configs without explicit user approval.
 
 ## Required Workflow
 
-1. Orient in O(log N): read `.agents/foundation.json` (`must_not_change`), `.agents/maps/root.map.json`, then only the target `cell.map.json`.
+1. Orient in O(log N): read `.agents/maps/root.map.json`, then only the target `cell.map.json`.
 2. Scope reads and edits to the single target cell (plus `src/contracts/` only for approved cross-boundary changes).
-3. Run `mise run maps:write` whenever cell exports or files change.
-4. Run `python3 scripts/check_guardrails.py --root .` before committing, after pushing, or at end of session, and resolve every failure.
+3. Run `python3 scripts/guardrails.py --root . --write-maps` whenever cell exports or files change.
+4. Run `python3 scripts/guardrails.py --root .` before committing, after pushing, or at end of session, and resolve every failure.

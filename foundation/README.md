@@ -1,8 +1,8 @@
 <picture><img src="docs/assets/readme/hero.svg" alt="foundation: automated guardrails for agent-built codebases" width="100%"></picture>
 
-Coding agents make fast local edits that easily bloat files, tangle imports, and drift from CI. **foundation** audits your repo against seven engineering guardrails and wires standard open-source tools to enforce them.
+Coding agents make fast local edits that easily bloat files, tangle imports, and drift from CI. **foundation** profiles your repository and generates **one** self-contained, stdlib-only `scripts/guardrails.py` tailored to your languages, task runner, and mode (`greenfield` or `brownfield`).
 
-All scripts use the Python 3.9+ standard library only, audit read-only without executing your repo's code, and never write a file until you approve the plan.
+All scripts use the Python 3.9+ standard library only, profile read-only without executing your repo's code, and never write a file until you approve the plan.
 
 <p align="center">
 
@@ -16,114 +16,78 @@ All scripts use the Python 3.9+ standard library only, audit read-only without e
 
 Every `/foundation` run follows four steps in order.
 
-<picture><img src="docs/assets/readme/flow.svg" alt="Pipeline: audit -&gt; propose -&gt; wire -&gt; verify" width="100%"></picture>
+<picture><img src="docs/assets/readme/flow.svg" alt="Pipeline: discover -&gt; generate -&gt; self-test -&gt; verify" width="100%"></picture>
 
-1. **audit** - Run `check_convictions.py --root . --json` and read `.agents/foundation.json` if present. Read-only.
-2. **propose** - Group failing guardrails by impact and propose the smallest fix using tools your repo already uses. Ask which fixes to apply or mark `na`.
-3. **wire** - Apply only the items you approved from `assets/` templates, record decisions in `.agents/foundation.json`, and generate maps if cellular.
-4. **verify** - Run `check_guardrails.py` (convictions, `mise run check`, CI for the pushed commit). Report what passed and what remains.
+1. **discover** - Run `discover.py --root . --json` to profile languages, task runner (`mise`, `make`, `just`, `npm`/`pnpm`/`yarn`/`bun`, `cargo`, `go`), CI workflows, linters, boundary configs, and any existing files over 400 LoC. Read-only.
+2. **confirm** - Review the `foundation.plan/1` JSON (greenfield vs. brownfield mode, brownfield per-file LoC ratchet, optional cellular maps).
+3. **generate & self-test** - Run `generate.py` to assemble `scripts/guardrails.py` from verified `blocks/*.py` primitives, then run `self_test.py` against synthetic violations in a temp directory to prove every check actually fails on bad input.
+4. **wire & verify** - Wire `python3 scripts/guardrails.py --root .` into `AGENTS.md` and CI/runner tasks, then run it to verify local checks and pushed GitHub Actions status.
 
 > [!TIP]
-> **The core idea:** a guardrail only passes if a real command enforces it in `check` or CI. An unwired config file or placeholder command fails.
+> **The core idea:** a guardrail only passes if an active, uncommented command enforces it in CI or your runner, and at least one real file/run was verified. Zero scanned files or skipped CI runs never pass silently.
 
 <picture><img src="docs/assets/readme/divider.svg" alt="" width="100%"></picture>
 
 ## The parts
 
-Three stdlib Python scripts do the checking; starter templates do the wiring.
+Three skill scripts compose and test the target repo's single `scripts/guardrails.py` from modular `blocks/`.
 
-### 1. check_convictions.py (Guardrail audit)
+### 1. discover.py (Read-only repo profiler)
 
-Source: `scripts/check_convictions.py` | Touches: `--root`, `--json`, `mise.toml`, `package.json`, `.github/workflows`
+Source: `scripts/discover.py` | Touches: `--root`, `--mode`, `--max-loc`, `--maps`, `--json`
 
-**What it does.** Scores any repo against all seven guardrails and prints a PASS, FAIL, or NA report (or JSON with `--json`).
+- Auto-detects repo source languages (`.py`, `.ts`/`.tsx`, `.js`/`.jsx`, `.go`, `.rs`) and test patterns.
+- Detects existing runners (`mise.toml`, `Makefile`, `justfile`, `package.json`, `Cargo.toml`, `go.mod`) without forcing `mise.lock` onto brownfield repos.
+- Builds a brownfield `baseline_ratchet` for existing files over 400 LoC so they can shrink but never grow.
 
-**Why it matters.** Config files that nobody runs are easy to fake. Requiring each tool to be wired into the chain CI actually runs makes a PASS trustworthy.
+### 2. generate.py + blocks/ (Deterministic composer)
 
-**How it works.**
+Source: `scripts/generate.py`, `blocks/*.py` | Touches: `--plan`, `--root`, `--output`
 
-- Parses `mise.toml` tasks, `package.json` scripts, and GitHub Actions without executing repo code.
-- Rejects placeholder commands (`echo`, `:`, `true`, `<your-*`) and unwired linters or scanners.
-- Reads `.agents/foundation.json` in the target repo for approved `na` items and custom thresholds.
-- Imports `topology.py` directly so file-size caps and map freshness share one source of truth.
+- Merges `CONFIG` and only the applicable stdlib blocks (`core`, `loc_budget`, `ci_parity`, `secrets_hygiene`, `ci_feedback`, and optional `maps_cellular`) into **one** standalone `scripts/guardrails.py`.
+- Zero dead stack code or extra config files in the target repo.
 
-### 2. topology.py (Size & map checks)
+### 3. self_test.py (Negative self-test gate)
 
-Source: `scripts/topology.py` | Touches: `--root`, `--write`, `--json`, `root.map.json`, `cell.map.json`
+Source: `scripts/self_test.py` | Touches: `--script`
 
-**What it does.** Enforces file and module size caps and generates small JSON repo maps for modular (cellular) codebases.
+- Tests the freshly generated `scripts/guardrails.py` in isolated temp directories against synthetic failures:
+  - Oversized file in the repo's primary detected language.
+  - Empty repo (0 matching source files — refuses silent `PASS`).
+  - Commented-out CI steps, `if: false` steps, and commented-out `.gitignore` `.env` rules.
+  - Mocked `skipped` and `neutral` GitHub Actions runs (refuses `PASS`).
 
-**Why it matters.** Huge files overflow an agent's context window and are hard to review. Machine-generated maps give agents a fast index that cannot drift.
+### 4. assets/ (Optional greenfield starter templates)
 
-**How it works.**
+Source: `assets` | Touches: `mise.toml`, `ci.yml`, `AGENTS.cellular.md`, `js-ts/`, `python/`
 
-- Caps non-test files at 400 lines by default (`max_file_loc`).
-- For cellular layouts, caps each module at 15 direct children, 10k lines, and 65k tokens.
-- Compiles `.agents/maps/root.map.json` and `cell.map.json` with `--write`.
-- Fails in default read-only mode if committed maps are out of date.
-
-### 3. check_guardrails.py (Full verify loop)
-
-Source: `scripts/check_guardrails.py` | Touches: `--root`, `--json`, `--skip-mise`, `--skip-ci`, `mise run check`, GitHub Actions
-
-**What it does.** One command for agents: convictions, local `mise run check`, then GitHub Actions status for the pushed `HEAD`.
-
-**Why it matters.** Agents stop at "tests pass locally". Reading red CI back, with the failing step and log lines, closes the loop without a human.
-
-**How it works.**
-
-- Skips CI when the tree is dirty or `HEAD` is unpushed; waits up to 5 min for pending runs.
-- On failure lists failed jobs, steps, annotations, and `##[error]` plus tail lines of each job log.
-- Uses `gh api` (needs Actions: read); falls back to unauthenticated API only when `gh` is absent.
-- Emits `guardrails.check/1` JSON with `--json`.
-
-### 4. assets/ (Starter templates)
-
-Source: `assets` | Touches: `mise.toml`, `ci.yml`, `biome.json`, `ruff.toml`, `tach.toml`
-
-**What it does.** Starter configs the agent adapts into your repo during the wire step: task runner, CI, linters, and import-boundary rules.
-
-**Why it matters.** Using standard open-source tools instead of bespoke scripts means your repo keeps working cleanly even without this skill.
-
-**How it works.**
-
-- `assets/js-ts/` provides `biome.json` and `dependency-cruiser.cjs`.
-- `assets/python/` provides `ruff.toml` and `tach.toml`.
-- Includes starter `mise.toml`, GitHub Actions `ci.yml`, and `AGENTS.cellular.md`.
+- Starter configs for greenfield repos: `biome.json`, `dependency-cruiser.cjs`, `ruff.toml`, `tach.toml`, `mise.toml`, `ci.yml`, and `AGENTS.cellular.md`.
 
 <picture><img src="docs/assets/readme/divider.svg" alt="" width="100%"></picture>
 
 ## Quick reference
 
-The seven guardrails (`convictions`) and what each one requires to pass.
+The checks bundled into `scripts/guardrails.py`:
 
 <picture><img src="docs/assets/readme/boundaries.svg" alt="hexagonal-boundaries: imports flow one way, shell to flows to cells to kernel" width="100%"></picture>
 
-### The 7 guardrails
-
-| Guardrail | Passes when |
+| Stage | Passes when |
 |---|---|
-| `runtime-parity` | `mise.toml` + `mise.lock` pin runtimes (no `latest`), real `setup`/`lint`/`test`/`check` tasks exist, and CI runs `mise run check`. |
-| `hexagonal-boundaries` | One-way imports (`shell -> flows -> cells -> kernel`) enforced by `dependency-cruiser`, `tach`, `import-linter`, or import tests in `arch`/`check`. |
-| `topology-budgets` | Non-test files stay at or under 400 lines; cellular repos wire `topology.py` into `arch` or `check`. |
-| `derived-maps` | Generated `root.map.json` and `cell.map.json` are checked in CI and updated via `maps:write`. Marked `NA` for non-cellular repos. |
-| `static-hygiene` | One fast linter/formatter per stack (`biome`, `ruff`) wired into `check`; TypeScript adds `tsc --noEmit` and `knip`. |
-| `secrets-hygiene` | `.env*` is gitignored, no tracked `.env` or `.agents/artifacts/` files exist, and `gitleaks` (or similar) runs in tasks or CI. |
-| `tamper-resistance` | A CI diff guard or `CODEOWNERS` protects boundary, linter, and workflow configs from silent edits. |
+| `loc-budget` | At least one non-test source file is scanned, every file stays `<= max_file_loc` (400 default), and no brownfield ratcheted file grows. |
+| `ci-parity` | Active (uncommented, non-`if: false`, non-placeholder) CI and runner commands invoke required checks, linters, and boundary tools (`pytest`, `unittest`, `go test`, `cargo test`, `tach`, `depcruise`, `golangci-lint`, `cargo-deny`). |
+| `secrets-hygiene` | `.gitignore` has an active `.env` rule, no `.env*` or `.agents/artifacts/` files are tracked in git, and an active secret scanner (`gitleaks`, `trufflehog`, `detect-secrets`) runs in CI or tasks. |
+| `runner-check` | The repo's configured check command (`mise run check`, `make check`, `just check`, `cargo test`, etc.) exits 0 (guarded against recursion). |
+| `ci-feedback` | For clean, pushed `HEAD` commits on GitHub, at least one workflow run finishes with `conclusion == "success"` and all required workflows succeed; on failure prints failed jobs, steps, annotations, and job logs. |
+| `maps-cellular` *(optional)* | Included only for cellular layouts; validates barrels, filename grammar, cell budgets, and `.agents/maps/` freshness (`--write-maps`). |
 
 <picture><img src="docs/assets/readme/divider.svg" alt="" width="100%"></picture>
 
 ## Design principles
 
-Rules enforced across every audit and wire run.
-
-- **Real commands, not config files** (`evidence`): A placeholder (`echo`, `<your-*>`) or a linter that `check` and CI never invoke still fails the audit.
-- **Derived from the repo, never hand-kept** (`stateless`): Every rule is verified from current files and configs instead of manual inventories or expiring waiver lists.
-- **Brownfield ratchet for legacy code** (`ratchet`): Quarantine existing legacy code under one `legacy_root` with a line ceiling and block new modules from importing it.
-- **Read-only audit, safe by default** (`sandbox`): Never executes unread repo scripts or installers, never touches production or secrets, and writes nothing before approval.
-
-> [!NOTE]
-> **Approval first:** no file is written before you agree, and a skipped check is never reported as green.
+- **Evidence over config files**: Commented-out YAML, `if: false` steps, placeholders (`echo`, `:`, `true`), and skipped CI runs always fail.
+- **One file in the target repo**: Intelligence stays in the skill; the target repo carries only `scripts/guardrails.py`.
+- **Greenfield opinions, brownfield pragmatism**: Adopt existing runners and per-file LoC ratchets in brownfield repos without forcing `mise.lock` or directory rewrites.
+- **Read-only discovery, approval first**: Never modifies files or executes unread repo scripts without explicit user approval.
 
 <picture><img src="docs/assets/readme/divider.svg" alt="" width="100%"></picture>
 
@@ -132,11 +96,6 @@ Rules enforced across every audit and wire run.
 ### 1. Install
 
 **Requires:** Python 3.9+ (stdlib only)
-
-Clone the monorepo once and symlink `foundation` where your coding agent discovers skills. Invoke it explicitly with `/foundation`.
-
-> [!WARNING]
-> Untested: this command was not run while writing this README.
 
 ```bash
 git clone git@github.com:sij0sh/agent-skills.git
@@ -147,36 +106,17 @@ ln -s "$PWD/foundation" ~/.claude/skills/foundation
 
 ### 2. First run
 
-Run from the agent-skills clone root (or point `--root` at any repo). Exits 0 when nothing fails, 1 otherwise; add `--json` for structured output.
-
 ```bash
-python3 ~/.agents/skills/foundation/scripts/check_convictions.py --root .
-```
-
-```text
-Convictions (/path/to/agent-skills)
-----------------------------------------------------------------
-[PASS] runtime-parity
-[PASS] hexagonal-boundaries
-[PASS] topology-budgets
-[NA  ] derived-maps
-       - Marked n/a in .agents/foundation.json.
-[PASS] static-hygiene
-[PASS] secrets-hygiene
-[PASS] tamper-resistance
-----------------------------------------------------------------
-PASS
+python3 ~/.agents/skills/foundation/scripts/discover.py --root . --json
+python3 ~/.agents/skills/foundation/scripts/generate.py --root . --output scripts/guardrails.py
+python3 ~/.agents/skills/foundation/scripts/self_test.py --script scripts/guardrails.py
+python3 scripts/guardrails.py --root .
 ```
 
 ### 3. Uninstall
-
-Removes the skill symlinks only. Any guardrails you already wired into your repos keep working on their own.
-
-> [!WARNING]
-> Untested: this command was not run while writing this README.
 
 ```bash
 rm ~/.agents/skills/foundation ~/.claude/skills/foundation
 ```
 
-<sub>Derived from `SKILL.md`, `scripts/check_convictions.py`, `scripts/topology.py`, and `assets/`.</sub>
+<sub>Derived from `SKILL.md`, `scripts/{discover,generate,self_test}.py`, `blocks/*.py`, and `assets/`.</sub>

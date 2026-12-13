@@ -1,4 +1,4 @@
-"""Enforce stdlib-only imports, module boundaries, and portability in scripts/."""
+"""Enforce stdlib-only imports, module boundaries, and portability in scripts/ and blocks/."""
 from __future__ import annotations
 
 import ast
@@ -8,16 +8,27 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / 'scripts'
+BLOCKS = ROOT / 'blocks'
 
-ALLOWED_SCRIPTS = {'topology', 'check_convictions', 'check_guardrails'}
-LOCAL_EDGES = {
-    'topology': set(),
-    'check_convictions': {'topology'},
-    'check_guardrails': {'check_convictions'},
+ALLOWED_SCRIPTS = {'discover', 'generate', 'self_test'}
+ALLOWED_BLOCKS = {'core', 'loc_budget', 'ci_parity', 'secrets_hygiene', 'ci_feedback', 'maps_cellular'}
+SCRIPT_LOCAL_EDGES = {
+    'discover': {'core', 'loc_budget'},
+    'generate': {'discover'},
+    'self_test': set(),
+}
+BLOCK_LOCAL_EDGES = {
+    'core': set(),
+    'loc_budget': set(),
+    'ci_parity': {'core'},
+    'secrets_hygiene': {'core'},
+    'ci_feedback': {'core'},
+    'maps_cellular': set(),
 }
 STDLIB_ALLOWLIST = {
-    '__future__', 'argparse', 'ast', 'json', 'math', 'os',
-    'pathlib', 're', 'shutil', 'subprocess', 'sys', 'time', 'typing', 'urllib',
+    '__future__', 'argparse', 'ast', 'importlib', 'json', 'math', 'os', 'pathlib',
+    'pprint', 're', 'shutil', 'subprocess', 'sys', 'tempfile', 'time', 'tomllib',
+    'typing', 'unittest', 'urllib',
 }
 OPERATOR_PATTERNS = (
     re.compile(r'/home/[A-Za-z0-9._-]+/'),
@@ -39,22 +50,24 @@ def imported_roots(path: Path) -> set[str]:
 
 
 class TestImports(unittest.TestCase):
-    def test_expected_script_surface(self) -> None:
-        found = {p.stem for p in SCRIPTS.glob('*.py')}
-        self.assertEqual(found, ALLOWED_SCRIPTS)
+    def test_expected_surface(self) -> None:
+        self.assertEqual({p.stem for p in SCRIPTS.glob('*.py')}, ALLOWED_SCRIPTS)
+        self.assertEqual({p.stem for p in BLOCKS.glob('*.py')}, ALLOWED_BLOCKS)
 
     def test_stdlib_only_and_allowed_edges(self) -> None:
-        for mod, allowed_local in LOCAL_EDGES.items():
-            imports = imported_roots(SCRIPTS / f'{mod}.py')
-            allowed = STDLIB_ALLOWLIST | allowed_local
-            unexpected = imports - allowed
-            self.assertEqual(unexpected, set(), f'{mod}.py has disallowed imports: {sorted(unexpected)}')
+        for mod, allowed_local in SCRIPT_LOCAL_EDGES.items():
+            unexpected = imported_roots(SCRIPTS / f'{mod}.py') - (STDLIB_ALLOWLIST | allowed_local)
+            self.assertEqual(unexpected, set(), f'scripts/{mod}.py has disallowed imports: {sorted(unexpected)}')
+        for mod, allowed_local in BLOCK_LOCAL_EDGES.items():
+            unexpected = imported_roots(BLOCKS / f'{mod}.py') - (STDLIB_ALLOWLIST | allowed_local)
+            self.assertEqual(unexpected, set(), f'blocks/{mod}.py has disallowed imports: {sorted(unexpected)}')
 
-    def test_topology_never_spawns_subprocesses(self) -> None:
-        self.assertNotIn('subprocess', imported_roots(SCRIPTS / 'topology.py'))
+    def test_pure_blocks_never_spawn_subprocesses(self) -> None:
+        for name in ('loc_budget.py', 'maps_cellular.py'):
+            self.assertNotIn('subprocess', imported_roots(BLOCKS / name))
 
-    def test_no_shell_true_in_scripts(self) -> None:
-        for py_file in sorted(SCRIPTS.glob('*.py')):
+    def test_no_shell_true(self) -> None:
+        for py_file in [*sorted(SCRIPTS.glob('*.py')), *sorted(BLOCKS.glob('*.py'))]:
             tree = ast.parse(py_file.read_text(encoding='utf-8'), filename=str(py_file))
             for node in ast.walk(tree):
                 if isinstance(node, ast.Call):
@@ -63,7 +76,7 @@ class TestImports(unittest.TestCase):
                             self.fail(f'{py_file.name} invokes subprocess with shell=True')
 
     def test_no_operator_specific_paths(self) -> None:
-        targets = [*sorted(SCRIPTS.glob('*.py')), ROOT / 'SKILL.md']
+        targets = [*sorted(SCRIPTS.glob('*.py')), *sorted(BLOCKS.glob('*.py')), ROOT / 'SKILL.md']
         for path in targets:
             if not path.is_file():
                 continue

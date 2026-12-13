@@ -20,18 +20,18 @@ Each skill lives in its own folder with its own `SKILL.md`, README, and (where d
 
 ### 1. foundation (Guardrails)
 
-Source: `foundation` | Touches: `check_convictions.py`, `topology.py`, `check_guardrails.py`, `.agents/foundation.json`
+Source: `foundation` | Touches: `discover.py`, `generate.py`, `self_test.py`, `blocks/*.py`
 
-**What it does.** Audits a repo for seven engineering guardrails and wires the fixes you approve using your stack's own tools.
+**What it does.** Profiles a repo and generates one standalone, self-tested `scripts/guardrails.py` tailored to its languages, task runner, and mode (`greenfield` or `brownfield`).
 
 **Why it matters.** Coding agents make fast local edits and easily tangle a codebase. Hard file-size limits, boundary rules, and real CI checks keep projects maintainable.
 
 **How it works.**
 
-- Runs a read-only audit first without executing any code in your repo.
-- Checks runtime pinning, import boundaries, 400-line file caps, linting, secrets scanning, and CI guards.
-- Proposes fixes and writes files only after explicit user approval.
-- Re-runs the checker at the end; placeholder commands or unwired tools still fail.
+- Runs a read-only profile first (`discover.py`) without executing any code in your repo.
+- Composes only the applicable checks (`loc_budget`, `ci_parity`, `secrets_hygiene`, `ci_feedback`, optional `maps_cellular`) into one `scripts/guardrails.py`.
+- Verifies the generated script with synthetic negative tests (`self_test.py`) before committing.
+- Commented-out YAML, `if: false` steps, zero-file scans, and skipped CI runs always fail.
 
 ### 2. remember (Agent memory)
 
@@ -88,7 +88,7 @@ When to reach for each skill, and how minimal skills differ from verbose prompt 
 
 | Skill | Reach for it when | Skip it when |
 |---|---|---|
-| `foundation` | Setting up or auditing guardrails in a Python or JS/TS repo | Tiny scripts, generated code, or repos without mise |
+| `foundation` | Setting up or auditing guardrails in a Python, JS/TS, Go, or Rust repo | Tiny scratch scripts or generated-only repos |
 | `remember` | Resuming work, switching agents, chasing recurring bugs, or touching unfamiliar code | Small edits where reading the current file already tells the full story |
 | `readme` | Writing or rewriting a project README with runnable commands | Quick typo fixes or one-paragraph edits |
 | `semantic-instructions` | Creating, editing, reviewing, or simplifying `SKILL.md`, `AGENTS.md`, or prompts | Writing regular application code or end-user documentation |
@@ -143,20 +143,22 @@ done
 Audit this repo with `foundation` from the clone root. In an agent, call `/foundation`, `/readme`, or let it use `remember` and `semantic-instructions`.
 
 ```bash
-python3 foundation/scripts/check_convictions.py --root .
+python3 scripts/guardrails.py --root . --skip-runner --skip-ci
 ```
 
 ```text
-Convictions (/path/to/agent-skills)
+Guardrails (/path/to/agent-skills) [brownfield]
 ----------------------------------------------------------------
-[PASS] runtime-parity
-[PASS] hexagonal-boundaries
-[PASS] topology-budgets
-[NA  ] derived-maps
-       - Marked n/a in .agents/foundation.json.
-[PASS] static-hygiene
+[PASS] loc-budget
+       - Scanned 119 non-test source file(s); max 399/400 LoC.
+[PASS] ci-parity
+       - Verified 3 active CI command(s) across 1 workflow(s).
 [PASS] secrets-hygiene
-[PASS] tamper-resistance
+       - Active .env ignore rule, clean git index, and active secret scanner verified.
+[SKIP] runner-check
+       - Skipped via --skip-runner.
+[SKIP] ci-feedback
+       - Skipped via --skip-ci.
 ----------------------------------------------------------------
 PASS
 ```

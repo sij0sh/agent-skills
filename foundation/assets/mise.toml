@@ -12,7 +12,7 @@ lockfile = true
 run = "mise install"
 
 [tasks.arch]
-run = "python3 scripts/topology.py --root ."
+run = "python3 scripts/guardrails.py --root . --skip-runner --skip-ci"
 
 [tasks.lint]
 run = "ruff check ."
@@ -21,7 +21,7 @@ run = "ruff check ."
 run = "python3 -m unittest discover -s tests -v"
 
 [tasks."maps:write"]
-run = "python3 scripts/topology.py --root . --write"
+run = "python3 scripts/guardrails.py --root . --write-maps --skip-runner --skip-ci"
 
 [tasks.secrets]
 run = "gitleaks detect --no-banner --redact"

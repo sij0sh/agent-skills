@@ -1,21 +1,22 @@
 ---
 name: foundation
-description: Audit and wire deterministic, stateless guardrails (runtime parity, hexagonal boundaries, topology budgets, derived maps, static hygiene, secrets hygiene, tamper resistance) for greenfield or brownfield repositories.
+description: Profile a repository and generate a single, self-tested guardrails script (LoC budgets/ratchet, CI parity, secrets hygiene, optional cellular maps, and GitHub Actions feedback) for greenfield or brownfield repos.
 disable-model-invocation: true
 ---
 
 # Foundation
 
-Audit and wire deterministic, stateless guardrails for a repository.
+Profile a repository and generate one standalone, stdlib-only `scripts/guardrails.py` tailored to its languages, task runner, and mode (`greenfield` or `brownfield`).
 
 With `S` set to this skill's `scripts/` directory (Python 3.9+):
-- `python3 "$S/check_convictions.py" [--root DIR] [--json]`: read-only 7-conviction audit against `.agents/foundation.json` (`na`, `must_not_change`, `topology`).
-- `python3 "$S/topology.py" [--root DIR] [--write]`: checks topology budgets and regenerates `.agents/maps/*.map.json` for cellular layouts.
-- `python3 "$S/check_guardrails.py" [--root DIR] [--json]`: runs convictions, `mise run check`, and GitHub Actions status, failed jobs/steps, and job-log verification for pushed commits via `gh api` (needs Actions: read).
-- Starter templates live in `assets/`.
-
-When wiring approved guardrails into a repository:
-- Copy `$S/{check_guardrails,check_convictions,topology}.py` into `scripts/`.
-- Ensure `AGENTS.md` instructs agents to run `python3 scripts/check_guardrails.py --root .` prior to commit, after push, or at end of session (create `AGENTS.md` if missing, or append one line if it exists; use `assets/AGENTS.cellular.md` for cellular layouts).
+1. **Discover** (read-only): `python3 "$S/discover.py" --root . --json` emits a `foundation.plan/1` JSON plan (detected languages, runner, CI, boundaries, brownfield LoC ratchet, cellular maps).
+2. **Confirm**: Present the plan to the user and get explicit approval before writing files or executing repo commands.
+3. **Generate**: `python3 "$S/generate.py" --root . --output scripts/guardrails.py` (or `--plan <file>`) composes `CONFIG` + only the applicable blocks from `blocks/` into one standalone script.
+4. **Self-test**: `python3 "$S/self_test.py" --script scripts/guardrails.py` verifies synthetic failures (oversized file in repo's language, zero-file repo, commented-out CI/secret steps, skipped CI runs) exit non-zero. Must pass before committing.
+5. **Wire & verify**:
+   - Starter templates for greenfield repos live in `assets/`.
+   - Wire `python3 scripts/guardrails.py --root . --skip-runner --skip-ci` into the repo's check task/CI.
+   - Ensure `AGENTS.md` instructs agents to run `python3 scripts/guardrails.py --root .` before committing, after pushing, or at end of session (use `assets/AGENTS.cellular.md` for cellular layouts).
+   - Run `python3 scripts/guardrails.py --root .` to verify.
 
 Never modify repository files or execute unread repository scripts, hooks, or installers without explicit user approval.
