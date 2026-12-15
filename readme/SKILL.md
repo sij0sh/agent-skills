@@ -1,22 +1,20 @@
 ---
 name: readme
-description: Write or update a short, high-signal GitHub README.md centered on user problem, concrete value, trade-offs, obvious alternatives, a hero SVG banner, and real visual proof.
+description: Write or update a concise, scannable GitHub README.md with one linted hero SVG, clear visual or tabular proof, and verified install commands.
 disable-model-invocation: true
 ---
 
 # README
 
-Render a concise `README.md` from a temporary JSON brief: markdown for words, one linted `hero.svg` banner for the opening pitch, and real visual or terminal proof. Stateless: all temp run files delete on `verify`.
+Write a concise, scannable `README.md` directly in Markdown, with one generated `hero.svg` banner and clear proof. Set `S` to this skill's `scripts` directory (Python 3.9+, stdlib only; pass `--root DIR` when running outside the target repo):
 
-Set `S` to this skill's absolute `scripts` directory (Python 3.9+; run from project root or pass `--root DIR`):
+- `python3 "$S/readmeflow.py" hero --project NAME --tagline TEXT [--tag LABEL]`: writes and lints `docs/assets/readme/hero.svg` (and cleans up legacy v0.1 SVGs).
+- `python3 "$S/readmeflow.py" verify`: checks ASCII-only, placeholders, local links, `<picture>` image wrapping, raster size/width, `svglint` on SVGs, `## Why` before `## Quick start`, `$`-free quick-start fences, and prose word budget (`<= 450` target, `> 650` fail).
 
-- `python3 "$S/readmeflow.py" init`: extracts any existing pitch and `## Why` section from `README.md` into `prior`, writes a fresh temp `brief.json` skeleton, and prints its path and `body.md`'s path.
-- `python3 "$S/readmeflow.py" render`: validates `brief.json`, renders `hero.svg` under `assets`, and writes `body.md` (never hand-edit generated files).
-- `python3 "$S/readmeflow.py" verify`: checks positioning evidence, proof artifact, prose word budget, `svglint` on `hero.svg` (and any local SVG), links, verbatim `body.md`, and commands. Deletes the temp dir on pass.
+## Rules
 
-## Workflow Rules
-
-1. **Invest heavily in positioning.** Read `references/positioning.md` before drafting `pitch` and `positioning`. Ground problem, concrete value, deliberate trade-offs, and named alternatives in real repo files (`positioning.evidence`).
-2. **Weigh `prior` before rewording.** If `init` extracted `prior` from an existing `README.md`, treat it as slow-changing repo identity. Preserve it unless repo scope, behavior, or trade-offs genuinely changed, and record why in `positioning.prior_decision`.
-3. **Show real proof above the fold.** Follow `references/proof.md`. For UI, web, desktop, game, or TUI repos, use computer use or browser automation to capture a cropped screenshot of the "wow" moment. For CLIs or libraries, run a real command and capture verbatim output.
-4. **Stay short and deterministic.** Follow `references/template.md` and `references/style.md`. Keep prose under the word budget, tuck secondary snippets into `<details>`, link deep docs instead of writing module tours, and put any command you could not safely run in `brief.json`'s `unverified` list before the final render.
+1. **Ground every claim in current code.** Inspect entry points, manifests, default constants, and any existing `README.md` before writing. On updates, preserve strong positioning unless behavior or user feedback changed it. Never copy stale defaults or flags from older docs without checking source.
+2. **Lead `## Why` with the real thesis.** State why the approach works in 2-4 crisp bullets or short prose (foundational dependencies, core mechanism, measurable payoff). Include **Trade-offs** or **Alternatives** only when non-obvious and useful; omit them when they go without saying.
+3. **Make proof scannable to a stranger.** Put the highest-signal visual proof under the opening pitch, and put evaluation results in a compact table under `## Why`. Show only metrics that prove the core claim; drop noisy telemetry unless cost or size is the point. Use plain English labels and map any internal IDs (e.g. benchmark arm codes) explicitly. Prefer a clean side-by-side comparison screenshot over a cryptic terminal dump when contrasting structure, diffs, or outputs.
+4. **Verify install and dependencies.** Check repo visibility, runtime dependencies (state whether they install automatically), and the simplest working install path (package manager, `gh repo clone`, etc.). Test install/load in an isolated temp dir when safe; reserve `> [!WARNING]` alerts for commands you genuinely cannot verify.
+5. **Follow layout and style constraints.** Read `references/guide.md` for section order, visual capture patterns, and formatting rules. Finish only when `python3 "$S/readmeflow.py" verify` prints `PASS`.
