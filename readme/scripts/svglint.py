@@ -11,7 +11,7 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from svgtext import text_w
+from hero_svg import text_w
 
 NS = '{http://www.w3.org/2000/svg}'
 MAX_WORDS = 80

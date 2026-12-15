@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 - 2026-12-15
+
+- Stateless `init`/`render`/`verify` flow: `init` extracts prior pitch and `## Why` into temp `brief.json`, `verify` enforces positioning evidence, proof artifact, word budget, and deletes the temp dir on pass.
+- Replace v0.1 SVG diagram engine with one Qt-safe `hero.svg` (`hero_svg.py`); delete `svgkit.py`, `svgrecipes.py`, `svgtext.py`, `svgvalidate.py`, and legacy diagram references/examples.
+- Add 7-dimension README layout (`schema.py`, `mdbody.py`): hero pitch, image or terminal proof, Why with trade-offs/alternatives, Quick start, optional Reference/Troubleshooting/Status & docs.
+- Add raster proof validation (PNG/GIF/WebP/JPEG headers, width, size) and `<picture>` dark/light support; rewrite references (`positioning.md`, `proof.md`, `template.md`, `style.md`) and tests.
+- Re-render own README and remove legacy `v0.1.x` SVG assets.
+
 ## 0.1.10 - 2026-12-10
 
 - Add `references/explainer.md` as canonical prose rules (behavior-changing modules for parts, optionals only when relevant, unrun commands in `unverified`). `SKILL.md` points to it; `template.md`/`style.md`/`examples.md` kept as layout/voice details.

@@ -1,151 +1,179 @@
 import json
 import re
+import struct
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'scripts'))
 import mdbody  # noqa: E402
-import svgvalidate  # noqa: E402
-from svglint import fatal, lint_svg  # noqa: E402
+import schema  # noqa: E402
 
-FIX = Path(__file__).resolve().parent / 'fixtures'
-
-
-def spec():
-    return json.loads((FIX / 'explainer.json').read_text())
+FIX = Path(__file__).resolve().parent / 'fixtures' / 'brief.json'
 
 
-def brief(**extra):
-    b = {'target': 'README.md', 'assets': 'docs/assets/readme', 'explainer': spec(),
-         'install': {'command': 'ln -s "$PWD" ~/.agents/skills/readme', 'prereq': 'Python 3.9+',
-                     'note': 'Symlink the skill.'},
-         'first_use': {'command': 'python3 readmeflow.py init', 'expected': 'brief:'},
-         'removal': {'command': 'rm ~/.agents/skills/readme'}, 'unverified': []}
-    b.update(extra)
-    return b
+def load_brief(**overrides):
+    data = json.loads(FIX.read_text(encoding='utf-8'))
+    data.update(overrides)
+    return data
+
+
+def make_png(w, h, pad=0):
+    return b'\x89PNG\r\n\x1a\n' + struct.pack('>I', 13) + b'IHDR' + struct.pack('>II', w, h) + b'\x00' * pad
+
+
+def make_gif(w, h):
+    return b'GIF89a' + struct.pack('<HH', w, h) + b'\x00' * 4
+
+
+def make_webp(w, h):
+    return b'RIFF\x16\x00\x00\x00WEBPVP8X' + b'\x00' * 8 + (w - 1).to_bytes(3, 'little') + (h - 1).to_bytes(3, 'little')
+
+
+def make_jpeg(w, h):
+    return b'\xff\xd8\xff\xc0\x00\x0b\x08' + struct.pack('>HH', h, w) + b'\x00\x00'
 
 
 class MdbodyTest(unittest.TestCase):
     def test_fixture_valid(self):
-        self.assertEqual(svgvalidate.validate_brief(brief()), [])
+        self.assertEqual(schema.validate_brief(load_brief()), [])
 
-    def test_validate_reports_caps_and_ascii(self):
-        ex = spec()
-        ex['terms'] = ex['terms'][:1]
-        ex['lead'][0] = 'café'
-        errors = '\n'.join(svgvalidate.validate(ex))
-        self.assertIn('terms needs 2-8', errors)
+    def test_validate_caps_ascii_and_positioning(self):
+        b = load_brief()
+        b['pitch'] = 'café'
+        b['prior'] = {'pitch': 'old', 'why': 'old why'}
+        b['positioning']['prior_decision'] = ''
+        b['positioning']['trade_offs'] = []
+        b['positioning']['alternatives'] = []
+        b['badges'] = [{'label': f'b{i}', 'img': 'https://example.com/b.svg'} for i in range(5)]
+        b['start']['install'] = {'command': 'x', 'na': 'y', 'lang': 'bash', 'note': ''}
+        errors = '\n'.join(schema.validate_brief(b))
         self.assertIn('non-ASCII', errors)
+        self.assertIn('positioning.prior_decision is empty', errors)
+        self.assertIn('positioning.trade_offs needs 1-3', errors)
+        self.assertIn('positioning.alternatives needs 1-3', errors)
+        self.assertIn('brief.badges needs 0-4', errors)
+        self.assertIn('start.install needs exactly one', errors)
 
-    def test_prose_is_markdown_not_svg(self):
-        b = brief()
+    def test_raster_info_and_proof_validation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'SKILL.md').write_text('x', encoding='utf-8')
+            (root / 'scripts').mkdir()
+            (root / 'scripts' / 'readmeflow.py').write_text('x', encoding='utf-8')
+            assets = root / 'docs' / 'assets' / 'readme'
+            assets.mkdir(parents=True)
+
+            samples = {
+                'ok.png': (make_png(1200, 720), ('png', 1200, 720)),
+                'ok.gif': (make_gif(640, 360), ('gif', 640, 360)),
+                'ok.webp': (make_webp(800, 500), ('webp', 800, 500)),
+                'ok.jpg': (make_jpeg(900, 600), ('jpeg', 900, 600)),
+            }
+            for fname, (raw, expected) in samples.items():
+                p = assets / fname
+                p.write_bytes(raw)
+                self.assertEqual(schema.raster_info(p), expected)
+                b = load_brief(proof={'kind': 'image', 'file': f'docs/assets/readme/{fname}', 'alt': 'Live run'})
+                self.assertEqual(schema.validate_brief(b, root), [], fname)
+
+            (assets / 'narrow.png').write_bytes(make_png(320, 200))
+            (assets / 'huge.png').write_bytes(make_png(800, 600, pad=510_000))
+            (assets / 'corrupt.png').write_bytes(b'not an image')
+
+            bad_cases = [
+                ('docs/assets/readme/missing.png', 'image not found'),
+                ('docs/assets/readme/narrow.png', 'width 320px < 400px'),
+                ('docs/assets/readme/huge.png', 'bytes > 500000'),
+                ('docs/assets/readme/corrupt.png', 'corrupt raster image'),
+            ]
+            for rel, needle in bad_cases:
+                with self.subTest(needle):
+                    b = load_brief(proof={'kind': 'image', 'file': rel, 'alt': 'Shot'})
+                    self.assertIn(needle, '\n'.join(schema.validate_brief(b, root)))
+
+    def test_seven_dimensions_layout(self):
+        b = load_brief()
         body = mdbody.body(b)
-        files = mdbody.svgs(b)
-        self.assertEqual(sorted(files), ['flow', 'hero'])
-        ex = b['explainer']
-        for text in [ex['lead'][0], ex['terms'][0]['a'], ex['parts']['items'][0]['what'],
-                     ex['how']['steps'][0]['body']]:
-            self.assertIn(text, body)
-            self.assertFalse(any(text in svg for svg in files.values()), text)
-        self.assertIn('| ', body)  # reference tables are GFM tables
-        self.assertIn('### 1. ', body)
-        self.assertIn(f'Source: `{ex["parts"]["items"][0]["file"]}`', body)
+        self.assertTrue(body.startswith('<picture><img src="docs/assets/readme/hero.svg" alt="readme" width="100%"></picture>'))
+        self.assertIn('[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue)](https://www.python.org/)', body)
+        self.assertIn(b['pitch'], body)
+        self.assertIn('$ python3 scripts/readmeflow.py verify\n\nPASS: README.md', body)
+        self.assertLess(body.index('$ python3 scripts/readmeflow.py verify'), body.index('## Why readme'))
+        self.assertIn('**Trade-offs**', body)
+        self.assertIn('**Alternatives**', body)
+        self.assertIn('- **Sphinx / MkDocs** - Choose when you need multi-page API documentation', body)
+        self.assertIn('**Requires:** Python 3.9+ (standard library only)', body)
+        self.assertIn('### Install', body)
+        self.assertIn('### First run', body)
+        self.assertIn('<summary>Uninstall</summary>', body)
+        self.assertIn('## Reference', body)
+        self.assertIn('### Commands', body)
+        self.assertIn('<summary>Run against another directory</summary>', body)
+        self.assertIn('## Troubleshooting', body)
+        self.assertIn('- **verify fails with non-ASCII:**', body)
+        self.assertIn('## Status & docs', body)
+        self.assertIn('<sub>Derived from SKILL.md and scripts/.</sub>', body)
 
-    def test_images_are_unlinked_pictures(self):
-        body = mdbody.body(brief(chrome={'dividers': True}))
-        self.assertNotIn('<a>', body)
-        imgs = re.findall(r'<img [^>]+>', body)
-        self.assertTrue(imgs)
-        for line in body.splitlines():
-            if '<img' in line:
-                self.assertTrue(line.startswith('<picture><img ') and line.endswith('</picture>'), line)
+    def test_image_proof_light_and_dark_picture(self):
+        single = load_brief(proof={
+            'kind': 'image',
+            'file': 'docs/assets/readme/proof.png',
+            'alt': 'Live output',
+            'caption': 'Captured via Playwright.',
+        })
+        body_single = mdbody.body(single)
+        self.assertIn('<picture><img src="docs/assets/readme/proof.png" alt="Live output" width="100%"></picture>', body_single)
+        self.assertIn('*Captured via Playwright.*', body_single)
 
-    def test_alerts(self):
-        body = mdbody.body(brief(unverified=['install']))
-        self.assertIn('> [!TIP]\n> **The key idea:**', body)
-        self.assertIn('> [!NOTE]', body)
-        self.assertIn('> [!WARNING]', body)
-        self.assertIn('**Requires:** Python 3.9+', body)
-        self.assertNotIn('[!WARNING]', mdbody.body(brief()))
+        paired = load_brief(proof={
+            'kind': 'image',
+            'file': 'docs/assets/readme/proof.png',
+            'dark_file': 'docs/assets/readme/proof-dark.png',
+            'alt': 'Theme-aware capture',
+        })
+        body_paired = mdbody.body(paired)
+        self.assertIn('<source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/proof-dark.png">', body_paired)
+        self.assertIn('<img src="docs/assets/readme/proof.png" alt="Theme-aware capture" width="100%">', body_paired)
 
-    def test_getting_started_fences_and_na(self):
-        b = brief(removal={'command': '', 'na': 'Hosted.'})
+    def test_unverified_alerts(self):
+        b = load_brief(unverified=['proof', 'install', 'removal'])
         body = mdbody.body(b)
-        gs = body[body.index('## Getting started'):]
-        self.assertIn('### 1. Install', gs)
-        self.assertIn('### 2. First run', gs)
-        self.assertNotIn('Uninstall', gs)
-        self.assertIn('```bash\nln -s "$PWD" ~/.agents/skills/readme\n```', gs)
-        self.assertIn('```text\nbrief:\n```', gs)
+        self.assertIn('Untested: this output was not captured from a live run', body)
+        self.assertEqual(body.count('> [!WARNING]'), 3)
+        self.assertNotIn('[!WARNING]', mdbody.body(load_brief(unverified=[])))
+
+    def test_optional_sections_omitted(self):
+        b = load_brief(
+            badges=[],
+            proof=None,
+            reference=None,
+            more=None,
+            troubleshooting=None,
+            status='',
+            links=None,
+            footer='',
+        )
+        b['start']['prereq'] = ''
+        b['start']['install'] = {'command': '', 'na': 'No install needed.', 'lang': 'bash', 'note': ''}
+        b['start']['removal'] = {'command': '', 'na': 'Stateless.', 'lang': 'bash', 'note': ''}
+        self.assertEqual(schema.validate_brief(b), [])
+        body = mdbody.body(b)
+        self.assertEqual(re.findall(r'^## (.+)$', body, re.M), ['Why readme', 'Quick start'])
+        self.assertNotIn('### Install', body)
+        self.assertNotIn('Uninstall', body)
+        self.assertNotIn('<sub>', body)
 
     def test_fence_avoids_backticks(self):
         self.assertTrue(mdbody.fence('a ``` b', 'md').startswith('````md'))
 
-    def test_nav_and_optional_sections(self):
-        b = brief()
-        for k in ('how', 'terms', 'output', 'reference', 'principles'):
-            b['explainer'][k] = None
-        self.assertEqual(svgvalidate.validate_brief(b), [])
-        body = mdbody.body(b)
-        self.assertEqual(re.findall(r'^## (.+)$', body, re.M), ['The parts', 'Getting started'])
-        self.assertIn('[The parts](#the-parts) - [Getting started](#getting-started)', body)
-        self.assertEqual(sorted(mdbody.svgs(b)), ['hero'])
-
-    def test_visuals_land_in_their_slots(self):
-        vis = json.loads((FIX / 'visuals.json').read_text())
-        b = brief(visuals=vis)
-        self.assertEqual(svgvalidate.validate_brief(b), [])
-        body = mdbody.body(b)
-
-        def at(name):
-            return body.index(f'docs/assets/readme/{name}.svg')
-        self.assertLess(body.index('## How it works'), at('pipeline'))
-        self.assertLess(at('pipeline'), body.index('1. **inspect**'))
-        self.assertLess(body.index('## The parts'), at('architecture'))
-        self.assertLess(at('architecture'), body.index('### 1. '))
-        self.assertLess(body.index('### 1. '), at('cycle'))
-        self.assertLess(at('cycle'), body.index('**What it does.**'))
-        self.assertLess(body.index('## Design principles'), at('before-after'))
-        files = mdbody.svgs(b)
-        for v in vis:
-            self.assertIn(v['name'], files)
-            self.assertEqual(fatal(lint_svg(files[v['name']], v['name'])), [])
-
-    def test_file_visual_not_generated(self):
-        vis = [{'name': 'custom', 'after': 'how', 'kind': 'file', 'alt': 'Custom diagram'}]
-        b = brief(visuals=vis)
-        self.assertEqual(svgvalidate.validate_brief(b), [])
-        self.assertNotIn('custom', mdbody.svgs(b))
-        self.assertIn('docs/assets/readme/custom.svg', mdbody.body(b))
-
-    def test_visual_validation(self):
-        bad = [
-            ({'name': 'hero', 'after': 'how', 'kind': 'flow', 'alt': 'x', 'spec': {'steps': ['a', 'b']}}, 'name'),
-            ({'name': 'part-1', 'after': 'how', 'kind': 'file', 'alt': 'x'}, 'old card name'),
-            ({'name': 'x', 'after': 'nowhere', 'kind': 'file', 'alt': 'x'}, 'after must be'),
-            ({'name': 'x', 'after': 'how', 'kind': 'pie', 'alt': 'x'}, 'kind must be'),
-            ({'name': 'x', 'after': 'how', 'kind': 'bars', 'alt': 'x',
-              'spec': {'items': [{'label': 'a', 'value': 1}, {'label': 'b', 'value': 2}]}}, 'source is empty'),
-            ({'name': 'x', 'after': 'how', 'kind': 'graph', 'alt': 'x',
-              'spec': {'columns': [[{'id': 'a', 'label': 'A'}], [{'id': 'b', 'label': 'B'}]],
-                       'edges': [['b', 'a']]}}, 'left column to right'),
-            ({'name': 'x', 'after': 'how', 'kind': 'flow', 'alt': 'x', 'spec': {'steps': ['a']}}, 'needs 2-6'),
-        ]
-        for v, needle in bad:
-            with self.subTest(needle):
-                self.assertIn(needle, '\n'.join(svgvalidate.validate_brief(brief(visuals=[v]))))
-        ex = spec()
-        ex['output'] = None
-        b = brief(visuals=[{'name': 'x', 'after': 'output', 'kind': 'file', 'alt': 'x'}])
-        b['explainer'] = ex
-        self.assertIn('after must be', '\n'.join(svgvalidate.validate_brief(b)))
-
-    def test_tone_lists_agree(self):
-        import svgkit
-        import svgrecipes
-        self.assertEqual(svgvalidate.TONES, svgkit.TONES)
-        self.assertEqual(set(svgvalidate.KINDS), set(svgrecipes.RECIPES))
+    def test_only_hero_svg_is_generated(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            files = mdbody.expected(root, load_brief())
+            svgs = [p.name for p in files if p.suffix == '.svg']
+            self.assertEqual(svgs, ['hero.svg'])
 
 
 if __name__ == '__main__':

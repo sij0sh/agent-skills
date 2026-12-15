@@ -1,32 +1,34 @@
-"""Brief -> README body (markdown) + the SVGs it references.
+"""Brief -> 7-dimension README body (markdown) + opening hero.svg.
 
-Hybrid rule: anything a reader might copy or Ctrl+F is markdown (lead, steps,
-terms, parts, tables, principles, commands). SVG is only chrome (hero, divider)
-and pictures (the how-it-works flow, `visuals[]` recipes, agent-authored files).
-
-Images are emitted as <picture><img></picture>: GitHub leaves those unlinked,
-while a bare <img> or an href-less <a><img></a> gets wrapped in a link to the
-raw file (checked against the GitHub /markdown API).
+Images render inside <picture> so GitHub leaves them unlinked and supports
+native dark/light switching via <source media="(prefers-color-scheme: dark)">.
 """
 import os
-import re
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-import svgrecipes
-from svgvalidate import (  # noqa: F401
-    DEFAULT_ASSETS, GENERATED_MARK, LEGACY, body_path, brief_path, run_dir, validate, validate_brief,
+import hero_svg
+from schema import (  # noqa: F401
+    DEFAULT_ASSETS, GENERATED_MARK, LEGACY, body_path, brief_path, filled, run_dir, validate_brief,
 )
 
 Q = {'"': '&quot;'}
 
 
-def img_tag(src, alt):
-    return f'<picture><img src="{escape(src, Q)}" alt="{escape(alt, Q)}" width="100%"></picture>'
+def _rel(target_dir, path_str):
+    return Path(os.path.relpath(Path(path_str), target_dir or Path('.'))).as_posix()
 
 
-def slug(heading):
-    return re.sub(r'[^a-z0-9 -]', '', heading.lower()).strip().replace(' ', '-')
+def img_tag(src, alt, dark_src=''):
+    esc_alt = escape(alt, Q)
+    if dark_src:
+        return (
+            '<picture>\n'
+            f'  <source media="(prefers-color-scheme: dark)" srcset="{escape(dark_src, Q)}">\n'
+            f'  <img src="{escape(src, Q)}" alt="{esc_alt}" width="100%">\n'
+            '</picture>'
+        )
+    return f'<picture><img src="{escape(src, Q)}" alt="{esc_alt}" width="100%"></picture>'
 
 
 def fence(code, lang):
@@ -36,178 +38,159 @@ def fence(code, lang):
     return f'{ticks}{lang}\n{code.rstrip()}\n{ticks}'
 
 
-def alert(kind, text):
-    return f'> [!{kind}]\n> {text}'
+def untested_alert(msg='Untested: this command was not run while writing this README.'):
+    return f'> [!WARNING]\n> {msg}'
 
 
-def md_table(t, title_level=None):
+def is_unverified(brief, key, cmd=''):
+    marks = {str(u).strip() for u in brief.get('unverified') or []}
+    return key in marks or (cmd.strip() != '' and cmd.strip() in marks)
+
+
+def md_table(t, titled=False):
     def cell(s):
         return s.replace('|', '\\|')
     lines = []
-    if t.get('title') and title_level:
-        lines += [f'{"#" * title_level} {t["title"]}', '']
+    if titled and filled(t.get('title')):
+        lines += [f'### {t["title"]}', '']
     lines.append('| ' + ' | '.join(cell(c) for c in t['columns']) + ' |')
     lines.append('|' + '---|' * len(t['columns']))
     lines += ['| ' + ' | '.join(cell(c) for c in r) + ' |' for r in t['rows']]
-    if t.get('note'):
+    if filled(t.get('note')):
         lines += ['', t['note']]
     return '\n'.join(lines)
+
+
+def details_block(summary, inner_md):
+    return f'<details>\n<summary>{summary}</summary>\n\n{inner_md.strip()}\n\n</details>'
 
 
 def assets_dir(brief):
     return brief.get('assets') or DEFAULT_ASSETS
 
 
-def untested(brief, key, cmd):
-    marks = {str(u).strip() for u in brief.get('unverified') or []}
-    return key in marks or cmd.strip() in marks
-
-
-# --- sections -----------------------------------------------------------------
-# Each section, in output order: heading (## or None), intro, img (built-in svg
-# name, alt), head, the slot's visuals, md.
-
-def sections(ex):
-    out = [{'slot': 'hero', 'heading': None, 'img': ('hero', ex['title']),
-            'head': '\n\n'.join(ex['lead']), 'md': ''}]
-
-    if ex.get('how') is not None:
-        how, steps = ex['how'], ex['how']['steps']
-        md = ['\n'.join(f'{i}. **{s["name"]}** - {s["body"]}' for i, s in enumerate(steps, 1))]
-        if how.get('key_idea'):
-            md.append(alert('TIP', how['key_idea']))
-        out.append({'slot': 'how', 'heading': 'How it works', 'intro': how.get('intro'),
-                    'img': ('flow', 'Pipeline: ' + ' -> '.join(s['name'] for s in steps)),
-                    'md': '\n\n'.join(md)})
-
-    if ex.get('terms') is not None:
-        out.append({'slot': 'terms', 'heading': 'Key terms',
-                    'md': '\n'.join(f'- **{t["q"]}**: {t["a"]}' for t in ex['terms'])})
-
-    parts = ex['parts']
-    out.append({'slot': 'parts', 'heading': 'The parts', 'intro': parts.get('intro'), 'md': ''})
-    for i, p in enumerate(parts['items'], 1):
-        badge = (p.get('badge') or '').strip()
-        meta = f'Source: `{p["file"]}`'
-        if p.get('tools'):
-            meta += ' | Touches: ' + ', '.join(f'`{t}`' for t in p['tools'])
-        head = [f'### {i}. {p["name"]}' + (f' ({badge})' if badge else ''), '', meta]
-        md = [f'**What it does.** {p["what"]}', '', f'**Why it matters.** {p["why"]}', '',
-              '**How it works.**', ''] + [f'- {h}' for h in p['how']]
-        out.append({'slot': f'part-{i}', 'heading': None, 'head': '\n'.join(head), 'md': '\n'.join(md)})
-
-    if ex.get('output'):
-        o = ex['output']
-        out.append({'slot': 'output', 'heading': o.get('heading') or 'What you get',
-                    'intro': o.get('intro'), 'md': md_table(o, 3 if o.get('title') else None)})
-
-    if ex.get('reference'):
-        ref = ex['reference']
-        out.append({'slot': 'reference', 'heading': 'Quick reference', 'intro': ref.get('intro'),
-                    'md': '\n\n'.join(md_table(t, 3) for t in ref['tables'])})
-
-    if ex.get('principles'):
-        pr = ex['principles']
-        md = ['\n'.join(f'- **{r["name"]}** (`{r["tag"]}`): {r["body"]}' for r in pr['items'])]
-        if pr.get('closing'):
-            md.append(alert('NOTE', pr['closing']))
-        out.append({'slot': 'principles', 'heading': 'Design principles', 'intro': pr.get('intro'),
-                    'md': '\n\n'.join(md)})
+def _proof_md(brief, target_dir):
+    proof = brief.get('proof')
+    if not proof:
+        return []
+    out = []
+    if proof['kind'] == 'image':
+        src = _rel(target_dir, proof['file'])
+        dark = _rel(target_dir, proof['dark_file']) if filled(proof.get('dark_file')) else ''
+        out.append(img_tag(src, proof['alt'], dark))
+    else:
+        if is_unverified(brief, 'proof', proof['command']):
+            out.append(untested_alert('Untested: this output was not captured from a live run while writing this README.'))
+        block = f'$ {proof["command"].strip()}\n\n{proof["output"].rstrip()}'
+        out.append(fence(block, 'text'))
+    if filled(proof.get('caption')):
+        out.append(f'*{proof["caption"].strip()}*')
     return out
 
 
-START = (('install', 'Install'), ('first_use', 'First run'), ('removal', 'Uninstall'))
+def _start_md(brief):
+    start = brief['start']
+    out = ['## Quick start']
+    if filled(start.get('prereq')):
+        out.append(f'**Requires:** {start["prereq"].strip()}')
+
+    inst = start['install']
+    if not filled(inst.get('na')):
+        out.append('### Install')
+        if filled(inst.get('note')):
+            out.append(inst['note'].strip())
+        if is_unverified(brief, 'install', inst['command']):
+            out.append(untested_alert())
+        out.append(fence(inst['command'], inst.get('lang') or 'bash'))
+
+    fu = start['first_use']
+    out.append('### First run')
+    if filled(fu.get('note')):
+        out.append(fu['note'].strip())
+    if is_unverified(brief, 'first_use', fu['command']):
+        out.append(untested_alert())
+    out.append(fence(fu['command'], fu.get('lang') or 'bash'))
+    out.append(fence(fu['expected'], 'text'))
+
+    rem = start['removal']
+    if not filled(rem.get('na')):
+        inner = []
+        if filled(rem.get('note')):
+            inner.append(rem['note'].strip())
+        if is_unverified(brief, 'removal', rem['command']):
+            inner.append(untested_alert())
+        inner.append(fence(rem['command'], rem.get('lang') or 'bash'))
+        out.append(details_block('Uninstall', '\n\n'.join(inner)))
+    return out
 
 
-def start_md(brief):
-    """`## Getting started` body: numbered ### steps, prereq, untested alert, copyable fences."""
-    out, n = [], 0
-    for key, title in START:
-        f = brief.get(key) or {}
-        cmd = f.get('command') or ''
-        if f.get('na') or not cmd.strip():
-            continue
-        n += 1
-        out += [f'### {n}. {title}', '']
-        if f.get('prereq'):
-            out += [f'**Requires:** {f["prereq"]}', '']
-        if f.get('note'):
-            out += [f['note'], '']
-        if untested(brief, key, cmd):
-            out += [alert('WARNING', 'Untested: this command was not run while writing this README.'), '']
-        out += [fence(cmd, f.get('lang') or 'bash'), '']
-        if key == 'first_use' and (f.get('expected') or '').strip():
-            out += [fence(f['expected'], 'text'), '']
-    return '\n'.join(out).rstrip()
-
-
-# --- body + files ---------------------------------------------------------------
-
-def body(brief, secs=None):
-    secs = sections(brief['explainer']) if secs is None else secs
+def body(brief):
     target_dir = Path(brief.get('target') or 'README.md').parent
-    rel = Path(os.path.relpath(Path(assets_dir(brief)), target_dir or Path('.'))).as_posix()
-    by_slot = {}
-    for v in brief.get('visuals') or []:
-        by_slot.setdefault(v['after'], []).append(img_tag(f'{rel}/{v["name"]}.svg', v['alt']))
-    dividers = bool((brief.get('chrome') or {}).get('dividers'))
-    heads = [s['heading'] for s in secs if s['heading']] + ['Getting started']
-    nav = ' - '.join(f'[{h}](#{slug(h)})' for h in heads)
+    rel_assets = _rel(target_dir, assets_dir(brief))
+    out = [img_tag(f'{rel_assets}/hero.svg', brief['project'])]
 
-    out = []
+    badges = brief.get('badges') or []
+    if badges:
+        parts = []
+        for b in badges:
+            img = f'![{b["label"]}]({b["img"]})'
+            parts.append(f'[{img}]({b["href"]})' if filled(b.get('href')) else img)
+        out.append(' '.join(parts))
 
-    def heading(text):
-        if dividers:
-            out.extend([f'<picture><img src="{rel}/divider.svg" alt="" width="100%"></picture>', ''])
-        out.extend([f'## {text}', ''])
+    out.append(brief['pitch'].strip())
+    out.extend(_proof_md(brief, target_dir))
 
-    for s in secs:
-        if s['heading']:
-            heading(s['heading'])
-        if s.get('intro'):
-            out += [s['intro'], '']
-        if s.get('img'):
-            out += [img_tag(f'{rel}/{s["img"][0]}.svg', s['img'][1]), '']
-        if s.get('head'):
-            out += [s['head'], '']
-        for tag in by_slot.get(s['slot'], []):
-            out += [tag, '']
-        if s['md']:
-            out += [s['md'], '']
-        if s['slot'] == 'hero':
-            out += ['<p align="center">', '', nav, '', '</p>', '']
-    heading('Getting started')
-    for tag in by_slot.get('start', []):
-        out += [tag, '']
-    out += [start_md(brief)]
-    return '\n'.join(out).rstrip() + '\n'
+    # Why <project> (problem + value, trade-offs, alternatives)
+    pos = brief['positioning']
+    out.append(f'## Why {brief["project"]}')
+    out.append(f'{pos["problem"].strip()} {pos["value"].strip()}')
+    out.append('**Trade-offs**\n\n' + '\n'.join(f'- {t.strip()}' for t in pos['trade_offs']))
+    out.append('**Alternatives**\n\n' + '\n'.join(
+        f'- **{a["name"].strip()}** - {a["choose_if"].strip()}' for a in pos['alternatives']
+    ))
 
+    # Quick start
+    out.extend(_start_md(brief))
 
-def svgs(brief):
-    """name -> svg text for every file render owns (chrome + recipe visuals)."""
-    ex = brief['explainer']
-    files = {'hero': svgrecipes.hero(ex)}
-    if ex.get('how') is not None:
-        steps = [s['name'] for s in ex['how']['steps']]
-        files['flow'] = svgrecipes.flow({'steps': steps}, 'Pipeline: ' + ' -> '.join(steps))
-    if (brief.get('chrome') or {}).get('dividers'):
-        files['divider'] = svgrecipes.divider()
-    for v in brief.get('visuals') or []:
-        if v['kind'] != 'file':
-            files[v['name']] = svgrecipes.RECIPES[v['kind']](v['spec'], v['alt'])
-    return {k: f'{GENERATED_MARK}\n{v}' for k, v in files.items()}
+    # Reference + collapsible secondary setup
+    refs = brief.get('reference') or []
+    more = brief.get('more') or []
+    if refs or more:
+        out.append('## Reference')
+        titled = len(refs) > 1 or any(filled(t.get('title')) for t in refs)
+        for t in refs:
+            out.append(md_table(t, titled=titled))
+        for m in more:
+            out.append(details_block(m['summary'].strip(), m['markdown']))
+
+    # Troubleshooting
+    tr = brief.get('troubleshooting') or []
+    if tr:
+        out.append('## Troubleshooting')
+        out.append('\n'.join(f'- **{item["symptom"].strip()}:** {item["fix"].strip()}' for item in tr))
+
+    # Status & docs
+    links = brief.get('links') or []
+    if filled(brief.get('status')) or links:
+        out.append('## Status & docs')
+        if filled(brief.get('status')):
+            out.append(brief['status'].strip())
+        if links:
+            out.append('\n'.join(f'- [{lk["label"].strip()}]({lk["path"].strip()})' for lk in links))
+
+    if filled(brief.get('footer')):
+        out.append(f'<sub>{brief["footer"].strip()}</sub>')
+    return '\n\n'.join(out).rstrip() + '\n'
 
 
 def expected(root, brief):
-    """Map of path -> content that `render` writes."""
     out_dir = root / assets_dir(brief)
-    files = {out_dir / f'{k}.svg': v for k, v in svgs(brief).items()}
-    files[body_path(root)] = body(brief)
-    return files
+    svg = f'{GENERATED_MARK}\n{hero_svg.hero(brief["project"], brief.get("tag", ""), brief.get("tagline", ""))}'
+    return {out_dir / 'hero.svg': svg, body_path(root): body(brief)}
 
 
 def render(root, brief):
-    errors = validate_brief(brief)
+    errors = validate_brief(brief, root)
     if errors:
         raise ValueError('\n  - '.join(['brief invalid:'] + errors))
     files = expected(root, brief)

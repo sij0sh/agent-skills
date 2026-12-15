@@ -1,35 +1,29 @@
-import json
-import re
 import sys
 import unittest
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SKILL / 'scripts'))
-import svgkit  # noqa: E402
-import svgrecipes  # noqa: E402
+import hero_svg  # noqa: E402
 from svglint import fatal, lint_svg  # noqa: E402
 
-FIX = Path(__file__).resolve().parent / 'fixtures'
-EXAMPLES = SKILL / 'references' / 'examples'
 
-
-def good(body='<rect x="0" y="0" width="10" height="10" class="card"/>', extra=''):
-    ctx = svgkit.Ctx()
-    ctx.add(body)
-    return svgkit.svg_doc('T', 'D', 100, 20, ctx).replace('</style>', extra + '</style>')
-
-
-def all_recipes():
-    ex = json.loads((FIX / 'explainer.json').read_text())
-    out = {'hero': svgrecipes.hero(ex), 'divider': svgrecipes.divider()}
-    for v in json.loads((FIX / 'visuals.json').read_text()):
-        out[v['name']] = svgrecipes.RECIPES[v['kind']](v['spec'], v['alt'])
-    return out
+def good(body='<rect x="0" y="0" width="10" height="10" class="card"/>', extra_css=''):
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 20" width="100%" '
+        'role="img" aria-labelledby="t d">\n'
+        '<title id="t">T</title>\n<desc id="d">D</desc>\n'
+        '<style>\n'
+        '.card{fill:#ffffff}\n'
+        f'{extra_css}\n'
+        '@media (prefers-color-scheme: dark){.card{fill:#161b22}}\n'
+        '</style>\n'
+        f'{body}\n</svg>\n'
+    )
 
 
 class SvglintTest(unittest.TestCase):
-    def test_kit_doc_is_clean(self):
+    def test_minimal_doc_is_clean(self):
         self.assertEqual(lint_svg(good()), [])
 
     def test_rules_trigger(self):
@@ -40,13 +34,13 @@ class SvglintTest(unittest.TestCase):
             'width="100%"': g.replace('width="100%"', 'width="880"', 1),
             'role="img"': g.replace('role="img"', ''),
             'missing <title>': g.replace('<title id="t">T</title>', ''),
-            'var()': g.replace('</style>', '.x{fill:var(--a)}</style>'),
+            'var()': good(extra_css='.x{fill:var(--a)}'),
             '<clipPath> must sit inside <defs>': g.replace('</svg>', '<clipPath id="c"><rect/></clipPath></svg>'),
             '<script> not allowed': g.replace('</svg>', '<script>x</script></svg>'),
             '<foreignObject> not allowed': g.replace('</svg>', '<foreignObject/></svg>'),
             'event attribute': g.replace('class="card"', 'class="card" onclick="x"'),
             'external reference': g.replace('</svg>', '<use href="https://e.com/a.svg#x"/></svg>'),
-            'reduced-motion': g.replace('@media (prefers-reduced-motion', '@media (x'),
+            'reduced-motion': good(extra_css='@keyframes k{from{opacity:0}to{opacity:1}}'),
             'prefers-color-scheme': g.replace('prefers-color-scheme: dark', 'x'),
             'words of <text>': g.replace('</svg>', '<text>' + 'word ' * 90 + '</text></svg>'),
             'bytes': g.replace('</svg>', '<!--' + 'x' * 41000 + '--></svg>'),
@@ -61,39 +55,22 @@ class SvglintTest(unittest.TestCase):
         self.assertTrue(any(p.startswith('warning:') and 'overflow' in p for p in problems))
         self.assertEqual(fatal(problems), [])
 
-    def test_recipes_are_clean(self):
-        for name, svg in all_recipes().items():
+    def test_hero_variants_lint_clean_and_qt_safe(self):
+        variants = [
+            ('full', hero_svg.hero('envguard', 'CLI Tool', 'Validate .env files in CI before your app boots.')),
+            ('no_tag', hero_svg.hero('envguard', '', 'Validate .env files in CI.')),
+            ('title_only', hero_svg.hero('envguard')),
+            ('wrapped', hero_svg.hero('A long project title that wraps onto a second line cleanly', 'Tool', 'Short tagline.')),
+        ]
+        for name, svg in variants:
             with self.subTest(name):
                 self.assertEqual(lint_svg(svg, name), [])
-
-    def test_qt_safe_dark_overrides_colors_only(self):
-        # Dark @media repeats only color declarations: a repeated font-family would
-        # override .mono in dark mode; var() would paint black in Qt SVG.
-        for name, svg in all_recipes().items():
-            dark = svg.split('@media (prefers-color-scheme: dark){', 1)[1].split('\n}', 1)[0]
-            with self.subTest(name):
-                self.assertNotIn('font-family', dark)
                 self.assertNotIn('var(', svg)
-                self.assertIn(svgkit.LIGHT['surface'], svg)
-                self.assertIn(svgkit.DARK['surface'], dark)
-
-    def test_static_render_shows_final_state(self):
-        # Bars must not hold at scaleX(0) when animation never runs (Qt, thumbnails).
-        css = svgkit.stylesheet()
-        self.assertNotRegex(css, r'animation:grow[^;}]*\bboth\b')
-
-    def test_examples_lint_clean(self):
-        files = sorted(EXAMPLES.glob('*.svg'))
-        self.assertGreaterEqual(len(files), 5)
-        for path in files:
-            with self.subTest(path.name):
-                self.assertEqual(fatal(lint_svg(path)), [])
-
-    def test_hero_has_no_lead(self):
-        ex = json.loads((FIX / 'explainer.json').read_text())
-        svg = svgrecipes.hero(ex)
-        self.assertIn(ex['tagline'], svg)
-        self.assertNotIn(re.sub(r'[*`]', '', ex['lead'][1])[:30], svg)
+                self.assertIn('<defs><clipPath', svg)
+                dark = svg.split('@media (prefers-color-scheme: dark){', 1)[1].split('\n}', 1)[0]
+                self.assertNotIn('font-family', dark)
+                self.assertIn(hero_svg.LIGHT['surface'], svg)
+                self.assertIn(hero_svg.DARK['surface'], dark)
 
 
 if __name__ == '__main__':
