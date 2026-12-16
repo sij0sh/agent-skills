@@ -1,0 +1,119 @@
+{
+  "schema": "inspector.map/1",
+  "title": "Inspector: Simple terms Maps and Commit Receipts",
+  "summary": "This skill turns a software repository into one offline report a non-technical builder can read. It maps the current system by human capability, blast radius, and test safety net, then keeps an append-only build log that explains each commit in simple terms. Deterministic scripts measure structure and raise warning flags; the agent only writes capped, jargon-free explanations.",
+  "capabilities": [
+    {
+      "id": "entry_workflow",
+      "name": "Report Command Line",
+      "layer": "entry",
+      "category": "core",
+      "job": "Runs every report workflow command from one place, including scanning, preparing commit packets, appending receipts, rendering, rolling up, and verifying the final report.",
+      "trigger": "You run the report script for a scan, a new commit receipt, a rollup, or a final verification pass.",
+      "handoff": "Writes compact working files, updates the durable capability map and receipt ledger, and produces the offline report page.",
+      "if_it_fails": "No report or receipt update is written. Existing report files stay untouched so the previous verified version remains usable.",
+      "files": [
+        "scripts/reportflow.py"
+      ]
+    },
+    {
+      "id": "receipt_engine",
+      "name": "Commit Receipt Engine",
+      "layer": "core",
+      "category": "safety",
+      "job": "Measures what changed in a commit and decides which simple terms warning flags, reversibility rating, and session context the receipt must include.",
+      "trigger": "A commit is prepared for a build receipt or a finished branch with several receipts is rolled into one milestone.",
+      "handoff": "Produces a deterministic packet with changed files, warning flags, reversibility reasons, and evidence references for the agent to explain.",
+      "if_it_fails": "Receipt creation stops before writing anything misleading. Flag rules always come from measurements, never from agent guesses.",
+      "files": [
+        "scripts/commit_delta.py",
+        "scripts/git_facts.py",
+        "scripts/remember_extract.py",
+        "scripts/receipt_rules.py"
+      ]
+    },
+    {
+      "id": "scanner_bridge",
+      "name": "Code Scanner & Memory Bridge",
+      "layer": "integration",
+      "category": "integration",
+      "job": "Measures files, layers, lines of code, churn, and dependencies, and asks the optional history engine for deeper code connections and session evidence.",
+      "trigger": "Any scan, report refresh, or commit receipt preparation starts.",
+      "handoff": "Supplies structured code facts and provenance to the receipt engine and the renderer, with an honest fallback when the history engine is missing.",
+      "if_it_fails": "Falls back to a lighter text scan with a visible partial or fallback badge. Structural numbers still appear, but session-level checks are marked as not evaluated.",
+      "files": [
+        "scripts/scan_facts.py",
+        "scripts/remember_bridge.py",
+        "scripts/import_resolvers.py",
+        "scripts/remember_graph.py"
+      ]
+    },
+    {
+      "id": "report_renderer",
+      "name": "Report Validator & Renderer",
+      "layer": "foundation",
+      "category": "foundation",
+      "job": "Enforces plain-language and coverage rules, then compiles the system map and build log into one offline page with interactive drawings and copyable prompts.",
+      "trigger": "A render or verification command runs after the capability map or receipt ledger changes.",
+      "handoff": "Refuses invalid prose or incomplete flag coverage, then writes a single self-contained report page with a system map tab and a build log tab.",
+      "if_it_fails": "A failed check blocks the output and names the broken rule. The last valid report remains in place instead of shipping a misleading update.",
+      "files": [
+        "scripts/validate.py",
+        "scripts/render_html.py",
+        "scripts/render_svg.py",
+        "scripts/render_log.py"
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "from": "entry_workflow",
+      "to": "receipt_engine",
+      "label": "requests commit packet"
+    },
+    {
+      "from": "entry_workflow",
+      "to": "scanner_bridge",
+      "label": "requests fresh scan"
+    },
+    {
+      "from": "entry_workflow",
+      "to": "report_renderer",
+      "label": "validates and renders pages"
+    },
+    {
+      "from": "receipt_engine",
+      "to": "scanner_bridge",
+      "label": "reads graph and session evidence"
+    },
+    {
+      "from": "receipt_engine",
+      "to": "report_renderer",
+      "label": "uses shared validation rules"
+    }
+  ],
+  "takeaways": [
+    "Measurements and warning flags always come from deterministic scripts, while the agent only writes short simple terms explanations.",
+    "The history bridge is optional and degrades honestly, stamping a visible partial or fallback badge instead of hiding lost checks.",
+    "Every triggered warning flag must have a matching plain explanation and copyable push-back prompt before a report can render.",
+    "The capability map and the build log share one vocabulary, so a receipt can jump straight to the parts it touched."
+  ],
+  "glossary": [
+    {
+      "term": "Blast Radius",
+      "plain": "The share of the rest of the software that depends on a component and could be affected if it breaks."
+    },
+    {
+      "term": "Build Receipt",
+      "plain": "A short simple terms record of what a commit changed, what trade-offs it introduced, and how hard it is to undo."
+    },
+    {
+      "term": "Push-Back Prompt",
+      "plain": "A ready-to-copy instruction a non-technical owner can hand back to their coding agent to address a warning."
+    },
+    {
+      "term": "Fallback Scan",
+      "plain": "A lighter structural scan used when the optional history engine is unavailable, with session-level checks marked as skipped."
+    }
+  ]
+}

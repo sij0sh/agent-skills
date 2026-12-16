@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "inspector.files/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "entries"],
+  "properties": {
+    "schema": { "const": "inspector.files/1" },
+    "entries": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["blobSha", "kind", "role", "blurb", "whyItExists", "pieces"],
+        "properties": {
+          "blobSha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+          "kind": { "enum": ["script", "schema", "config", "doc", "declarative"] },
+          "role": { "type": "string", "minLength": 3, "maxLength": 48 },
+          "blurb": { "type": "string", "minLength": 15, "maxLength": 220 },
+          "whyItExists": { "type": "string", "minLength": 15, "maxLength": 180 },
+          "ifChangedCarelessly": { "type": "string", "maxLength": 180 },
+          "pieces": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["label", "does", "why"],
+              "properties": {
+                "symbol": { "type": ["string", "null"], "maxLength": 64 },
+                "label": { "type": "string", "minLength": 3, "maxLength": 48 },
+                "does": { "type": "string", "minLength": 10, "maxLength": 160 },
+                "why": { "type": "string", "minLength": 10, "maxLength": 160 }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+

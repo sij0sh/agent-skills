@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "inspector.ledger-entry/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "entryType", "rev", "includedRevs", "date",
+    "branch", "sessionId", "kind", "metrics", "narrative", "evidence"
+  ],
+  "properties": {
+    "schema": { "const": "inspector.ledger-entry/1" },
+    "entryType": { "enum": ["commit", "rollup"] },
+    "rev": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "includedRevs": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[0-9a-f]{40}$" } },
+    "date": { "type": "string", "format": "date-time" },
+    "branch": { "type": ["string", "null"] },
+    "sessionId": { "type": ["string", "null"] },
+    "kind": { "enum": ["feature", "fix", "refactor", "chore", "revert"] },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["locDelta", "filesChanged", "blastDeltaPct", "newDeps", "reversibility", "flags", "coverage"],
+      "properties": {
+        "locDelta": { "type": "integer" },
+        "filesChanged": { "type": "integer", "minimum": 0 },
+        "blastDeltaPct": { "type": "integer" },
+        "newDeps": { "type": "array", "items": { "type": "string" } },
+        "reversibility": { "enum": ["easy", "moderate", "hard"] },
+        "flags": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+        "coverage": { "enum": ["remember_full", "remember_partial", "fallback_regex"] }
+      }
+    },
+    "narrative": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["headline", "summary", "capabilities", "what_changed", "strengths", "watchouts"],
+      "properties": {
+        "headline": { "type": "string", "minLength": 5, "maxLength": 90 },
+        "summary": { "type": "string", "minLength": 15, "maxLength": 260 },
+        "capabilities": { "type": "array", "minItems": 1, "maxItems": 8, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,39}$" } },
+        "what_changed": { "type": "array", "minItems": 1, "maxItems": 5, "items": { "type": "string", "minLength": 8, "maxLength": 160 } },
+        "strengths": { "type": "array", "maxItems": 3, "items": { "type": "string", "minLength": 8, "maxLength": 180 } },
+        "watchouts": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["flag", "severity", "plain", "pushback"],
+            "properties": {
+              "flag": { "enum": ["COUPLING_JUMP", "UNVERIFIED_CHANGE", "TEST_WEAKENED", "BLOAT_CEILING", "NEW_DEPENDENCY", "SESSION_THRASH", "DESIGN_REVERSAL", "ADVISORY"] },
+              "severity": { "enum": ["high", "med", "low"] },
+              "plain": { "type": "string", "minLength": 15, "maxLength": 220 },
+              "pushback": { "type": "string", "minLength": 15, "maxLength": 220 }
+            }
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["files", "sessionRefs"],
+      "properties": {
+        "files": { "type": "array", "items": { "type": "string" } },
+        "sessionRefs": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}
+

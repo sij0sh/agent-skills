@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "inspector.facts/2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "generatedAt", "provenance", "repo",
+    "totals", "entries", "externalDeps", "files",
+    "referenceFiles", "edges", "tests"
+  ],
+  "properties": {
+    "schema": { "const": "inspector.facts/2" },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "status", "headSha", "gapsCount", "parsersUnavailable"],
+      "properties": {
+        "provider": { "enum": ["remember", "fallback_regex"] },
+        "status": { "enum": ["ok", "partial"] },
+        "headSha": { "type": ["string", "null"] },
+        "snapshotId": { "type": ["string", "null"] },
+        "gapsCount": { "type": "integer", "minimum": 0 },
+        "parsersUnavailable": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "repo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "description", "churnWindowDays"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "version": { "type": ["string", "null"] },
+        "description": { "type": "string" },
+        "churnWindowDays": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "totals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["files", "lines", "layers"],
+      "properties": {
+        "files": { "type": "integer", "minimum": 0 },
+        "lines": { "type": "integer", "minimum": 0 },
+        "layers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["files", "lines", "effectiveLoc"],
+            "properties": {
+              "files": { "type": "integer", "minimum": 0 },
+              "lines": { "type": "integer", "minimum": 0 },
+              "effectiveLoc": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "entries": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "externalDeps": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path", "lines", "effectiveLoc", "churn90d", "blobSha", "symbols",
+          "inDegree", "outDegree", "blastCount", "blastPct", "affectedEntries",
+          "exclusiveFiles", "testFiles", "hasInlineTests", "fragility"
+        ],
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "lines": { "type": "integer", "minimum": 0 },
+          "effectiveLoc": { "type": "integer", "minimum": 0 },
+          "churn90d": { "type": "integer", "minimum": 0 },
+          "blobSha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+          "symbols": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "kind", "line"],
+              "properties": {
+                "name": { "type": "string", "minLength": 1 },
+                "kind": { "type": "string", "minLength": 1 },
+                "line": { "type": "integer", "minimum": 1 },
+                "endLine": { "type": ["integer", "null"], "minimum": 1 }
+              }
+            }
+          },
+          "inDegree": { "type": "integer", "minimum": 0 },
+          "outDegree": { "type": "integer", "minimum": 0 },
+          "blastCount": { "type": "integer", "minimum": 0 },
+          "blastPct": { "type": "integer", "minimum": 0, "maximum": 100 },
+          "affectedEntries": { "type": "array", "items": { "type": "string" } },
+          "exclusiveFiles": { "type": "array", "items": { "type": "string" } },
+          "testFiles": { "type": "array", "items": { "type": "string" } },
+          "hasInlineTests": { "type": "boolean" },
+          "fragility": { "type": "number", "minimum": 0 }
+        }
+      }
+    },
+    "referenceFiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "layer", "kind", "lines", "churn90d", "blobSha", "referencedBy"],
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "layer": { "enum": ["schemas", "config", "docs"] },
+          "kind": { "enum": ["schema", "config", "doc"] },
+          "lines": { "type": "integer", "minimum": 0 },
+          "churn90d": { "type": "integer", "minimum": 0 },
+          "blobSha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+          "referencedBy": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["from", "to", "kind"],
+        "properties": {
+          "from": { "type": "string", "minLength": 1 },
+          "to": { "type": "string", "minLength": 1 },
+          "kind": { "enum": ["IMPORTS", "CALLS_STATIC", "REFERENCES"] }
+        }
+      }
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "lines", "effectiveLoc", "isHelper", "targets", "primaryTarget"],
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "lines": { "type": "integer", "minimum": 0 },
+          "effectiveLoc": { "type": "integer", "minimum": 0 },
+          "isHelper": { "type": "boolean" },
+          "targets": { "type": "array", "items": { "type": "string" } },
+          "primaryTarget": { "type": ["string", "null"] }
+        }
+      }
+    }
+  }
+}
+

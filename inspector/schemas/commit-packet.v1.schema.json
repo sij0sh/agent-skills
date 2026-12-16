@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "inspector.commit-packet/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "rev", "parentRev", "date", "branch", "subject",
+    "sessionId", "coverage", "coverageNotes", "trivial",
+    "mapSync", "staleBlurbs", "metrics", "triggeredFlags", "sessionContext"
+  ],
+  "properties": {
+    "schema": { "const": "inspector.commit-packet/1" },
+    "rev": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "parentRev": { "type": ["string", "null"], "pattern": "^[0-9a-f]{40}$" },
+    "date": { "type": "string", "format": "date-time" },
+    "branch": { "type": ["string", "null"] },
+    "subject": { "type": "string" },
+    "sessionId": { "type": ["string", "null"] },
+    "coverage": { "enum": ["remember_full", "remember_partial", "fallback_regex"] },
+    "coverageNotes": { "type": "array", "items": { "type": "string" } },
+    "trivial": { "type": "boolean" },
+    "mapSync": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["addedFiles", "deletedFiles", "renamedFiles", "touchedCapabilities", "unassignedFiles"],
+      "properties": {
+        "addedFiles": { "type": "array", "items": { "type": "string" } },
+        "deletedFiles": { "type": "array", "items": { "type": "string" } },
+        "renamedFiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["from", "to"],
+            "properties": { "from": { "type": "string" }, "to": { "type": "string" } }
+          }
+        },
+        "touchedCapabilities": { "type": "array", "items": { "type": "string" } },
+        "unassignedFiles": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "staleBlurbs": { "type": "array", "items": { "type": "string" } },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "locAdded", "locDeleted", "locDelta", "filesChanged", "blastDeltaPct",
+        "capabilityDeltas", "newCrossEdges", "newDeps", "reversibility",
+        "reversibilityReasons", "flags", "coverage"
+      ],
+      "properties": {
+        "locAdded": { "type": "integer", "minimum": 0 },
+        "locDeleted": { "type": "integer", "minimum": 0 },
+        "locDelta": { "type": "integer" },
+        "filesChanged": { "type": "integer", "minimum": 0 },
+        "blastDeltaPct": { "type": "integer" },
+        "capabilityDeltas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "blastBefore", "blastAfter", "locDelta", "safetyBefore", "safetyAfter"],
+            "properties": {
+              "id": { "type": "string" },
+              "blastBefore": { "type": "integer", "minimum": 0, "maximum": 100 },
+              "blastAfter": { "type": "integer", "minimum": 0, "maximum": 100 },
+              "locDelta": { "type": "integer" },
+              "safetyBefore": { "enum": ["Strong", "Moderate", "Thin", "None"] },
+              "safetyAfter": { "enum": ["Strong", "Moderate", "Thin", "None"] }
+            }
+          }
+        },
+        "newCrossEdges": { "type": "array", "items": { "type": "object" } },
+        "newDeps": { "type": "array", "items": { "type": "string" } },
+        "reversibility": { "enum": ["easy", "moderate", "hard"] },
+        "reversibilityReasons": { "type": "array", "items": { "type": "string" } },
+        "flags": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+        "coverage": { "enum": ["remember_full", "remember_partial", "fallback_regex"] }
+      }
+    },
+    "triggeredFlags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["flag", "severity", "witness", "refs"],
+        "properties": {
+          "flag": { "type": "string" },
+          "severity": { "enum": ["high", "med", "low"] },
+          "witness": { "type": "string", "maxLength": 240 },
+          "refs": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "sessionContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["userPrompts", "verifiedOutcome", "signals", "revisions", "scars", "evidenceRefs"],
+      "properties": {
+        "userPrompts": { "type": "array", "maxItems": 5, "items": { "type": "string", "maxLength": 400 } },
+        "verifiedOutcome": { "enum": ["succeeded", "failed", "mixed", "unknown"] },
+        "signals": { "type": "array", "items": { "type": "object" } },
+        "revisions": { "type": "array", "items": { "type": "object" } },
+        "scars": { "type": "array", "items": { "type": "string", "maxLength": 240 } },
+        "evidenceRefs": { "type": "array", "uniqueItems": true, "items": { "type": "string" } }
+      }
+    }
+  }
+}
+

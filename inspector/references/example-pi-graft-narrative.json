@@ -1,0 +1,178 @@
+{
+  "schema": "inspector.map/1",
+  "title": "pi-graft: Long-Session Continuity Extension",
+  "summary": "pi-graft keeps long AI coding sessions running past their memory limit without losing decisions, rules, or active file context. Instead of throwing old messages away and hoping a rough summary captures everything, it quietly records structured notes while you work and builds a smaller, fresh workspace preloaded with live files and your last few exchanges.",
+  "capabilities": [
+    {
+      "id": "triggers",
+      "name": "Session Watchdog & Commands",
+      "layer": "entry",
+      "category": "core",
+      "job": "Listens to the host assistant for safe stopping points and handles manual slash commands.",
+      "trigger": "A turn finishes, the assistant goes idle, you exit, or you type a slash command.",
+      "handoff": "Starts either a quiet note-taking pass, a fresh workspace build, or an emergency space-saving summary.",
+      "if_it_fails": "Automatic memory upkeep stops firing, though the host coding assistant keeps working normally.",
+      "files": [
+        "src/index.ts",
+        "src/commands.ts"
+      ]
+    },
+    {
+      "id": "notetaker",
+      "name": "Live Note-Taker",
+      "layer": "core",
+      "category": "core",
+      "job": "Asks the live model to extract only new decisions, pitfalls, rules, and changed files while reusing the warm conversation cache.",
+      "trigger": "The session passes a usage threshold or you run the manual annotate command.",
+      "handoff": "Saves a verified structured note directly onto the active session timeline.",
+      "if_it_fails": "New notes are skipped for that turn; earlier notes remain untouched and no conversation history is lost.",
+      "files": [
+        "src/record.ts",
+        "src/extract.ts"
+      ]
+    },
+    {
+      "id": "workspace_builder",
+      "name": "Fresh Workspace Builder",
+      "layer": "core",
+      "category": "safety",
+      "job": "Compiles saved notes, live files from disk, and the last few verbatim turns into a smaller replacement session, then switches onto it only if it genuinely saves space.",
+      "trigger": "Memory usage crosses the idle, mid-run, or shutdown limit, or you run the manual splice command.",
+      "handoff": "Creates a linked new session file, verifies shrinkage, and seamlessly moves the assistant onto it.",
+      "if_it_fails": "Fails closed: deletes the draft session and leaves your current session completely untouched.",
+      "files": [
+        "src/splice.ts",
+        "src/splice-model.ts",
+        "src/switch.ts",
+        "src/guards.ts",
+        "src/assemble.ts",
+        "src/fork-gate.ts",
+        "src/native-summary.ts",
+        "src/orient.ts"
+      ]
+    },
+    {
+      "id": "compaction",
+      "name": "Emergency Space Saver",
+      "layer": "core",
+      "category": "safety",
+      "job": "Answers the host's built-in compaction requests using structured notes instead of paying for a prose summary.",
+      "trigger": "The host runs out of room or you trigger a manual compaction.",
+      "handoff": "Returns a formatted state brief while preserving recent messages verbatim.",
+      "if_it_fails": "Hands control cleanly back to the host assistant's built-in summarizer.",
+      "files": [
+        "src/compact.ts",
+        "src/render.ts"
+      ]
+    },
+    {
+      "id": "memory_bridge",
+      "name": "Long-Term Memory Bridge",
+      "layer": "integration",
+      "category": "integration",
+      "job": "Connects session notes to an optional external memory tool to pull related files and share structured tables across sessions.",
+      "trigger": "Building a fresh workspace when the external tool is configured, or when the external tool indexes past sessions.",
+      "handoff": "Supplies extra relevant file paths and verified warnings, or exports clean tables of past decisions.",
+      "if_it_fails": "Skipped silently; fresh workspaces still build cleanly from local notes and disk files.",
+      "files": [
+        "src/remember.ts",
+        "src/remember-plugin.ts"
+      ]
+    },
+    {
+      "id": "foundation",
+      "name": "Notes Vault, History & Settings",
+      "layer": "foundation",
+      "category": "foundation",
+      "job": "Enforces the data rules for saved notes, merges new items without rewriting human rules, walks session ancestry, reads git status, strips secrets, and loads user settings.",
+      "trigger": "Called whenever any other capability reads settings, verifies notes, or inspects session history.",
+      "handoff": "Provides validated notes, clean file lists, active conversation history, and strict settings.",
+      "if_it_fails": "Highest blast radius in the project: note-taking, workspace building, and space-saving all rely on these rules.",
+      "files": [
+        "src/schema.ts",
+        "src/schema-types.ts",
+        "src/schema-parse.ts",
+        "src/schema-merge.ts",
+        "src/schema-refs.ts",
+        "src/schema-clean.ts",
+        "src/pitfalls.ts",
+        "src/lineage.ts",
+        "src/pi-session.ts",
+        "src/config.ts",
+        "src/config-env.ts",
+        "src/git.ts",
+        "src/normalize.ts"
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "from": "triggers",
+      "to": "notetaker",
+      "label": "requests fresh notes"
+    },
+    {
+      "from": "triggers",
+      "to": "workspace_builder",
+      "label": "starts workspace refresh"
+    },
+    {
+      "from": "triggers",
+      "to": "compaction",
+      "label": "routes space-saving request"
+    },
+    {
+      "from": "workspace_builder",
+      "to": "compaction",
+      "label": "formats brief text"
+    },
+    {
+      "from": "workspace_builder",
+      "to": "memory_bridge",
+      "label": "asks for related files"
+    },
+    {
+      "from": "notetaker",
+      "to": "foundation",
+      "label": "validates and merges notes"
+    },
+    {
+      "from": "workspace_builder",
+      "to": "foundation",
+      "label": "reads lineage and git state"
+    },
+    {
+      "from": "compaction",
+      "to": "foundation",
+      "label": "loads saved notes"
+    },
+    {
+      "from": "memory_bridge",
+      "to": "foundation",
+      "label": "reuses exact note rules"
+    }
+  ],
+  "takeaways": [
+    "Every automated action is built to fail safe: if workspace building cannot meaningfully shrink the session, it discards the draft and leaves your live session intact.",
+    "The Notes Vault and Settings layer carries the widest blast radius because every feature shares one strict set of data and human-authority rules.",
+    "The Long-Term Memory Bridge is fully isolated and optional, so removing or disabling it has zero effect on core session continuity."
+  ],
+  "glossary": [
+    {
+      "term": "Context Window",
+      "plain": "The fixed working memory limit an AI model can see at one time before older messages must be dropped or shortened."
+    },
+    {
+      "term": "Warm Cache",
+      "plain": "A short-lived provider discount that reuses the unchanged start of a conversation so taking notes costs almost nothing."
+    },
+    {
+      "term": "Blast Radius",
+      "plain": "The share of the rest of the software that directly or indirectly relies on a component and would be affected if it broke."
+    },
+    {
+      "term": "Fail Closed",
+      "plain": "A safety rule where any error cancels the change and leaves the existing session untouched rather than risking corruption."
+    }
+  ]
+}

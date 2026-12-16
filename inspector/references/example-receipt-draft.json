@@ -1,0 +1,32 @@
+{
+  "kind": "feature",
+  "narrative": {
+    "headline": "Added automatic retry loop for stalled background runs",
+    "summary": "The runner now retries stalled jobs automatically instead of stopping cold. This touches core scheduling rules shared by every task type.",
+    "capabilities": [
+      "triggers",
+      "workspace_builder"
+    ],
+    "what_changed": [
+      "Added an automatic retry check inside Session Watchdog & Commands.",
+      "Wired Session Watchdog directly into Fresh Workspace Builder internals."
+    ],
+    "strengths": [
+      "Long runs recover on their own after temporary network drops."
+    ],
+    "watchouts": [
+      {
+        "flag": "COUPLING_JUMP",
+        "severity": "high",
+        "plain": "Session Watchdog now reaches directly into Fresh Workspace Builder, so changing workspace rules can break retry timing.",
+        "pushback": "Decouple retry scheduling from Fresh Workspace Builder behind a narrow interface before adding more job types."
+      },
+      {
+        "flag": "UNVERIFIED_CHANGE",
+        "severity": "med",
+        "plain": "The new retry loop landed without an automated test proving it stops after repeated failures.",
+        "pushback": "Add an automated test that simulates three consecutive stalls and verifies the runner stops cleanly."
+      }
+    ]
+  }
+}

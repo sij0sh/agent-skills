@@ -1,0 +1,537 @@
+{
+  "schema": "inspector.files/1",
+  "entries": {
+    "scripts/reportflow.py": {
+      "kind": "script",
+      "blobSha": "33f8e14dc32e86d2fe974c33241a27debb10ec72",
+      "role": "Workflow command line",
+      "blurb": "Runs the scan, commit receipt, rollup, render, and verify commands that keep the report current.",
+      "whyItExists": "Gives the skill one predictable entry point so every workflow shares the same data paths and rules.",
+      "pieces": [
+        {
+          "label": "Command dispatch",
+          "does": "Routes each command to the matching workflow with shared options for days and history tool.",
+          "why": "Keeps every workflow reachable through one familiar command surface.",
+          "symbol": "data_dir"
+        },
+        {
+          "label": "History file access",
+          "does": "Loads durable map, blurb, and ledger files with clear failures when something is missing.",
+          "why": "Prevents silent success when required report data was never written.",
+          "symbol": "load_json"
+        },
+        {
+          "label": "Strict render gate",
+          "does": "Scans fresh facts, validates everything, renders the page, and clears temporary files on success.",
+          "why": "Makes verification atomic and keeps old output intact when checks fail.",
+          "symbol": "run_dir"
+        }
+      ],
+      "ifChangedCarelessly": "Reordering validation or skipping cleanup can leave stale temp state or publish an unchecked page."
+    },
+    "scripts/commit_delta.py": {
+      "kind": "script",
+      "blobSha": "322549f5c9393d0583f06294be0c21f2713072f7",
+      "role": "Commit packet builder",
+      "blurb": "Builds the deterministic commit packet with changed files, flags, reversibility, and stale blurb hints.",
+      "whyItExists": "Separates measured commit facts from agent prose so receipts stay reproducible and hard to spin.",
+      "pieces": [
+        {
+          "label": "Packet assembly",
+          "does": "Collects commit diffs, capability deltas, dependency changes, and session evidence into one packet.",
+          "why": "Gives the agent a complete measured brief before it writes any narrative.",
+          "symbol": "build_commit_packet"
+        },
+        {
+          "label": "Stale blurb lookup",
+          "does": "Compares changed paths against committed file blurbs and flags entries whose hash no longer matches.",
+          "why": "Reminds the agent which simple terms blurbs need refreshing after code moves.",
+          "symbol": "find_stale_blurbs"
+        },
+        {
+          "label": "Receipt merge",
+          "does": "Combines an agent draft with packet metrics and evidence into a ledger entry shape.",
+          "why": "Keeps ledger structure consistent without letting prose alter measurements.",
+          "symbol": "merge_ledger_entry"
+        }
+      ],
+      "ifChangedCarelessly": "Changing metric math or evidence matching makes receipts disagree with the deterministic flags."
+    },
+    "scripts/git_facts.py": {
+      "kind": "script",
+      "blobSha": "a0f7dea6f36e781a1529a4e5c6082f327c612875",
+      "role": "Git history reader",
+      "blurb": "Reads commit metadata, changed file stats, and parent facts needed for fair before-and-after comparisons.",
+      "whyItExists": "Keeps git command handling isolated so scanners and packet builders reuse the same history primitives.",
+      "pieces": [
+        {
+          "label": "Commit resolution",
+          "does": "Resolves short or symbolic revisions to full commit hashes safely.",
+          "why": "Stops ambiguous revision input from producing misleading receipts.",
+          "symbol": "resolve_commit"
+        },
+        {
+          "label": "Changed file stats",
+          "does": "Parses diff numstat output into per-file additions, deletions, and status.",
+          "why": "Gives receipt metrics one consistent source for line movement.",
+          "symbol": "changed_entries"
+        },
+        {
+          "label": "Parent scan",
+          "does": "Produces a compact baseline scan at a commit parent for comparison.",
+          "why": "Lets commit checks compare real before and after capability state.",
+          "symbol": "scan_parent_facts"
+        }
+      ],
+      "ifChangedCarelessly": "Git parsing shortcuts can misread renames or binary files and skew every commit receipt."
+    },
+    "scripts/remember_extract.py": {
+      "kind": "script",
+      "blobSha": "77bd5f03992cd804577a8f63eb5233d04f2da7ba",
+      "role": "Session evidence extractor",
+      "blurb": "Shrinks history engine trace output into bounded session references and prompt evidence for receipts.",
+      "whyItExists": "Keeps evidence small enough for packet schemas while preserving traceability to real session events.",
+      "pieces": [
+        {
+          "label": "Evidence trimming",
+          "does": "Truncates oversized trace fields and picks only rows that carry meaningful signal.",
+          "why": "Prevents raw trace dumps from bloating commit packets.",
+          "symbol": null
+        },
+        {
+          "label": "Prompt digest",
+          "does": "Extracts concise user prompt references and session identifiers from trace rows.",
+          "why": "Connects simple terms rationale back to real conversation moments.",
+          "symbol": null
+        }
+      ],
+      "ifChangedCarelessly": "Loose filtering can attach unrelated sessions or drop the evidence needed to defend a flag."
+    },
+    "scripts/receipt_rules.py": {
+      "kind": "script",
+      "blobSha": "da5cb6c2f2906c8586748cb6db9213b98145f9dc",
+      "role": "Warning flag rules",
+      "blurb": "Evaluates deterministic warning rules for coupling, tests, bloat, dependencies, thrash, and reversals.",
+      "whyItExists": "Centralizes threshold decisions so every receipt applies the same judgment without model guesswork.",
+      "pieces": [
+        {
+          "label": "Rule evaluation",
+          "does": "Turns packet signals and thresholds into ordered warning flags with plain reasons.",
+          "why": "Guarantees warning flags come from measurements rather than agent opinion.",
+          "symbol": "evaluate_rules"
+        },
+        {
+          "label": "Signal presets",
+          "does": "Names reusable signal combinations used by rule thresholds.",
+          "why": "Keeps threshold tuning readable and consistent across rules.",
+          "symbol": null
+        }
+      ],
+      "ifChangedCarelessly": "Changing thresholds silently changes which commits require owner push-back prompts."
+    },
+    "scripts/scan_facts.py": {
+      "kind": "script",
+      "blobSha": "6f258bb48a35d8db69e806a2ef3e60be8c0c1efe",
+      "role": "Repository fact scanner",
+      "blurb": "Scans repository files into layered counts, blob hashes, symbols, edges, churn, tests, and reference files.",
+      "whyItExists": "Creates the measured foundation for the map, blast radius, and commit comparisons with an honest fallback.",
+      "pieces": [
+        {
+          "label": "Layered walk",
+          "does": "Classifies files into product, tests, docs, schemas, and config while promoting tooling folders in script-only repos.",
+          "why": "Keeps blast radius focused on product code without losing supporting files.",
+          "symbol": "classify_layer"
+        },
+        {
+          "label": "Reference selection",
+          "does": "Picks high-signal schemas, manifests, guardrails, and architecture docs while skipping locks and generated assets.",
+          "why": "Adds architectural context without diluting product measurements.",
+          "symbol": "classify_reference_file"
+        },
+        {
+          "label": "Blob hashing",
+          "does": "Computes stable git-style content hashes for every scanned product and reference file.",
+          "why": "Lets file blurbs prove they still describe current content.",
+          "symbol": "git_blob_sha"
+        },
+        {
+          "label": "Graph merge",
+          "does": "Merges history engine edges and symbols with regex fallback imports and declarations.",
+          "why": "Keeps scans useful when the history engine is missing while marking reduced coverage.",
+          "symbol": "walk"
+        }
+      ],
+      "ifChangedCarelessly": "Skipping reference exclusions or hash updates can create stale blurbs or miss changed support files."
+    },
+    "scripts/remember_bridge.py": {
+      "kind": "script",
+      "blobSha": "b524d9d18131394a86608d9e22e892559216ff33",
+      "role": "History engine bridge",
+      "blurb": "Wraps optional history engine commands with paging, safety limits, error notes, and graceful absence.",
+      "whyItExists": "Keeps every external history call behind one boundary that can fail softly for fallback scans.",
+      "pieces": [
+        {
+          "label": "Engine discovery",
+          "does": "Locates the optional history tool and reports availability clearly.",
+          "why": "Lets callers distinguish a missing engine from an empty query result.",
+          "symbol": "find_remember_bin"
+        },
+        {
+          "label": "Bounded queries",
+          "does": "Calls history commands with size limits and records partial results when output is cut.",
+          "why": "Prevents huge graph responses from stalling scans or hiding truncation.",
+          "symbol": "RememberBridge"
+        }
+      ],
+      "ifChangedCarelessly": "Dropping paging or truncation notes makes partial scans look complete."
+    },
+    "scripts/import_resolvers.py": {
+      "kind": "script",
+      "blobSha": "e999de826f9c839eb563ff1d940b8f162d889885",
+      "role": "Import resolver",
+      "blurb": "Resolves local imports and external dependencies for Python, JavaScript, and Rust projects without the history engine.",
+      "whyItExists": "Provides a dependable fallback dependency graph whenever richer graph data is unavailable.",
+      "pieces": [
+        {
+          "label": "Project detection",
+          "does": "Reads manifests to discover external dependencies and source conventions.",
+          "why": "Gives import resolution enough context to distinguish local from outside packages.",
+          "symbol": "detect_project_meta"
+        },
+        {
+          "label": "Python resolution",
+          "does": "Maps Python import statements to local product files through package paths.",
+          "why": "Builds fallback edges that power capability flows and blast radius.",
+          "symbol": "resolve_py"
+        },
+        {
+          "label": "JavaScript resolution",
+          "does": "Resolves relative JavaScript imports to local source files with extension probing.",
+          "why": "Keeps fallback graphs useful for front-end and mixed repositories.",
+          "symbol": "resolve_js"
+        }
+      ],
+      "ifChangedCarelessly": "Overly loose module matching can invent fake edges or hide real ones in fallback mode."
+    },
+    "scripts/remember_graph.py": {
+      "kind": "script",
+      "blobSha": "cdf2fe9006a256183c9b61ea5cdd64d6b0ae9366",
+      "role": "History graph query adapter",
+      "blurb": "Queries the optional history engine for code edges, test targets, reference links, symbols, and provenance.",
+      "whyItExists": "Keeps graph query shape in one module so scanner coverage and fallback decisions stay predictable.",
+      "pieces": [
+        {
+          "label": "Graph query",
+          "does": "Fetches product edges, test relations, reference relationships, and top-level symbols with paging.",
+          "why": "Translates history engine tables into the small fact shape the scanner expects.",
+          "symbol": "query_remember_graph"
+        },
+        {
+          "label": "Legacy edge query",
+          "does": "Provides the older edge-only query interface used by existing callers.",
+          "why": "Maintains compatibility while newer scans gather richer graph data.",
+          "symbol": "query_remember_edges"
+        }
+      ],
+      "ifChangedCarelessly": "Changing table names or filtering rules can drop edges and make coverage badges misleading."
+    },
+    "scripts/validate.py": {
+      "kind": "script",
+      "blobSha": "441e293bd3b34866cda368b38873d28020814e15",
+      "role": "Strict report validator",
+      "blurb": "Checks schemas, simple terms firewalls, file coverage, hash-matched blurbs, and warning flag coverage.",
+      "whyItExists": "One strict gate keeps every report artifact honest and blocks unsafe output before rendering.",
+      "pieces": [
+        {
+          "label": "Schema checks",
+          "does": "Validates facts, map, blurb, packet, and ledger shapes with a small built-in schema checker.",
+          "why": "Catches malformed data without adding an external dependency.",
+          "symbol": "validate_schema"
+        },
+        {
+          "label": "Blurb checks",
+          "does": "Verifies every product and reference file has a current blurb with valid symbols and plain prose.",
+          "why": "Prevents stale or hand-wavy file explanations from reaching readers.",
+          "symbol": "validate_map"
+        },
+        {
+          "label": "Full report check",
+          "does": "Runs all structural, prose, ledger, and coverage checks and escalates warnings in strict mode.",
+          "why": "Makes final verification a single trustworthy decision.",
+          "symbol": "validate_all"
+        },
+        {
+          "label": "Capability totals",
+          "does": "Computes line share, blast radius, churn, safety net, and dependency links for each capability.",
+          "why": "Turns raw facts into the card and diagram values readers see.",
+          "symbol": "aggregate_capabilities"
+        }
+      ],
+      "ifChangedCarelessly": "Relaxing prose or coverage checks lets invalid reports render without a visible warning."
+    },
+    "scripts/render_html.py": {
+      "kind": "script",
+      "blobSha": "d9f33b1e24358c7ef92faf47108b57cf33fb3350",
+      "role": "Offline page renderer",
+      "blurb": "Renders the self-contained report page with system map, build log, appendices, search, and jump links.",
+      "whyItExists": "Keeps the published report portable, readable offline, and free of external runtime dependencies.",
+      "pieces": [
+        {
+          "label": "Page shell",
+          "does": "Builds styles, tabs, summary cards, drawings, and inline script for a single offline page.",
+          "why": "Lets one static page deliver the whole report experience without a server.",
+          "symbol": "render_report_html"
+        },
+        {
+          "label": "Appendix wiring",
+          "does": "Places product and reference appendices in their fixed stack with search and jump behavior.",
+          "why": "Makes file blurbs easy to scan and reachable from map and receipt rows.",
+          "symbol": "render_report_html"
+        }
+      ],
+      "ifChangedCarelessly": "Breaking escaping or drawer hooks can expose raw markup or make blurbs impossible to open."
+    },
+    "scripts/render_svg.py": {
+      "kind": "script",
+      "blobSha": "957775ec7fc949fac0a11edb3d5e4ed52c215de7",
+      "role": "Inline diagram painter",
+      "blurb": "Draws the capability map and risk versus churn charts as inline SVG with accessible labels.",
+      "whyItExists": "Keeps diagrams crisp offline and tied directly to measured values rather than separate image assets.",
+      "pieces": [
+        {
+          "label": "Capability map",
+          "does": "Draws capability nodes and flow arrows with category colors and blast sizing.",
+          "why": "Shows how capabilities connect without needing an interactive diagram library.",
+          "symbol": "build_map_svg"
+        },
+        {
+          "label": "Risk chart",
+          "does": "Plots capabilities by churn and blast radius with readable labels and quadrants.",
+          "why": "Highlights where change risk concentrates at a glance.",
+          "symbol": "build_risk_svg"
+        }
+      ],
+      "ifChangedCarelessly": "Layout or escaping mistakes can clip labels or make measured positions misleading."
+    },
+    "scripts/render_log.py": {
+      "kind": "script",
+      "blobSha": "258f9e720379f07c02ad03fbb6bbd1cd9727d4e4",
+      "role": "Report helper lights",
+      "blurb": "Provides the shared expandable file drawer markup and legacy grouped build log view helpers.",
+      "whyItExists": "Holds reusable report fragments and older log rendering logic without crowding the main page renderer.",
+      "pieces": [
+        {
+          "label": "Drawer markup",
+          "does": "Builds the expandable file drawer with key rules, wiring links, and watch-outs.",
+          "why": "Gives both appendices the same readable interaction pattern.",
+          "symbol": null
+        },
+        {
+          "label": "Log formatting",
+          "does": "Formats short revisions and legacy grouped receipt cards.",
+          "why": "Keeps older report helpers available while the main renderer evolves.",
+          "symbol": "short_rev"
+        }
+      ],
+      "ifChangedCarelessly": "Changing drawer identifiers breaks the jump links that open file blurbs from other tabs."
+    },
+    "SKILL.md": {
+      "kind": "doc",
+      "blobSha": "296bd529aea3e9dc19567c8cf4517d193f83bd6e",
+      "role": "Skill operating guide",
+      "blurb": "Explains setup, scan, commit receipt, rollup, render, and verify workflows for agents using this skill.",
+      "whyItExists": "Gives operators one compact runbook covering commands, maps, blurbs, and receipt rules.",
+      "pieces": [
+        {
+          "label": "Workflow commands",
+          "does": "Lists the command sequences for scanning, commit receipts, rollups, rendering, and verification.",
+          "why": "Keeps daily operation consistent across repositories and agents.",
+          "symbol": null
+        },
+        {
+          "label": "Authoring rules",
+          "does": "Summarizes simple terms constraints for maps, blurbs, and ledger narratives.",
+          "why": "Sets expectations before the strict validator blocks a render.",
+          "symbol": null
+        }
+      ],
+      "ifChangedCarelessly": "Stale command examples can send agents down paths that no longer match the scripts."
+    },
+    "references/contracts.md": {
+      "kind": "doc",
+      "blobSha": "4f932ca874fc85bc3ecbbbc45bca3a44a0c8e8a8",
+      "role": "Data contracts reference",
+      "blurb": "Defines artifact roles, durable state shapes, fact fields, receipt rules, and file blurb contracts.",
+      "whyItExists": "Gives schema and script authors one shared reference for every durable data boundary.",
+      "pieces": [
+        {
+          "label": "Durable state",
+          "does": "Describes map, blurb, and ledger files along with ownership and commit expectations.",
+          "why": "Clarifies which files agents edit and which scripts append.",
+          "symbol": null
+        },
+        {
+          "label": "Fact shapes",
+          "does": "Documents product facts, reference facts, edges, provenance, and blurb hash gating.",
+          "why": "Keeps scanners, validators, and renderers aligned on field names.",
+          "symbol": null
+        }
+      ],
+      "ifChangedCarelessly": "Drifting field names break schema validation and leave the page half rendered."
+    },
+    "references/narrative-guide.md": {
+      "kind": "doc",
+      "blobSha": "1fdc00434d516c5f43d1f294db0b135f4ba20922",
+      "role": "Narrative writing guide",
+      "blurb": "Guides simple terms writing for capability cards, warning explanations, takeaways, and file blurbs.",
+      "whyItExists": "Helps authors sound clear and specific while passing the jargon and digit firewall.",
+      "pieces": [
+        {
+          "label": "Capability prose",
+          "does": "Explains how to write job, trigger, handoff, and failure descriptions for readers.",
+          "why": "Keeps the main map readable for non-technical builders.",
+          "symbol": null
+        },
+        {
+          "label": "Blurb guidance",
+          "does": "Covers role, blurb, why it exists, pieces, symbols, and watch-out fields.",
+          "why": "Helps file drawers stay concise and useful instead of restating code.",
+          "symbol": null
+        }
+      ],
+      "ifChangedCarelessly": "Vague or jargon-heavy prose either fails validation or defeats the report purpose."
+    },
+    "references/scanner-and-renderer.md": {
+      "kind": "doc",
+      "blobSha": "8e941b37943eeb35c00b16a7afefe30836a973ab",
+      "role": "Scanner and renderer guide",
+      "blurb": "Explains how scanning, provenance, reference capture, diagrams, appendices, and search fit together.",
+      "whyItExists": "Documents the path from repository files to the final offline page for maintainers.",
+      "pieces": [
+        {
+          "label": "Scanning flow",
+          "does": "Describes layers, graph bridge, fallback behavior, hashes, symbols, and reference selection.",
+          "why": "Makes coverage trade-offs and provenance badges understandable.",
+          "symbol": null
+        },
+        {
+          "label": "Rendering flow",
+          "does": "Describes shared search, stacked appendices, expandable drawers, and jump links.",
+          "why": "Explains the interactive page behavior without reading the renderer.",
+          "symbol": null
+        }
+      ],
+      "ifChangedCarelessly": "Outdated flow notes slow maintenance and hide why coverage badges appear."
+    },
+    "schemas/facts.v2.schema.json": {
+      "kind": "schema",
+      "blobSha": "345a47c2ad7b5e804e510b67fc45c67ac4bbec4f",
+      "role": "Facts schema",
+      "blurb": "Defines scanned repository facts including files, reference files, edges, tests, layers, and provenance.",
+      "whyItExists": "Keeps scanner output stable for validators, receipt builders, and renderers.",
+      "pieces": [
+        {
+          "label": "File records",
+          "does": "Requires path, line counts, churn, blast figures, hash, and symbol entries for product files.",
+          "why": "Ensures every renderer input exists before prose is written.",
+          "symbol": null
+        },
+        {
+          "label": "Reference records",
+          "does": "Defines allowed reference kinds, hashes, and referenced-by links.",
+          "why": "Keeps supporting files separate from product blast measurements.",
+          "symbol": null
+        }
+      ],
+      "ifChangedCarelessly": "Dropping required fact fields makes downstream schema checks fail loudly."
+    },
+    "schemas/files.v1.schema.json": {
+      "kind": "schema",
+      "blobSha": "d9482380bbbe9fdcbab17f4f214885e702f352dc",
+      "role": "File blurbs schema",
+      "blurb": "Defines hash-gated simple terms entries for product and reference files including pieces and watch-outs.",
+      "whyItExists": "Gives file blurbs a strict shape so validation can reject stale or malformed explanations.",
+      "pieces": [
+        {
+          "label": "Entry fields",
+          "does": "Requires kind, blob hash, role, blurb, why it exists, and a bounded piece list.",
+          "why": "Keeps every drawer entry complete and comparable.",
+          "symbol": null
+        },
+        {
+          "label": "Piece fields",
+          "does": "Defines label, does, why, and optional symbol anchoring rules.",
+          "why": "Lets scripts cite real declarations while reference pieces stay symbol free.",
+          "symbol": null
+        }
+      ],
+      "ifChangedCarelessly": "Loose schema rules allow unsupported fields or empty explanations into the report."
+    },
+    "schemas/commit-packet.v1.schema.json": {
+      "kind": "schema",
+      "blobSha": "2199b05fc04da003df47ed7536e933b6067ca46f",
+      "role": "Commit packet schema",
+      "blurb": "Defines deterministic commit packets with coverage, flags, reversibility, metrics, session context, and stale blurbs.",
+      "whyItExists": "Separates measured commit facts from agent narrative and guards packet consumers.",
+      "pieces": [
+        {
+          "label": "Packet core",
+          "does": "Requires revision, subject, branch, session, coverage, map sync, metrics, and structured flags.",
+          "why": "Makes receipts reproducible from one validated packet.",
+          "symbol": null
+        },
+        {
+          "label": "Comparison metrics",
+          "does": "Defines capability deltas, cross-edge changes, dependency additions, and reversibility reasons.",
+          "why": "Keeps commit comparisons clear and bounded.",
+          "symbol": null
+        }
+      ],
+      "ifChangedCarelessly": "Removing required packet fields weakens validation and breaks receipt assembly."
+    },
+    "schemas/ledger-entry.v1.schema.json": {
+      "kind": "schema",
+      "blobSha": "e45c009837e657691ef4341cc992c2f9b67dcf61",
+      "role": "Ledger receipt schema",
+      "blurb": "Defines append-only commit and rollup receipts with metrics, narrative sections, watch-outs, and evidence.",
+      "whyItExists": "Keeps the build log uniform so renderers and validation can trust every line.",
+      "pieces": [
+        {
+          "label": "Receipt identity",
+          "does": "Requires entry type, revisions, dates, branch, session, and kind.",
+          "why": "Lets rollups and duplicate checks find receipts reliably.",
+          "symbol": null
+        },
+        {
+          "label": "Narrative and evidence",
+          "does": "Defines headline, summary, changed notes, watch-outs, push-back prompts, files, and session references.",
+          "why": "Ensures every flagged commit includes a usable owner response.",
+          "symbol": null
+        }
+      ],
+      "ifChangedCarelessly": "Changing required narrative fields breaks both validation and receipt cards."
+    },
+    "schemas/map.v1.schema.json": {
+      "kind": "schema",
+      "blobSha": "8cffd10e49a908e5439f7b0c494de0b3f9f2d872",
+      "role": "Capability map schema",
+      "blurb": "Defines the capability map with bounded capability cards, flows, takeaways, glossary terms, and identifiers.",
+      "whyItExists": "Gives the agent a bounded structure for describing the system without inventing arbitrary shapes.",
+      "pieces": [
+        {
+          "label": "Capabilities",
+          "does": "Requires identifier, name, layer, category, prose fields, and assigned product files.",
+          "why": "Supports complete file coverage and stable flow endpoints.",
+          "symbol": null
+        },
+        {
+          "label": "Flows and glossary",
+          "does": "Defines cap-to-cap flows, plain takeaways, and glossary terminology.",
+          "why": "Keeps the map connected and readable for non-technical readers.",
+          "symbol": null
+        }
+      ],
+      "ifChangedCarelessly": "Relaxing the map shape can leave product files unassigned or flows without meaning."
+    }
+  }
+}
