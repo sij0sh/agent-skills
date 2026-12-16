@@ -245,7 +245,7 @@ def _drawer_html(path: str, blurb: dict, cap_id: str | None, cap_name: str | Non
     pieces_block = f'<div style="margin-top:8px"><b>{heading}:</b><div class="pieces-grid">{pieces}</div></div>' if pieces else ""
     if is_script:
         wiring = (
-            f'<div class="meta"><b>Needs:</b> '
+            '<div class="meta"><b>Needs:</b> '
             + ("".join(f'<button class="fpill" data-jump-file="{esc(d)}">{esc(d)}</button>' for d in deps) or "None")
             + " | <b>Used by:</b> "
             + ("".join(f'<button class="fpill" data-jump-file="{esc(u)}">{esc(u)}</button>' for u in used_by) or "None")
@@ -253,7 +253,7 @@ def _drawer_html(path: str, blurb: dict, cap_id: str | None, cap_name: str | Non
         )
     else:
         wiring = (
-            f'<div class="meta"><b>Referenced by:</b> '
+            '<div class="meta"><b>Referenced by:</b> '
             + ("".join(f'<button class="fpill" data-jump-file="{esc(u)}">{esc(u)}</button>' for u in used_by) or "None")
             + "</div>"
         )

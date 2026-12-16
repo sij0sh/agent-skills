@@ -6,7 +6,6 @@ import re
 import subprocess
 import tarfile
 import tempfile
-from pathlib import Path
 
 import scan_facts
 

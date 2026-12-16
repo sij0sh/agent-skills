@@ -57,4 +57,4 @@ PASS: docs/report.html (4 capabilities, widest blast: Code Scanner & Memory Brid
 
 Committed files: `docs/report-data/map.json`, `files.json`, `ledger.jsonl` (append-only), and `docs/report.html`. Schemas live in `schemas/`; contracts and writing rules in [references/](references/contracts.md).
 
-<sub>Derived from `SKILL.md`, `VERSION` (0.1.2), `scripts/reportflow.py`, `scripts/receipt_rules.py`, `scripts/remember_bridge.py`, and `references/contracts.md`.</sub>
+<sub>Derived from `SKILL.md`, `VERSION` (0.1.3), `scripts/reportflow.py`, `scripts/receipt_rules.py`, `scripts/remember_bridge.py`, and `references/contracts.md`.</sub>

@@ -35,13 +35,16 @@ def validate_schema(value, schema, where="$", errors=None):
     errors = [] if errors is None else errors
     if not isinstance(schema, dict):
         return errors
-    if "const" in schema and value != schema["const"]: errors.append(f"{where}: must equal {schema['const']!r}")
-    if "enum" in schema and value not in schema["enum"]: errors.append(f"{where}: {value!r} not in enum {schema['enum']}")
+    if "const" in schema and value != schema["const"]:
+        errors.append(f"{where}: must equal {schema['const']!r}")
+    if "enum" in schema and value not in schema["enum"]:
+        errors.append(f"{where}: {value!r} not in enum {schema['enum']}")
     kinds = schema.get("type")
     if kinds:
         allowed = kinds if isinstance(kinds, list) else [kinds]
         if not any(_is_type(value, k) for k in allowed):
-            errors.append(f"{where}: expected {'|'.join(allowed)}"); return errors
+            errors.append(f"{where}: expected {'|'.join(allowed)}")
+            return errors
     if isinstance(value, dict):
         for key in schema.get("required", []):
             if key not in value:
@@ -50,30 +53,41 @@ def validate_schema(value, schema, where="$", errors=None):
         extra = schema.get("additionalProperties", True)
         for key, val in value.items():
             child = f"{where}.{key}"
-            if key in props: validate_schema(val, props[key], child, errors)
-            elif extra is False: errors.append(f"{where}: unexpected property {key!r}")
-            elif isinstance(extra, dict): validate_schema(val, extra, child, errors)
+            if key in props:
+                validate_schema(val, props[key], child, errors)
+            elif extra is False:
+                errors.append(f"{where}: unexpected property {key!r}")
+            elif isinstance(extra, dict):
+                validate_schema(val, extra, child, errors)
     if isinstance(value, list):
-        if "minItems" in schema and len(value) < schema["minItems"]: errors.append(f"{where}: has {len(value)} items, need >= {schema['minItems']}")
-        if "maxItems" in schema and len(value) > schema["maxItems"]: errors.append(f"{where}: has {len(value)} items, need <= {schema['maxItems']}")
+        if "minItems" in schema and len(value) < schema["minItems"]:
+            errors.append(f"{where}: has {len(value)} items, need >= {schema['minItems']}")
+        if "maxItems" in schema and len(value) > schema["maxItems"]:
+            errors.append(f"{where}: has {len(value)} items, need <= {schema['maxItems']}")
         if schema.get("uniqueItems"):
             seen = set()
             for item in value:
                 key = json.dumps(item, sort_keys=True)
-                if key in seen: errors.append(f"{where}: duplicate item {item!r}")
+                if key in seen:
+                    errors.append(f"{where}: duplicate item {item!r}")
                 seen.add(key)
         if isinstance(schema.get("items"), dict):
             for i, item in enumerate(value):
                 validate_schema(item, schema["items"], f"{where}[{i}]", errors)
     if isinstance(value, str):
-        if "minLength" in schema and len(value) < schema["minLength"]: errors.append(f"{where}: {len(value)} chars < {schema['minLength']}")
-        if "maxLength" in schema and len(value) > schema["maxLength"]: errors.append(f"{where}: {len(value)} chars > {schema['maxLength']}")
+        if "minLength" in schema and len(value) < schema["minLength"]:
+            errors.append(f"{where}: {len(value)} chars < {schema['minLength']}")
+        if "maxLength" in schema and len(value) > schema["maxLength"]:
+            errors.append(f"{where}: {len(value)} chars > {schema['maxLength']}")
         if "pattern" in schema and not re.search(schema["pattern"], value):
             errors.append(f"{where}: does not match {schema['pattern']}")
-        if schema.get("format") == "date-time" and not _check_datetime(value): errors.append(f"{where}: invalid date-time {value!r}")
+        if schema.get("format") == "date-time" and not _check_datetime(value):
+            errors.append(f"{where}: invalid date-time {value!r}")
     if isinstance(value, (int, float)) and not isinstance(value, bool):
-        if "minimum" in schema and value < schema["minimum"]: errors.append(f"{where}: {value} < minimum {schema['minimum']}")
-        if "maximum" in schema and value > schema["maximum"]: errors.append(f"{where}: {value} > maximum {schema['maximum']}")
+        if "minimum" in schema and value < schema["minimum"]:
+            errors.append(f"{where}: {value} < minimum {schema['minimum']}")
+        if "maximum" in schema and value > schema["maximum"]:
+            errors.append(f"{where}: {value} > maximum {schema['maximum']}")
     return errors
 def ascii_errors(value, where="$"):
     errors = []
@@ -97,8 +111,7 @@ def prose_errors(text, where):
         if DIGIT_RE.search(text):
             errors.append(f"{where}: measured digit in prose")
     return errors
-def _check_text(errors, warnings, val, where, cap, required=True, plain=True,
-                allow_digits=False):
+def _check_text(errors, warnings, val, where, cap, required=True, plain=True, allow_digits=False):
     if not isinstance(val, str) or not val.strip():
         if required:
             errors.append(f"{where} is empty")
@@ -143,15 +156,12 @@ def validate_ledger_entry(entry, cap_ids=None, idx_label="entry"):
             errors.append(f"{idx_label}.watchouts[{i}] invalid flag: {flg}")
         else:
             seen_flags.add(flg)
-        _check_text(errors, warnings, w.get("plain"), f"{idx_label}.watchouts[{i}].plain",
-                    LIMITS["watch_plain"])
+        _check_text(errors, warnings, w.get("plain"), f"{idx_label}.watchouts[{i}].plain", LIMITS["watch_plain"])
         _check_text(errors, warnings, w.get("pushback"), f"{idx_label}.watchouts[{i}].pushback",
                     LIMITS["pushback"], plain=False)
     for req_flag in met.get("flags") or []:
         if req_flag not in seen_flags:
-            errors.append(
-                f"{idx_label}: triggered flag {req_flag} missing from narrative.watchouts"
-            )
+            errors.append(f"{idx_label}: triggered flag {req_flag} missing from narrative.watchouts")
     return errors, warnings
 def _validate_map(map_data, file_map, errors, warnings):
     errors += validate_schema(map_data, load_schema("map.v1.schema.json"))
@@ -187,7 +197,6 @@ def _validate_map(map_data, file_map, errors, warnings):
     for fpath in file_map:
         if fpath not in file_to_cap:
             errors.append(f"unassigned product file in map.json: {fpath}")
-    cap_fwd = {cid: set() for cid in cap_ids}
     return file_to_cap, cap_ids
 def _validate_flows(map_data, facts, file_to_cap, cap_ids, errors, warnings):
     cap_fwd = {cid: set() for cid in cap_ids}
@@ -203,17 +212,14 @@ def _validate_flows(map_data, facts, file_to_cap, cap_ids, errors, warnings):
             errors.append(f"flow references unknown capability: {src} -> {dst}")
         elif dst not in cap_fwd.get(src, set()):
             errors.append(f"unbacked flow {src} -> {dst}: no real edge in facts.json")
-        _check_text(errors, warnings, fl.get("label"), f"flow {src}->{dst}",
-                    LIMITS["flow_label"])
+        _check_text(errors, warnings, fl.get("label"), f"flow {src}->{dst}", LIMITS["flow_label"])
     for i, tk in enumerate(map_data.get("takeaways") or []):
         _check_text(errors, warnings, tk, f"map.takeaways[{i}]", LIMITS["takeaway"])
     for i, gl in enumerate(map_data.get("glossary") or []):
         if not isinstance(gl, dict):
             continue
-        _check_text(errors, warnings, gl.get("term"), f"map.glossary[{i}].term",
-                    LIMITS["term"], plain=False)
-        _check_text(errors, warnings, gl.get("plain"), f"map.glossary[{i}].plain",
-                    LIMITS["term_plain"])
+        _check_text(errors, warnings, gl.get("term"), f"map.glossary[{i}].term", LIMITS["term"], plain=False)
+        _check_text(errors, warnings, gl.get("plain"), f"map.glossary[{i}].plain", LIMITS["term_plain"])
 def _validate_files(files_data, file_map, ref_map, errors, warnings):
     if not isinstance(files_data, dict):
         errors.append("files.json: must be an object")
@@ -243,8 +249,7 @@ def _validate_files(files_data, file_map, ref_map, errors, warnings):
             errors.append(f"files.json[{p}]: reference file cannot have kind='script'")
         _check_text(errors, warnings, rec.get("role"), f"files[{p}].role", LIMITS["role"])
         _check_text(errors, warnings, rec.get("blurb"), f"files[{p}].blurb", LIMITS["blurb"])
-        _check_text(errors, warnings, rec.get("whyItExists"), f"files[{p}].whyItExists",
-                    LIMITS["why_exists"])
+        _check_text(errors, warnings, rec.get("whyItExists"), f"files[{p}].whyItExists", LIMITS["why_exists"])
         if rec.get("ifChangedCarelessly"):
             _check_text(errors, warnings, rec.get("ifChangedCarelessly"),
                         f"files[{p}].ifChangedCarelessly", LIMITS["careless"], required=False)
@@ -261,12 +266,9 @@ def _validate_files(files_data, file_map, ref_map, errors, warnings):
                     errors.append(f"files[{p}].pieces[{i}]: unknown symbol {sym!r}")
             elif sym is not None:
                 errors.append(f"files[{p}].pieces[{i}]: non-script piece must set symbol=null")
-            _check_text(errors, warnings, pc.get("label"), f"files[{p}].pieces[{i}].label",
-                        LIMITS["piece_label"])
-            _check_text(errors, warnings, pc.get("does"), f"files[{p}].pieces[{i}].does",
-                        LIMITS["piece_text"])
-            _check_text(errors, warnings, pc.get("why"), f"files[{p}].pieces[{i}].why",
-                        LIMITS["piece_text"])
+            _check_text(errors, warnings, pc.get("label"), f"files[{p}].pieces[{i}].label", LIMITS["piece_label"])
+            _check_text(errors, warnings, pc.get("does"), f"files[{p}].pieces[{i}].does", LIMITS["piece_text"])
+            _check_text(errors, warnings, pc.get("why"), f"files[{p}].pieces[{i}].why", LIMITS["piece_text"])
 def validate_map(map_data, facts=None):
     errors, warnings = [], []
     file_map = {f["path"]: f for f in (facts or {}).get("files", [])}
