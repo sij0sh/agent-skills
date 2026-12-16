@@ -1,10 +1,15 @@
 # Changelog
 
+## 0.3.1 - 2026-12-16
+
+- Simplify the README quick start around the shared package install.
+- Use simple terms labels in skill guidance.
+
 ## 0.3.0 - 2026-12-15
 
 - Drop the `brief.json` -> `mdbody.py` -> verbatim `body.md` JSON-to-Markdown compiler (`mdbody.py`, `schema.py`, `test_mdbody.py`) so agents write flexible, high-signal Markdown directly while deterministic scripts own `hero.svg` rendering and objective README linting.
 - Replace `init`/`render`/`verify` with stateless `hero` and `verify` subcommands in `readmeflow.py`, adding `<picture>` image-wrap checks and `$`-free Quick start fence checks alongside ASCII, placeholders, local links, raster header/size/width, `svglint`, heading order, and prose word budget.
-- Make Trade-offs and Alternatives optional (omit when obvious), add guidance for multi-pillar `## Why` sections, scannable plain-English benchmark tables (claim-bearing metrics only), headless-Chrome side-by-side comparison screenshots, and live install verification.
+- Make Trade-offs and Alternatives optional (omit when obvious), add guidance for multi-pillar `## Why` sections, scannable simple terms benchmark tables (claim-bearing metrics only), headless-Chrome side-by-side comparison screenshots, and live install verification.
 - Consolidate the four reference docs into one concise `references/guide.md` and simplify `SKILL.md` per `semantic-instructions`.
 
 ## 0.2.0 - 2026-12-15

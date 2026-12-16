@@ -15,43 +15,16 @@ PASS: README.md (words=216, images=0, svgs=1)
 ## Why readme
 
 - **Flexible Markdown, deterministic checks:** The agent writes Markdown directly instead of fighting a JSON-to-Markdown compiler, so `## Why` can use clear value pillars and benchmark tables while scripts enforce objective quality gates.
-- **High-signal proof over raw dumps:** Guides the agent to pick claim-bearing metrics, plain-English labels, and light/dark visual comparisons rather than opaque internal command output.
+- **High-signal proof over raw dumps:** Guides the agent to pick claim-bearing metrics, simple terms labels, and light/dark visual comparisons rather than opaque internal command output.
 - **Zero fluff by default:** Keeps visible prose under 450 words, drops obvious Trade-offs/Alternatives filler unless genuinely useful, and verifies install commands against live code.
-
-## Quick start
-
-**Requires:** Python 3.9+ (standard library only)
 
 ### Install
 
-Symlink the skill into your agent skills directory.
-
-```bash
-ln -s "$PWD" ~/.agents/skills/readme
-```
+Installed with the rest of [agent-skills](../README.md#install); the sync hook keeps the copy current.
 
 ### First run
 
-Invoke `/readme` in your agent, or generate a hero banner and verify directly:
-
-```bash
-python3 ~/.agents/skills/readme/scripts/readmeflow.py hero --project demo --tagline "Short value line."
-python3 ~/.agents/skills/readme/scripts/readmeflow.py verify
-```
-
-```text
-docs/assets/readme/hero.svg
-PASS: README.md (words=216, images=0, svgs=1)
-```
-
-<details>
-<summary>Uninstall</summary>
-
-Generated READMEs stay in your repos.
-
-```bash
-rm ~/.agents/skills/readme
-```
+Invoke `/readme` in your agent
 
 </details>
 
@@ -73,7 +46,7 @@ Pass `--root DIR` when running outside the target repository.
 
 ## Status & docs
 
-Active (0.3.0) - Python 3.9+ stdlib only; no runtime dependencies.
+Active (0.3.1) - Python 3.9+ stdlib only; no runtime dependencies.
 
 - [Skill definition](SKILL.md)
 - [Layout, proof, and style guide](references/guide.md)

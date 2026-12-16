@@ -20,7 +20,7 @@ Pick the format that makes the core claim obvious in 5 seconds:
     <img src="docs/assets/readme/proof.png" alt="Specific description of what the image shows" width="100%">
   </picture>
   ```
-- **Benchmarks:** Use a compact GFM table with plain-English names, only the claim-bearing metrics, and a column stating what each probe tests. Explicitly map any internal report labels (e.g. arm codes) in a short italic note.
+- **Benchmarks:** Use a compact GFM table with simple terms names, only the claim-bearing metrics, and a column stating what each probe tests. Explicitly map any internal report labels (e.g. arm codes) in a short italic note.
 - **Terminal output:** Use a `text` code fence only when 6-15 lines of self-contained output prove the value without needing footnotes to decode internal harness scripts.
 
 ## Style & Guardrails
