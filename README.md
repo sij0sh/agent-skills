@@ -2,21 +2,18 @@
 
 Five small skills for Claude Code, Pi, and Antigravity. A startup hook keeps installed copies current, and helper scripts turn complex CLI work into one cheap, repeatable command.
 
-<picture><img src="docs/assets/readme/skills.svg" alt="An agent harness loads five skills; each produces checks, evidence, a report, a README, or tighter instructions" width="100%"></picture>
+## My skills conventions
 
-## Why agent-skills
-
-- **Self-updating installs.** A hook shim mirrors every skill into `~/.agents/skills` and `~/.claude/skills` on each Pi start and each Claude Code session. Updating the package is the whole upgrade.
 - **Zero idle context.** `foundation`, `inspector`, `readme`, and `semantic-instructions` set `disable-model-invocation: true`, so they load only when you type their slash command. `remember` stays model-invocable because an agent should pull history on its own.
 - **Agent picks the workflow, scripts fix the output.** Each `SKILL.md` states the goal and completion check, not a step list. Deterministic Python scripts handle profiling, history queries, SVG linting, and verification, so complex results reproduce for the cost of one command.
 
-| Skill | Invocation | What it produces |
+| Skill | Invocation | Why |
 |---|---|---|
-| `foundation` | `/foundation` only | Self-tested `scripts/guardrails.py` |
-| `remember` | Agent or user | Evidence leads with commit SHAs and session refs |
-| `inspector` | `/inspector` only | Offline `docs/report.html`: system map + commit receipts |
-| `readme` | `/readme` only | Verified `README.md` + linted `hero.svg` |
-| `semantic-instructions` | `/semantic-instructions` only | Shorter `SKILL.md`, `AGENTS.md`, prompts |
+| `foundation` | `/foundation` only | Keep your codebase conventions in check and scale cleanly |
+| `remember` | Agent or user | Stateless maintaince-free memory system |
+| `inspector` | `/inspector` only | Scanable repo information for vibe coders |
+| `readme` | `/readme` only | Stanardize and polish your READMEs |
+| `semantic-instructions` | `/semantic-instructions` only | Starting point to fix agent instructions |
 
 ## Quick start
 
@@ -42,6 +39,8 @@ node agent-skills/hooks/sync.mjs --install
 Restart your agent (Pi: `/reload`), then type `/foundation`, `/inspector`, `/readme`, or `/semantic-instructions`, or ask about past decisions and let `remember` run.
 
 ### Update
+
+- **Self-updating installs.** A hook shim mirrors every skill into `~/.agents/skills` and `~/.claude/skills` on each Pi start and each Claude Code session. Updating the package is the whole upgrade.
 
 ```bash
 pi update --extensions
