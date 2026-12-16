@@ -1,0 +1,23 @@
+{
+  "name": "agent-skills",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "Minimal skills for Pi, Claude Code, and Antigravity",
+  "keywords": [
+    "pi-package"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sij0sh/agent-skills.git"
+  },
+  "pi": {
+    "extensions": [
+      "./hooks/pi-sync.ts"
+    ]
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  }
+}
