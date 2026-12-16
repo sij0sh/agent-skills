@@ -13,17 +13,17 @@ BLOCKS = ROOT / 'blocks'
 ALLOWED_SCRIPTS = {'discover', 'generate', 'self_test'}
 ALLOWED_BLOCKS = {'core', 'loc_budget', 'ci_parity', 'secrets_hygiene', 'ci_feedback', 'maps_cellular'}
 SCRIPT_LOCAL_EDGES = {
-    'discover': {'core', 'loc_budget'},
+    'discover': {'core'},
     'generate': {'discover'},
     'self_test': set(),
 }
 BLOCK_LOCAL_EDGES = {
     'core': set(),
-    'loc_budget': set(),
+    'loc_budget': {'core'},
     'ci_parity': {'core'},
     'secrets_hygiene': {'core'},
     'ci_feedback': {'core'},
-    'maps_cellular': set(),
+    'maps_cellular': {'core'},
 }
 STDLIB_ALLOWLIST = {
     '__future__', 'argparse', 'ast', 'importlib', 'json', 'math', 'os', 'pathlib',

@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from core import extract_active_workflow_commands, git_cmd, parse_runner_commands, read_workflows, strip_hash_comment
+from core import active_ci_commands, git_cmd, parse_runner_commands, strip_hash_comment
 
 ENV_TEMPLATE_NAMES = {'.env.example', '.env.sample', '.env.template'}
 
@@ -35,9 +35,7 @@ def check_secrets_hygiene(root: Path, cfg: dict[str, Any]) -> tuple[str, list[st
 
     secret_tokens = [str(t).lower() for t in ((cfg.get('ci') or {}).get('required_secret_tokens') or [])]
     if secret_tokens:
-        active_ci_cmds: list[str] = []
-        for text in read_workflows(root).values():
-            active_ci_cmds.extend(extract_active_workflow_commands(text))
+        active_ci_cmds = active_ci_commands(root)
         runner_kind = str((cfg.get('runner') or {}).get('kind') or 'none')
         combined = ('\n'.join(active_ci_cmds) + '\n' + parse_runner_commands(root, runner_kind)).lower()
         if not any(tok in combined for tok in secret_tokens):

@@ -2,53 +2,10 @@
 from __future__ import annotations
 
 import os
-import re
 from pathlib import Path
 from typing import Any
 
-DEFAULT_LANG_SPEC: dict[str, dict[str, Any]] = {
-    '.py': {'comments': ('#',), 'test_re': r'(^|/)(tests?|__tests__)/|(^|/)test_[^/]+\.py$|_test\.py$'},
-    '.ts': {'comments': ('//',), 'test_re': r'(\.(test|spec|fixture)\.[jt]sx?$)|(^|/)(tests?|__tests__)/'},
-    '.tsx': {'comments': ('//',), 'test_re': r'(\.(test|spec|fixture)\.[jt]sx?$)|(^|/)(tests?|__tests__)/'},
-    '.js': {'comments': ('//',), 'test_re': r'(\.(test|spec|fixture)\.[jt]sx?$)|(^|/)(tests?|__tests__)/'},
-    '.jsx': {'comments': ('//',), 'test_re': r'(\.(test|spec|fixture)\.[jt]sx?$)|(^|/)(tests?|__tests__)/'},
-    '.mjs': {'comments': ('//',), 'test_re': r'(\.(test|spec|fixture)\.[cm]?js$)|(^|/)(tests?|__tests__)/'},
-    '.cjs': {'comments': ('//',), 'test_re': r'(\.(test|spec|fixture)\.[cm]?js$)|(^|/)(tests?|__tests__)/'},
-    '.css': {'comments': ('/*',), 'test_re': r'^$'},
-    '.go': {'comments': ('//',), 'test_re': r'_test\.go$'},
-    '.rs': {'comments': ('//',), 'test_re': r'(^|/)tests/|_test\.rs$'},
-}
-DEFAULT_IGNORED_DIRS = {
-    '.git', 'node_modules', '.venv', 'venv', 'dist', 'build',
-    'coverage', '__pycache__', '.agents', 'target', 'vendor',
-}
-
-
-def count_effective_loc(path: Path, comment_prefixes: tuple[str, ...]) -> int:
-    raw = path.read_text(encoding='utf-8', errors='replace')
-    count = 0
-    for line in raw.splitlines():
-        stripped = line.strip()
-        if not stripped:
-            continue
-        if any(stripped.startswith(prefix) for prefix in comment_prefixes):
-            continue
-        count += 1
-    return count
-
-
-def build_ext_map(cfg: dict[str, Any]) -> dict[str, dict[str, Any]]:
-    ext_map: dict[str, dict[str, Any]] = {}
-    for lang in cfg.get('languages', []):
-        prefixes = tuple(lang.get('comment_prefixes') or ('//',))
-        patterns = [re.compile(p) for p in lang.get('test_patterns', [])]
-        for ext in lang.get('extensions', []):
-            ext_map[ext.lower()] = {'comments': prefixes, 'test_res': patterns}
-    if not ext_map:
-        for ext, spec in DEFAULT_LANG_SPEC.items():
-            ext_map[ext] = {'comments': spec['comments'], 'test_res': [re.compile(spec['test_re'])]}
-    return ext_map
-
+from core import DEFAULT_IGNORED_DIRS, build_ext_map, effective_loc
 
 def check_loc_budget(root: Path, cfg: dict[str, Any]) -> tuple[str, list[str]]:
     ext_map = build_ext_map(cfg)
@@ -79,10 +36,9 @@ def check_loc_budget(root: Path, cfg: dict[str, Any]) -> tuple[str, list[str]]:
             if rel in exclude_paths or any(rx.search(rel) for rx in spec['test_res']):
                 continue
 
-            loc = count_effective_loc(p, spec['comments'])
+            loc = effective_loc(p.read_text(encoding='utf-8', errors='replace'), spec['comments'])
             scanned += 1
-            if loc > max_seen:
-                max_seen = loc
+            max_seen = max(max_seen, loc)
 
             if legacy_root and (rel == legacy_root or rel.startswith(str(legacy_root).rstrip('/') + '/')):
                 legacy_loc += loc

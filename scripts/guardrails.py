@@ -23,29 +23,17 @@ CONFIG: dict[str, Any] = {'mode': 'brownfield',
  'languages': [{'name': 'python',
                 'extensions': ['.py'],
                 'comment_prefixes': ['#'],
-                'test_patterns': ['(^|/)(tests?|__tests__)/|(^|/)test_[^/]+\\.py$|_test\\.py$'],
-                'file_count': 117},
+                'test_patterns': ['(^|/)(tests?|__tests__)/|(^|/)test_[^/]+\\.py$|_test\\.py$']},
                {'name': 'typescript',
                 'extensions': ['.ts', '.tsx'],
                 'comment_prefixes': ['//'],
-                'test_patterns': ['(\\.(test|spec|fixture)\\.[jt]sx?$)|(^|/)(tests?|__tests__)/'],
-                'file_count': 1},
+                'test_patterns': ['(\\.(test|spec|fixture)\\.[jt]sx?$)|(^|/)(tests?|__tests__)/']},
                {'name': 'javascript',
                 'extensions': ['.js', '.jsx', '.mjs', '.cjs'],
                 'comment_prefixes': ['//'],
-                'test_patterns': ['(\\.(test|spec|fixture)\\.[cm]?[jt]sx?$)|(^|/)(tests?|__tests__)/'],
-                'file_count': 1}],
- 'ignored_dirs': ['.agents',
-                  '.git',
-                  '.venv',
-                  '__pycache__',
-                  'build',
-                  'coverage',
-                  'dist',
-                  'node_modules',
-                  'target',
-                  'vendor',
-                  'venv'],
+                'test_patterns': ['(\\.(test|spec|fixture)\\.[cm]?[jt]sx?$)|(^|/)(tests?|__tests__)/']}],
+ 'ignored_dirs': ['.agents', '.git', '.venv', '__pycache__', 'build', 'coverage', 'dist', 'node_modules',
+                  'target', 'vendor', 'venv'],
  'runner': {'kind': 'mise',
             'config_file': 'mise.toml',
             'check_cmd': ['mise', 'run', 'check'],
@@ -71,15 +59,38 @@ CONFIG: dict[str, Any] = {'mode': 'brownfield',
 # --- block: core ---
 
 RECURSION_ENV = 'FOUNDATION_GUARDRAILS_RUNNING'
-
-
 PLACEHOLDER_RE = re.compile(r'^\s*(:|true|echo\b)|<your-|placeholder|\btodo\b', re.IGNORECASE)
-
-
 YAML_FALSE_IF_RE = re.compile(r'^\s*if\s*:\s*(?:\$\{\{\s*)?false(?:\s*\}\})?\s*$', re.IGNORECASE)
+LANG_CATALOG: tuple[dict[str, Any], ...] = (
+    {'name': 'python', 'extensions': ['.py'], 'comment_prefixes': ['#'],
+     'test_patterns': [r'(^|/)(tests?|__tests__)/|(^|/)test_[^/]+\.py$|_test\.py$']},
+    {'name': 'typescript', 'extensions': ['.ts', '.tsx'], 'comment_prefixes': ['//'],
+     'test_patterns': [r'(\.(test|spec|fixture)\.[jt]sx?$)|(^|/)(tests?|__tests__)/']},
+    {'name': 'javascript', 'extensions': ['.js', '.jsx', '.mjs', '.cjs'], 'comment_prefixes': ['//'],
+     'test_patterns': [r'(\.(test|spec|fixture)\.[cm]?[jt]sx?$)|(^|/)(tests?|__tests__)/']},
+    {'name': 'go', 'extensions': ['.go'], 'comment_prefixes': ['//'], 'test_patterns': [r'_test\.go$']},
+    {'name': 'rust', 'extensions': ['.rs'], 'comment_prefixes': ['//'], 'test_patterns': [r'(^|/)tests/|_test\.rs$']},
+)
+DEFAULT_IGNORED_DIRS = {
+    '.git', 'node_modules', '.venv', 'venv', 'dist', 'build',
+    'coverage', '__pycache__', '.agents', 'target', 'vendor',
+}
 
 
-SCRIPT_CALL_RE = re.compile(r'\b(?:pnpm|npm\s+run|yarn|bun\s+run)\s+(?:run\s+)?([A-Za-z0-9:_-]+)')
+def effective_loc(text: str, comment_prefixes: tuple[str, ...]) -> int:
+    """Count non-blank lines that do not start with a comment prefix."""
+    return sum(1 for ln in text.splitlines() if (s := ln.strip()) and not s.startswith(comment_prefixes))
+
+
+def build_ext_map(cfg: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Map extension -> {comments, test_res}; falls back to LANG_CATALOG when no languages configured."""
+    ext_map: dict[str, dict[str, Any]] = {}
+    for lang in cfg.get('languages') or LANG_CATALOG:
+        prefixes = tuple(lang.get('comment_prefixes') or ('//',))
+        patterns = [re.compile(p) for p in lang.get('test_patterns', [])]
+        for ext in lang.get('extensions', []):
+            ext_map[ext.lower()] = {'comments': prefixes, 'test_res': patterns}
+    return ext_map
 
 
 def strip_hash_comment(line: str) -> str:
@@ -123,6 +134,10 @@ def read_workflows(root: Path) -> dict[str, str]:
     if gitlab.is_file():
         found['.gitlab-ci.yml'] = gitlab.read_text(encoding='utf-8', errors='replace')
     return found
+
+
+def active_ci_commands(root: Path) -> list[str]:
+    return [c for text in read_workflows(root).values() for c in extract_active_workflow_commands(text)]
 
 
 def extract_active_workflow_commands(yaml_text: str) -> list[str]:
@@ -333,27 +348,20 @@ def run_guardrails(
 ) -> dict[str, Any]:
     active_cfg = CONFIG if cfg is None else cfg
     g = globals()
+    plan = (
+        ('loc-budget', 'check_loc_budget', {}),
+        ('maps-cellular', 'check_maps_cellular', {'write': write_maps}),
+        ('ci-parity', 'check_ci_parity', {}),
+        ('secrets-hygiene', 'check_secrets_hygiene', {}),
+        ('runner-check', 'run_repo_check', {'skip': skip_runner}),
+        ('ci-feedback', 'check_ci_feedback',
+         {'skip': skip_ci, 'wait': wait_ci, 'timeout_s': ci_timeout, 'poll_interval_s': poll_interval}),
+    )
     stages: list[dict[str, Any]] = []
-
-    def add(stage_id: str, status: str, details: list[str]) -> None:
-        stages.append({'id': stage_id, 'status': status, 'details': details})
-
-    if 'check_loc_budget' in g:
-        add('loc-budget', *g['check_loc_budget'](root, active_cfg))
-    if 'check_maps_cellular' in g:
-        add('maps-cellular', *g['check_maps_cellular'](root, active_cfg, write=write_maps))
-    if 'check_ci_parity' in g:
-        add('ci-parity', *g['check_ci_parity'](root, active_cfg))
-    if 'check_secrets_hygiene' in g:
-        add('secrets-hygiene', *g['check_secrets_hygiene'](root, active_cfg))
-    add('runner-check', *run_repo_check(root, active_cfg, skip=skip_runner))
-    if 'check_ci_feedback' in g:
-        add(
-            'ci-feedback',
-            *g['check_ci_feedback'](
-                root, active_cfg, skip=skip_ci, wait=wait_ci, timeout_s=ci_timeout, poll_interval_s=poll_interval,
-            ),
-        )
+    for stage_id, fn_name, kwargs in plan:
+        if fn_name in g:
+            status, details = g[fn_name](root, active_cfg, **kwargs)
+            stages.append({'id': stage_id, 'status': status, 'details': details})
 
     failed = [s['id'] for s in stages if s['status'] == 'fail']
     return {
@@ -405,52 +413,6 @@ def main() -> int:
 
 # --- block: loc_budget ---
 
-DEFAULT_LANG_SPEC: dict[str, dict[str, Any]] = {
-    '.py': {'comments': ('#',), 'test_re': r'(^|/)(tests?|__tests__)/|(^|/)test_[^/]+\.py$|_test\.py$'},
-    '.ts': {'comments': ('//',), 'test_re': r'(\.(test|spec|fixture)\.[jt]sx?$)|(^|/)(tests?|__tests__)/'},
-    '.tsx': {'comments': ('//',), 'test_re': r'(\.(test|spec|fixture)\.[jt]sx?$)|(^|/)(tests?|__tests__)/'},
-    '.js': {'comments': ('//',), 'test_re': r'(\.(test|spec|fixture)\.[jt]sx?$)|(^|/)(tests?|__tests__)/'},
-    '.jsx': {'comments': ('//',), 'test_re': r'(\.(test|spec|fixture)\.[jt]sx?$)|(^|/)(tests?|__tests__)/'},
-    '.mjs': {'comments': ('//',), 'test_re': r'(\.(test|spec|fixture)\.[cm]?js$)|(^|/)(tests?|__tests__)/'},
-    '.cjs': {'comments': ('//',), 'test_re': r'(\.(test|spec|fixture)\.[cm]?js$)|(^|/)(tests?|__tests__)/'},
-    '.css': {'comments': ('/*',), 'test_re': r'^$'},
-    '.go': {'comments': ('//',), 'test_re': r'_test\.go$'},
-    '.rs': {'comments': ('//',), 'test_re': r'(^|/)tests/|_test\.rs$'},
-}
-
-
-DEFAULT_IGNORED_DIRS = {
-    '.git', 'node_modules', '.venv', 'venv', 'dist', 'build',
-    'coverage', '__pycache__', '.agents', 'target', 'vendor',
-}
-
-
-def count_effective_loc(path: Path, comment_prefixes: tuple[str, ...]) -> int:
-    raw = path.read_text(encoding='utf-8', errors='replace')
-    count = 0
-    for line in raw.splitlines():
-        stripped = line.strip()
-        if not stripped:
-            continue
-        if any(stripped.startswith(prefix) for prefix in comment_prefixes):
-            continue
-        count += 1
-    return count
-
-
-def build_ext_map(cfg: dict[str, Any]) -> dict[str, dict[str, Any]]:
-    ext_map: dict[str, dict[str, Any]] = {}
-    for lang in cfg.get('languages', []):
-        prefixes = tuple(lang.get('comment_prefixes') or ('//',))
-        patterns = [re.compile(p) for p in lang.get('test_patterns', [])]
-        for ext in lang.get('extensions', []):
-            ext_map[ext.lower()] = {'comments': prefixes, 'test_res': patterns}
-    if not ext_map:
-        for ext, spec in DEFAULT_LANG_SPEC.items():
-            ext_map[ext] = {'comments': spec['comments'], 'test_res': [re.compile(spec['test_re'])]}
-    return ext_map
-
-
 def check_loc_budget(root: Path, cfg: dict[str, Any]) -> tuple[str, list[str]]:
     ext_map = build_ext_map(cfg)
     ignored_dirs = set(cfg.get('ignored_dirs') or DEFAULT_IGNORED_DIRS)
@@ -480,10 +442,9 @@ def check_loc_budget(root: Path, cfg: dict[str, Any]) -> tuple[str, list[str]]:
             if rel in exclude_paths or any(rx.search(rel) for rx in spec['test_res']):
                 continue
 
-            loc = count_effective_loc(p, spec['comments'])
+            loc = effective_loc(p.read_text(encoding='utf-8', errors='replace'), spec['comments'])
             scanned += 1
-            if loc > max_seen:
-                max_seen = loc
+            max_seen = max(max_seen, loc)
 
             if legacy_root and (rel == legacy_root or rel.startswith(str(legacy_root).rstrip('/') + '/')):
                 legacy_loc += loc
@@ -599,9 +560,7 @@ def check_secrets_hygiene(root: Path, cfg: dict[str, Any]) -> tuple[str, list[st
 
     secret_tokens = [str(t).lower() for t in ((cfg.get('ci') or {}).get('required_secret_tokens') or [])]
     if secret_tokens:
-        active_ci_cmds: list[str] = []
-        for text in read_workflows(root).values():
-            active_ci_cmds.extend(extract_active_workflow_commands(text))
+        active_ci_cmds = active_ci_commands(root)
         runner_kind = str((cfg.get('runner') or {}).get('kind') or 'none')
         combined = ('\n'.join(active_ci_cmds) + '\n' + parse_runner_commands(root, runner_kind)).lower()
         if not any(tok in combined for tok in secret_tokens):
@@ -615,20 +574,10 @@ def check_secrets_hygiene(root: Path, cfg: dict[str, Any]) -> tuple[str, list[st
 # --- block: ci_feedback ---
 
 GITHUB_REMOTE_RE = re.compile(r'github\.com[:/]([^/\s]+)/([^/\s]+?)(?:\.git)?$')
-
-
 PASS_CONCLUSIONS = {'success'}
-
-
 HARD_FAIL_CONCLUSIONS = {'failure', 'timed_out', 'cancelled', 'action_required', 'stale'}
-
-
 ANSI_RE = re.compile(r'\x1b\[[0-9;?]*[ -/]*[@-~]')
-
-
 LOG_TS_RE = re.compile(r'^\ufeff?\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z ')
-
-
 API_HEADERS = {'Accept': 'application/vnd.github+json', 'User-Agent': 'foundation-guardrails'}
 
 
@@ -772,21 +721,18 @@ def check_ci_feedback(
 
             succeeded = [r for r in runs if r.get('conclusion') in PASS_CONCLUSIONS]
             unverified = [r for r in runs if r.get('conclusion') not in PASS_CONCLUSIONS]
-            succeeded_names = {str(r.get('name', '')) for r in succeeded}
-            missing_req = sorted(required_workflows - succeeded_names)
+            unv_desc = ', '.join(f'{r.get("name")} [{r.get("conclusion")}]' for r in unverified)
+            missing_req = sorted(required_workflows - {str(r.get('name', '')) for r in succeeded})
             if missing_req:
-                unv_desc = ', '.join(f'{r.get("name")} [{r.get("conclusion")}]' for r in unverified)
                 return 'fail', [
                     f'Required workflow(s) did not succeed for {sha[:12]}: {", ".join(missing_req)}.',
                     *([] if not unv_desc else [f'Non-passing runs: {unv_desc}']),
                 ]
             if not succeeded:
-                unv_desc = ', '.join(f'{r.get("name")} [{r.get("conclusion")}]' for r in unverified)
                 return 'fail', [f'0 workflow runs succeeded for {sha[:12]} ({unv_desc}); refusing to report PASS.']
 
             details = [f'{len(succeeded)} workflow run(s) succeeded for {sha[:12]}.']
             if unverified:
-                unv_desc = ', '.join(f'{r.get("name")} [{r.get("conclusion")}]' for r in unverified)
                 details.append(f'Note: {len(unverified)} non-required run(s) did not execute: {unv_desc}.')
             return 'pass', details
 

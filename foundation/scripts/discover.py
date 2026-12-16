@@ -14,41 +14,15 @@ BLOCKS_DIR = Path(__file__).resolve().parent.parent / 'blocks'
 if str(BLOCKS_DIR) not in sys.path:
     sys.path.insert(0, str(BLOCKS_DIR))
 
-from core import extract_active_workflow_commands, parse_mise_toml, read_workflows  # noqa: E402
-from loc_budget import DEFAULT_IGNORED_DIRS, count_effective_loc  # noqa: E402
-
-LANG_CATALOG: tuple[dict[str, Any], ...] = (
-    {
-        'name': 'python',
-        'extensions': ['.py'],
-        'comment_prefixes': ['#'],
-        'test_patterns': [r'(^|/)(tests?|__tests__)/|(^|/)test_[^/]+\.py$|_test\.py$'],
-    },
-    {
-        'name': 'typescript',
-        'extensions': ['.ts', '.tsx'],
-        'comment_prefixes': ['//'],
-        'test_patterns': [r'(\.(test|spec|fixture)\.[jt]sx?$)|(^|/)(tests?|__tests__)/'],
-    },
-    {
-        'name': 'javascript',
-        'extensions': ['.js', '.jsx', '.mjs', '.cjs'],
-        'comment_prefixes': ['//'],
-        'test_patterns': [r'(\.(test|spec|fixture)\.[cm]?[jt]sx?$)|(^|/)(tests?|__tests__)/'],
-    },
-    {
-        'name': 'go',
-        'extensions': ['.go'],
-        'comment_prefixes': ['//'],
-        'test_patterns': [r'_test\.go$'],
-    },
-    {
-        'name': 'rust',
-        'extensions': ['.rs'],
-        'comment_prefixes': ['//'],
-        'test_patterns': [r'(^|/)tests/|_test\.rs$'],
-    },
+from core import (  # noqa: E402
+    DEFAULT_IGNORED_DIRS,
+    LANG_CATALOG,
+    effective_loc,
+    extract_active_workflow_commands,
+    parse_mise_toml,
+    read_workflows,
 )
+
 WF_NAME_RE = re.compile(r'^\s*name\s*:\s*(.+?)\s*$', re.MULTILINE)
 SECRET_TOKENS = ['gitleaks', 'trufflehog', 'detect-secrets', 'gitleaks-action']
 
@@ -81,7 +55,7 @@ def _detect_languages(
                 continue
             counts[spec['name']] = counts.get(spec['name'], 0) + 1
             total_non_test += 1
-            loc = count_effective_loc(p, tuple(spec['comment_prefixes']))
+            loc = effective_loc(p.read_text(encoding='utf-8', errors='replace'), tuple(spec['comment_prefixes']))
             if loc > max_file_loc:
                 oversized[rel] = loc
 

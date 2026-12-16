@@ -47,6 +47,7 @@ def _extract_block(path: Path) -> tuple[set[str], dict[str, set[str]], list[str]
     plain_imports: set[str] = set()
     from_imports: dict[str, set[str]] = {}
     body_chunks: list[str] = []
+    prev_assign = False
 
     for idx, node in enumerate(tree.body):
         if idx == 0 and isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
@@ -66,9 +67,13 @@ def _extract_block(path: Path) -> tuple[set[str], dict[str, set[str]], list[str]
             continue
         if _is_main_guard(node) or _is_config_placeholder(node):
             continue
-        start = node.lineno - 1
-        end = node.end_lineno or node.lineno
-        body_chunks.append('\n'.join(lines[start:end]))
+        text = '\n'.join(lines[node.lineno - 1:node.end_lineno or node.lineno])
+        is_assign = isinstance(node, (ast.Assign, ast.AnnAssign))
+        if is_assign and prev_assign:
+            body_chunks[-1] += '\n' + text  # keep constant groups contiguous
+        else:
+            body_chunks.append(text)
+        prev_assign = is_assign
 
     return plain_imports, from_imports, body_chunks
 
@@ -100,7 +105,9 @@ def render(plan: dict[str, Any], blocks_dir: Path = BLOCKS_DIR) -> str:
         import_lines.append(f'from {mod} import {names}')
 
     runtime_cfg = {k: plan[k] for k in RUNTIME_CONFIG_KEYS if k in plan}
-    cfg_literal = pprint.pformat(runtime_cfg, width=100, sort_dicts=False)
+    if 'languages' in runtime_cfg:  # drop volatile file counts so regeneration is stable
+        runtime_cfg['languages'] = [{k: v for k, v in lang.items() if k != 'file_count'} for lang in runtime_cfg['languages']]
+    cfg_literal = pprint.pformat(runtime_cfg, width=110, sort_dicts=False, compact=True)
 
     header = (
         '#!/usr/bin/env python3\n'

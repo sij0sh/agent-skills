@@ -9,14 +9,15 @@ import re
 from pathlib import Path
 from typing import Any
 
+from core import DEFAULT_IGNORED_DIRS, build_ext_map, effective_loc
+
 CELL_DEFAULTS: dict[str, Any] = {
     'src_root': 'src',
     'cells_dir': 'features',
     'layers': ['shell', 'kernel', 'contracts', 'flows'],
     'enforce_cell_budgets': False,
     'check_filenames': True,
-    'max_file_loc': 400,
-    'warn_children': 12,
+        'warn_children': 12,
     'max_children': 15,
     'warn_cell_loc': 5000,
     'max_cell_loc': 10000,
@@ -158,7 +159,7 @@ def _measure_cell(
                 if err:
                     bad_names.append(err)
             raw = p.read_text(encoding='utf-8', errors='replace')
-            floc = sum(1 for ln in raw.splitlines() if (s := ln.strip()) and not any(s.startswith(c) for c in spec['comments']))
+            floc = effective_loc(raw, spec['comments'])
             tokens += math.ceil(len(raw.encode('utf-8')) / 4)
             if any(rx.search(rel) for rx in spec['test_res']):
                 test_loc += floc
@@ -178,20 +179,8 @@ def check_maps_cellular(root: Path, cfg: dict[str, Any], write: bool = False) ->
     if not mcfg.get('enabled', False):
         return 'na', ['Derived cellular maps disabled.']
 
-    ext_map: dict[str, dict[str, Any]] = {}
-    for lang in cfg.get('languages', []):
-        prefixes = tuple(lang.get('comment_prefixes') or ('//',))
-        patterns = [re.compile(p) for p in lang.get('test_patterns', [])]
-        for ext in lang.get('extensions', []):
-            ext_map[ext.lower()] = {'comments': prefixes, 'test_res': patterns}
-    if not ext_map:
-        ext_map = {
-            '.py': {'comments': ('#',), 'test_res': [re.compile(r'(^|/)tests?/|test_[^/]+\.py$|_test\.py$')]},
-            '.ts': {'comments': ('//',), 'test_res': [re.compile(r'\.(test|spec|fixture)\.[jt]sx?$')]},
-            '.tsx': {'comments': ('//',), 'test_res': [re.compile(r'\.(test|spec|fixture)\.[jt]sx?$')]},
-            '.js': {'comments': ('//',), 'test_res': [re.compile(r'\.(test|spec|fixture)\.[jt]sx?$')]},
-        }
-    ignored_dirs = set(cfg.get('ignored_dirs') or {'.git', 'node_modules', '.venv', 'dist', 'build', '__pycache__', '.agents'})
+    ext_map = build_ext_map(cfg)
+    ignored_dirs = set(cfg.get('ignored_dirs') or DEFAULT_IGNORED_DIRS)
 
     mode, groups = _discover_cells(root, mcfg)
     if not groups:

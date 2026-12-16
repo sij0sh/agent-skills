@@ -14,8 +14,37 @@ from typing import Any
 RECURSION_ENV = 'FOUNDATION_GUARDRAILS_RUNNING'
 PLACEHOLDER_RE = re.compile(r'^\s*(:|true|echo\b)|<your-|placeholder|\btodo\b', re.IGNORECASE)
 YAML_FALSE_IF_RE = re.compile(r'^\s*if\s*:\s*(?:\$\{\{\s*)?false(?:\s*\}\})?\s*$', re.IGNORECASE)
-SCRIPT_CALL_RE = re.compile(r'\b(?:pnpm|npm\s+run|yarn|bun\s+run)\s+(?:run\s+)?([A-Za-z0-9:_-]+)')
 CONFIG: dict[str, Any] = {}
+LANG_CATALOG: tuple[dict[str, Any], ...] = (
+    {'name': 'python', 'extensions': ['.py'], 'comment_prefixes': ['#'],
+     'test_patterns': [r'(^|/)(tests?|__tests__)/|(^|/)test_[^/]+\.py$|_test\.py$']},
+    {'name': 'typescript', 'extensions': ['.ts', '.tsx'], 'comment_prefixes': ['//'],
+     'test_patterns': [r'(\.(test|spec|fixture)\.[jt]sx?$)|(^|/)(tests?|__tests__)/']},
+    {'name': 'javascript', 'extensions': ['.js', '.jsx', '.mjs', '.cjs'], 'comment_prefixes': ['//'],
+     'test_patterns': [r'(\.(test|spec|fixture)\.[cm]?[jt]sx?$)|(^|/)(tests?|__tests__)/']},
+    {'name': 'go', 'extensions': ['.go'], 'comment_prefixes': ['//'], 'test_patterns': [r'_test\.go$']},
+    {'name': 'rust', 'extensions': ['.rs'], 'comment_prefixes': ['//'], 'test_patterns': [r'(^|/)tests/|_test\.rs$']},
+)
+DEFAULT_IGNORED_DIRS = {
+    '.git', 'node_modules', '.venv', 'venv', 'dist', 'build',
+    'coverage', '__pycache__', '.agents', 'target', 'vendor',
+}
+
+
+def effective_loc(text: str, comment_prefixes: tuple[str, ...]) -> int:
+    """Count non-blank lines that do not start with a comment prefix."""
+    return sum(1 for ln in text.splitlines() if (s := ln.strip()) and not s.startswith(comment_prefixes))
+
+
+def build_ext_map(cfg: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Map extension -> {comments, test_res}; falls back to LANG_CATALOG when no languages configured."""
+    ext_map: dict[str, dict[str, Any]] = {}
+    for lang in cfg.get('languages') or LANG_CATALOG:
+        prefixes = tuple(lang.get('comment_prefixes') or ('//',))
+        patterns = [re.compile(p) for p in lang.get('test_patterns', [])]
+        for ext in lang.get('extensions', []):
+            ext_map[ext.lower()] = {'comments': prefixes, 'test_res': patterns}
+    return ext_map
 
 
 def strip_hash_comment(line: str) -> str:
@@ -59,6 +88,10 @@ def read_workflows(root: Path) -> dict[str, str]:
     if gitlab.is_file():
         found['.gitlab-ci.yml'] = gitlab.read_text(encoding='utf-8', errors='replace')
     return found
+
+
+def active_ci_commands(root: Path) -> list[str]:
+    return [c for text in read_workflows(root).values() for c in extract_active_workflow_commands(text)]
 
 
 def extract_active_workflow_commands(yaml_text: str) -> list[str]:
@@ -269,27 +302,20 @@ def run_guardrails(
 ) -> dict[str, Any]:
     active_cfg = CONFIG if cfg is None else cfg
     g = globals()
+    plan = (
+        ('loc-budget', 'check_loc_budget', {}),
+        ('maps-cellular', 'check_maps_cellular', {'write': write_maps}),
+        ('ci-parity', 'check_ci_parity', {}),
+        ('secrets-hygiene', 'check_secrets_hygiene', {}),
+        ('runner-check', 'run_repo_check', {'skip': skip_runner}),
+        ('ci-feedback', 'check_ci_feedback',
+         {'skip': skip_ci, 'wait': wait_ci, 'timeout_s': ci_timeout, 'poll_interval_s': poll_interval}),
+    )
     stages: list[dict[str, Any]] = []
-
-    def add(stage_id: str, status: str, details: list[str]) -> None:
-        stages.append({'id': stage_id, 'status': status, 'details': details})
-
-    if 'check_loc_budget' in g:
-        add('loc-budget', *g['check_loc_budget'](root, active_cfg))
-    if 'check_maps_cellular' in g:
-        add('maps-cellular', *g['check_maps_cellular'](root, active_cfg, write=write_maps))
-    if 'check_ci_parity' in g:
-        add('ci-parity', *g['check_ci_parity'](root, active_cfg))
-    if 'check_secrets_hygiene' in g:
-        add('secrets-hygiene', *g['check_secrets_hygiene'](root, active_cfg))
-    add('runner-check', *run_repo_check(root, active_cfg, skip=skip_runner))
-    if 'check_ci_feedback' in g:
-        add(
-            'ci-feedback',
-            *g['check_ci_feedback'](
-                root, active_cfg, skip=skip_ci, wait=wait_ci, timeout_s=ci_timeout, poll_interval_s=poll_interval,
-            ),
-        )
+    for stage_id, fn_name, kwargs in plan:
+        if fn_name in g:
+            status, details = g[fn_name](root, active_cfg, **kwargs)
+            stages.append({'id': stage_id, 'status': status, 'details': details})
 
     failed = [s['id'] for s in stages if s['status'] == 'fail']
     return {

@@ -161,21 +161,18 @@ def check_ci_feedback(
 
             succeeded = [r for r in runs if r.get('conclusion') in PASS_CONCLUSIONS]
             unverified = [r for r in runs if r.get('conclusion') not in PASS_CONCLUSIONS]
-            succeeded_names = {str(r.get('name', '')) for r in succeeded}
-            missing_req = sorted(required_workflows - succeeded_names)
+            unv_desc = ', '.join(f'{r.get("name")} [{r.get("conclusion")}]' for r in unverified)
+            missing_req = sorted(required_workflows - {str(r.get('name', '')) for r in succeeded})
             if missing_req:
-                unv_desc = ', '.join(f'{r.get("name")} [{r.get("conclusion")}]' for r in unverified)
                 return 'fail', [
                     f'Required workflow(s) did not succeed for {sha[:12]}: {", ".join(missing_req)}.',
                     *([] if not unv_desc else [f'Non-passing runs: {unv_desc}']),
                 ]
             if not succeeded:
-                unv_desc = ', '.join(f'{r.get("name")} [{r.get("conclusion")}]' for r in unverified)
                 return 'fail', [f'0 workflow runs succeeded for {sha[:12]} ({unv_desc}); refusing to report PASS.']
 
             details = [f'{len(succeeded)} workflow run(s) succeeded for {sha[:12]}.']
             if unverified:
-                unv_desc = ', '.join(f'{r.get("name")} [{r.get("conclusion")}]' for r in unverified)
                 details.append(f'Note: {len(unverified)} non-required run(s) did not execute: {unv_desc}.')
             return 'pass', details
 
