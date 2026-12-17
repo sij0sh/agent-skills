@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "context-packet.v1.json",
   "title": "ContextPacket (remember context)",
-  "description": "Goal-ranked retrieval evidence: files with optional symbol line ranges, repo map, verified pitfalls, test command.",
+  "description": "Goal-ranked retrieval evidence: files with optional symbol line ranges, repo map, verified pitfalls, human invariants, verification targets, prior recordings, test command, coverage.",
   "type": "object",
   "required": ["schema_version", "query", "files", "budget"],
   "additionalProperties": false,
@@ -38,6 +38,9 @@
       }
     },
     "pitfalls": { "type": "array", "items": { "$ref": "#/$defs/pitfall" } },
+    "invariants": { "type": "array", "items": { "$ref": "#/$defs/invariant" } },
+    "verification_targets": { "type": "array", "items": { "$ref": "#/$defs/verification_target" } },
+    "prior_recordings": { "type": "array", "items": { "type": "string", "minLength": 1 } },
     "test_cmd": { "type": "string", "minLength": 1 },
     "budget": {
       "type": "object",
@@ -47,6 +50,26 @@
         "max_read_bytes": { "type": "integer", "minimum": 1 },
         "max_single_file_bytes": { "type": "integer", "minimum": 1 },
         "used_bytes": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "required": ["graph_complete", "recordings_complete", "views"],
+      "additionalProperties": false,
+      "properties": {
+        "graph_complete": { "type": "boolean" },
+        "recordings_complete": { "type": "boolean" },
+        "views": {
+          "type": "object",
+          "required": ["pitfall", "invariant", "task", "decision"],
+          "additionalProperties": false,
+          "properties": {
+            "pitfall": { "$ref": "#/$defs/view_state" },
+            "invariant": { "$ref": "#/$defs/view_state" },
+            "task": { "$ref": "#/$defs/view_state" },
+            "decision": { "$ref": "#/$defs/view_state" }
+          }
+        }
       }
     }
   },
@@ -84,6 +107,30 @@
         "source": { "type": "string", "minLength": 1 },
         "verified": { "const": true }
       }
-    }
+    },
+    "invariant": {
+      "type": "object",
+      "required": ["text", "authority", "paths", "source"],
+      "additionalProperties": false,
+      "properties": {
+        "text": { "type": "string", "minLength": 1 },
+        "authority": { "const": "human" },
+        "paths": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "cite": { "type": "string", "minLength": 1 },
+        "timestamp": { "type": "string", "minLength": 1 },
+        "source": { "type": "string", "minLength": 1 }
+      }
+    },
+    "verification_target": {
+      "type": "object",
+      "required": ["path", "reason", "via"],
+      "additionalProperties": false,
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "reason": { "const": "TESTS" },
+        "via": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "view_state": { "enum": ["leads_found", "not_searched", "unavailable", "none_found_in_scanned_scope"] }
   }
 }

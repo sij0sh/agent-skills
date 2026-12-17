@@ -54,6 +54,8 @@ OPERATIONS = {op.name: op for op in (
               "context", "Goal-ranked files with symbol ranges, repo map, verified pitfalls, test command."),
     Operation("slices", "Emit a HistoricSliceSet JSON of relevant session slices to stdout (unpaged).",
               "slices", "Rank compaction-bounded session slices for a goal, each with its Git anchor."),
+    Operation("audit", "Emit single-session audit JSON to stdout (unpaged): dimensions, signals, telemetry; no source graph.",
+              "audit", "Post-node evidence for one session: verification, test edits, rereads, open calls."),
 )}
 
 # Operations whose subcommand help shows the short common-interface summary.
@@ -107,6 +109,7 @@ TRACE = ("trace",)
 INVESTIGATE = ("investigate",)
 CONTEXT = ("context",)
 SLICES = ("slices",)
+AUDIT = ("audit",)
 RETRIEVE = INVESTIGATE + CONTEXT  # context runs investigate for its history rows
 HISTORIC = RETRIEVE + SLICES
 GRAPH_ARGS = (
@@ -217,7 +220,15 @@ GRAPH_ARGS = (
     arg("--no-repo-map", ops=CONTEXT, action="store_true", help="Omit repo_map (tree paths + symbol line index)"),
     arg("--include-pitfalls", ops=CONTEXT, action="store_true",
         help="Add up to 2 plugin/session pitfalls whose paths have no commits since"),
-    arg("--budget", ops=("query", "inspect", "show", "activity", "signals", "trace", "investigate", "context"),
+    arg("--include-invariants", ops=CONTEXT, action="store_true",
+        help="Add up to 4 human-authority invariants (plugin and session requirements)"),
+    arg("session_file", ops=AUDIT, help="Recording to audit (Pi, Claude Code, ...); read even if still active"),
+    arg("--prior-recording", ops=AUDIT, action="append", default=[],
+        help="Earlier recording for cross-session links (failure_after_fix); repeatable"),
+    arg("--path", ops=AUDIT, action="append", default=[], help="Expected write scope; edits elsewhere are reported"),
+    arg("--max-scan-bytes", ops=AUDIT, type=positive, help="Per-harness scan byte limit"),
+    arg("--max-events", ops=AUDIT, type=positive, help="Per-harness event limit"),
+    arg("--budget", ops=("query", "inspect", "show", "activity", "signals", "trace", "investigate", "context", "audit"),
         choices="POLICIES", default="standard"),
     arg("--budget", ops=SLICES, choices="POLICIES", default="deep", help="Scan policy (deep: archaeology spans months)"),
 )
@@ -299,7 +310,7 @@ class GraphParser(argparse.ArgumentParser):
 def graph_parser():
     """remember.py: every operation, one parser."""
     shared = add(argparse.ArgumentParser(add_help=False, argument_default=argparse.SUPPRESS), GRAPH_SHARED)
-    p = GraphParser(description="Remember: investigate, map, find, inspect, trace, activity, signals, show, query, context, slices, describe.", parents=[shared])
+    p = GraphParser(description="Remember: investigate, map, find, inspect, trace, activity, signals, show, query, context, slices, audit, describe.", parents=[shared])
     sub = p.add_subparsers(dest="action")
     for name, op in OPERATIONS.items():
         text = op.summary if name in VIEWS else op.help

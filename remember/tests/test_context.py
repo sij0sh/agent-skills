@@ -7,6 +7,7 @@ from pathlib import Path
 
 from schema_check import validate
 from support import invoke
+import test_investigate as investigate_tests
 
 
 MINIMAL = {"schema_version": 1, "query": {"goal": "g", "paths": []}, "files": [],
@@ -63,6 +64,12 @@ class ContextTests(unittest.TestCase):
         self.assertIs(doc["repo"]["dirty"], False)
         self.assertRegex(doc["repo"]["head"], r"^[0-9a-f]{40}$")
         self.assertFalse({"closing_anchor", "recommended_thinking", "task", "options"} & set(doc))
+        self.assertEqual(doc["verification_targets"],
+                         [{"path": "tests/test_core.py", "reason": "TESTS", "via": ["src/core.py"]}])
+        self.assertEqual(doc["coverage"], {"graph_complete": True, "recordings_complete": False,
+                                           "views": dict.fromkeys(("pitfall", "invariant", "task", "decision"),
+                                                                  "not_searched")})
+        self.assertFalse({"invariants", "prior_recordings"} & set(doc))
 
     def test_flags(self):
         self.git_init()
@@ -96,6 +103,35 @@ class ContextTests(unittest.TestCase):
         self.assertIn("sessions", names)
         self.assertFalse(names & {"notes", "assets", "workflow_runs", "workflow_decisions", "recon_snapshots"})
 
+
+class HistoryEvidenceTests(unittest.TestCase):
+    """--include-invariants, prior_recordings and recording coverage from investigate."""
+
+    _base = investigate_tests.InvestigateTests  # reuse its repo + Pi recording builders, not its tests
+    setUp, git, commit, session = _base.setUp, _base.git, _base.commit, _base.session
+
+    def context(self, *args):
+        p = invoke(["context", *args, "--recordings", self.archive, "--repo", self.repo, "--cache", self.cache],
+                   env={name: None for name in investigate_tests.ENV_DROP})
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        doc = p.json()
+        self.assertEqual(validate(doc), [])
+        return doc
+
+    def test_human_invariant_with_backing_recording(self):
+        rec = self.session("old", [("user", "Timestamps in exports must stay UTC; the billing team parses them."),
+                                   ("assistant", "Understood.")])
+        doc = self.context("export", "button", "table", "--include-invariants")
+        self.assertEqual(len(doc["invariants"]), 1)
+        inv = doc["invariants"][0]
+        self.assertIn("must stay UTC", inv["text"])
+        self.assertEqual((inv["authority"], inv["source"]), ("human", "session"))
+        self.assertIn("@", inv["cite"])
+        self.assertEqual([Path(p).name for p in doc["prior_recordings"]], [rec.name])
+        self.assertEqual(doc["coverage"]["views"]["invariant"], "leads_found")
+        self.assertIs(doc["coverage"]["recordings_complete"], True)
+        bare = self.context("export", "button", "table")
+        self.assertFalse({"invariants", "prior_recordings"} & set(bare))
 
 
 class GoalMapTests(unittest.TestCase):

@@ -229,6 +229,7 @@ class RuntimeOpsMixin:
         active = packet.active
         deadline.check()
         leads = list(packet.leads.values())
+        self.lead_files = {lead["id"]: key[0] for key, lead in packet.leads.items() if key and key[0]}
         prior = packet.prior
         rows = investigate.order(leads, prior)
         views = investigate.views(leads, providers, not args.no_sessions)

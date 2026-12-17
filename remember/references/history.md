@@ -92,3 +92,15 @@ Goal: let SDK agents use skills and extensions without granting that access to r
 ## Evaluating a handoff
 
 Record four observations separately, each with its witness or **unknown**: which relevant ref was opened; which fact current source or a commit corroborated; which identifiable action used that fact downstream of the result on the same conversation branch; and what task outcome was observed. Opening a lead is not applying it. A sibling action does not establish uptake, and a later passing test alone establishes neither application nor causal benefit.
+
+## context evidence fields
+
+- `--include-invariants`: max 4 human rules (plugin `invariant` leads, session requirements); not staleness-filtered.
+- `verification_targets` `{path, reason: TESTS, via}`: static test imports, not run. `prior_recordings`: files behind emitted pitfalls/invariants.
+- `coverage` `{graph_complete, recordings_complete, views}`: incomplete → `--budget deep` may add evidence.
+
+## audit
+
+- `audit SESSION_FILE`: reads only it + `--prior-recording`; no active-session filter; never loads the graph.
+- `dimensions` (reconciliation outcomes); `signals`: `unattributed_tests`, `test_edited_after_failure` (`test_weakened_after_failure`: removed > added or no source edit), `check_predates_change`, `edits_outside_paths` (vs `--path`), `failure_after_fix`; `telemetry`: rereads, open calls, failed edits.
+- Facts only; pass/retry/escalate is caller policy.

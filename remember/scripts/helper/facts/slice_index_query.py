@@ -190,7 +190,7 @@ def _should_use_index(args, store, exclude_files=()):
 
 def recordings_for_investigate(args, providers, deadline, words, paths=(), shas=(), errors=(),
                                exclude_files=()):
-    """Phase 2 candidate lookup for `investigate`/`checkpoint`: structural seeds + non-read_content FTS5."""
+    """Phase 2 candidate lookup for `investigate`/`context`: structural seeds + non-read_content FTS5."""
     from .slice_index import sync
 
     if not _should_use_index(args, providers.store, exclude_files):

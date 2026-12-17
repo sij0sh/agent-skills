@@ -7,7 +7,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import audit_presets, context, graph_cli, investigate, slices
+from . import audit, audit_presets, context, graph_cli, investigate, slices
 from ..query import catalog
 from ..facts import plugins
 from ..core import continuations, delivery
@@ -58,7 +58,8 @@ def normalize_prefix(argv):
 
 def normalize(args, argv):
     args = derive(args)
-    if args.action in ("query", "inspect", "show", "activity", "signals", "trace", "investigate", "context", "slices"):
+    if args.action in ("query", "inspect", "show", "activity", "signals", "trace", "investigate", "context", "slices",
+                       "audit"):
         policy = POLICIES[args.budget]
         if args.action in ("investigate", "context", "slices"):
             # Old work is the point of prior_work: always read the deep commit window (cheap).
@@ -117,6 +118,7 @@ class Runtime(RuntimeInspectMixin, RuntimeOpsMixin):
         self.args = request.args
         self.store = resolve_provider(self.args.repo, self.args.cache, getattr(self.args, 'graph_cmd', None))
         self.plugin_leads, self.plugin_signals = [], {"paths": [], "topics": []}
+        self.lead_files = {}  # investigate lead id -> recording file (context prior_recordings)
 
     def base_argv(self):
         argv = list(self.request.argv)
@@ -364,8 +366,9 @@ def run_context(args, argv, expected):
 
     def history():
         with Deadline(30) as deadline:
-            rows = runtime.investigate(deadline).document["results"]
-        return rows, runtime.plugin_leads, runtime.plugin_signals
+            document = runtime.investigate(deadline).document
+        return {"rows": document["results"], "plugin_leads": runtime.plugin_leads, "signals": runtime.plugin_signals,
+                "lead_files": runtime.lead_files, "document": document}
     doc = context.build(args, runtime.store, GitResolver(), history)
     sys.stdout.write(json.dumps(doc, indent=2) + "\n")
     return 0
@@ -389,8 +392,21 @@ def run_slices(args, argv, expected):
     return 0
 
 
+def run_audit(args, argv, expected):
+    """Raw audit JSON on stdout (no envelope, no paging); table is a summary. Never loads the source graph."""
+    with Deadline(args.seconds) as deadline:
+        doc = audit.build(args, deadline)
+    if args.format == "table":
+        rows = audit.table_rows(doc)
+        out = {"status": "ok", "operation": "audit", "results": rows, "delivery": {"total": len(rows)}}
+        sys.stdout.write(render_table(out, args.fields or list(audit.TABLE_COLUMNS)) + "\n")
+    else:
+        sys.stdout.write(json.dumps(doc, indent=2) + "\n")
+    return 0
+
+
 ROUTES = {"runtime": run_runtime, "describe": run_describe, "graph": run_graph, "context": run_context,
-          "slices": run_slices}
+          "slices": run_slices, "audit": run_audit}
 
 
 def main(argv=None):

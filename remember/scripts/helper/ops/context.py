@@ -13,6 +13,7 @@ from pathlib import Path, PurePosixPath
 
 from ..graph import queries as graph_queries
 from ..graph.queries import impact
+from . import context_evidence as evidence
 
 SCHEMA_VERSION = 1
 HEX_SHA = re.compile(r"^[0-9a-f]{7,40}$")
@@ -68,15 +69,19 @@ def detect_baseline(root):
     return None
 
 
-def impact_paths(graph, targets, max_tests=None):
-    """Tests (first `max_tests`), direct consumers/cross-domain siblings, then 1-hop deps of resolvable targets."""
+def impact_rows(graph, targets):
+    """1-hop impact rows for resolvable targets ([] when none resolve)."""
     resolvable = [t for t in targets if len(graph.resolve(t)) == 1]
     if not resolvable:
         return []
     try:
-        rows = impact(graph, resolvable, depth=1)["results"]
+        return impact(graph, resolvable, depth=1)["results"]
     except (ValueError, KeyError):
         return []
+
+
+def impact_paths(rows, max_tests=None):
+    """Tests (first `max_tests`), direct consumers/cross-domain siblings, then 1-hop deps."""
     tests = [r["test"].get("path") for r in rows if r.get("kind") == "verification" and isinstance(r.get("test"), dict)]
     consumers = [r.get("path") for r in rows if (r.get("role") == "possible_consumer" and r.get("reach") == "direct")
                  or r.get("kind") == "cross_cutting_sibling"]
@@ -366,19 +371,20 @@ def paths_of(values):
 
 
 def build(args, store, resolver, history):
-    """ContextPacket v1 dict. `history()` returns (investigate rows, plugin leads, plugin signals); it may
+    """ContextPacket v1 dict. `history()` returns {rows, plugin_leads, signals, lead_files, document}; it may
     raise ValueError (no usable goal)."""
     goal = " ".join(args.goal or ()).strip()
     if not goal:
         raise ValueError("context requires GOAL words")
     root = store.root
     targets = paths_of(args.path)
-    rows, plugin_leads, signals = [], [], {}
+    found, ran = {}, False
     if not args.no_sessions:
         try:
-            rows, plugin_leads, signals = history()
+            found, ran = history(), True
         except ValueError:  # generic goal words or no recordings: graph and targets still apply
             pass
+    rows, plugin_leads, signals = found.get("rows", []), found.get("plugin_leads", []), found.get("signals", {})
     try:
         graph = graph_queries.get_graph(store, args)
     except (ValueError, OSError):
@@ -388,7 +394,8 @@ def build(args, store, resolver, history):
     symbols = symbol_index(graph)
     ranked, matched = rank_goal_files(root, graph, goal, symbols, exclude=targets)
     seeds = list(dict.fromkeys([*targets, *ranked[:3]]))
-    impacted = impact_paths(graph, seeds, None if targets else 3) if graph and seeds else []
+    affected = impact_rows(graph, seeds) if graph and seeds else []
+    impacted = impact_paths(affected, None if targets else 3)
     reasons = {}
     for reason, group in (("target", targets), ("ranked", ranked), ("signal", signal_paths),
                           ("impact", impacted), ("prior_work", list(prior_paths(rows)))):
@@ -403,9 +410,21 @@ def build(args, store, resolver, history):
     test_cmd = None if args.no_test_cmd else (args.test_cmd or detect_baseline(root))
     doc = {"schema_version": SCHEMA_VERSION, "query": {"goal": goal, "paths": targets},
            **({"repo": repo} if repo else {}), "files": files, **({"repo_map": rmap} if rmap else {})}
+    backing = []
     if args.include_pitfalls and repo:
         doc["pitfalls"] = pitfalls(resolver, repo["root"], rows, plugin_leads)
+        backing += [r.get("id") for r in rows if r.get("ref") in {p.get("cite") for p in doc["pitfalls"]}]
+    if args.include_invariants:
+        doc["invariants"], invariant_leads = evidence.invariants(rows, plugin_leads)
+        backing += invariant_leads
+    targets_tested = evidence.verification_targets(graph, affected)
+    if targets_tested:
+        doc["verification_targets"] = targets_tested
+    recordings = evidence.prior_recordings(backing, found.get("lead_files") or {})
+    if recordings:
+        doc["prior_recordings"] = recordings
     if test_cmd:
         doc["test_cmd"] = test_cmd
     doc["budget"] = {"max_read_bytes": budget, "max_single_file_bytes": single, "used_bytes": used}
+    doc["coverage"] = evidence.coverage(graph, ran, found.get("document"))
     return doc

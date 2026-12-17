@@ -2,6 +2,11 @@
 
 One entry per release. A release bumps `VERSION` and adds one entry here.
 
+## [0.5.55] - 2026-12-17
+
+- `context`: additive optional fields `invariants` (`--include-invariants`; human authority), `verification_targets`, `prior_recordings`, `coverage`. Schema updated.
+- New `audit SESSION_FILE`: single-session dimensions, signals (`unattributed_tests`, `test_edited_after_failure`, `check_predates_change`, `edits_outside_paths`, `failure_after_fix`) and telemetry; reads only named recordings; never loads the source graph.
+
 ## [0.5.52] - 2026-12-11
 
 - Fact-Plugins also load from `$XDG_CONFIG_HOME/remember/plugins.json` (default `~/.config/remember/plugins.json`; relative `$XDG_CONFIG_HOME` ignored). Precedence: `--plugin` > `$REMEMBER_PLUGINS` > XDG > `settings.json`. User installs no longer dirty the tracked skill repo.
