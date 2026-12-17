@@ -2,6 +2,10 @@
 
 One entry per release. A release bumps `VERSION` and adds one entry here.
 
+## [0.5.56] - 2026-12-17
+
+- `TEST_COMMAND` matches scoped JS/TS runners: `node [flags] --test`, `vitest`, `jest` (npx/bunx/pnpx, command position, path prefix); no `.config`/`--test-*` false positives. `audit` now counts their `test_runs` and test-weakening signals.
+
 ## [0.5.55] - 2026-12-17
 
 - `context`: additive optional fields `invariants` (`--include-invariants`; human authority), `verification_targets`, `prior_recordings`, `coverage`. Schema updated.

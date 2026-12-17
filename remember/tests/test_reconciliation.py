@@ -195,6 +195,22 @@ class OutcomeTests(unittest.TestCase):
         for command in ("pytest -q", "cd x && pytest 2>&1", "pytest >log 2>&1"):
             self.assertEqual(reconciliation.test_attribution(command), "attributable", command)
 
+    def test_js_ts_scoped_test_commands(self):
+        for command in ("node --test test/pricing.test.js",
+                        "node --experimental-strip-types --no-warnings --test 'test/invoice.test.ts'",
+                        "npx vitest run 'test/a.spec.ts'", "npx jest --runInBand 'test/a.spec.ts'",
+                        "./node_modules/.bin/vitest run", "CI=1 pnpm exec vitest run",
+                        "cd pkg && jest test/a.test.js"):
+            self.assertEqual(reconciliation.command_kinds(command), ["test"], command)
+            self.assertEqual(reconciliation.test_attribution(command), "attributable", command)
+        for command in ("node --test test/pricing.test.js || true", "npx vitest run 'test/a.spec.ts'; echo ok"):
+            self.assertEqual(reconciliation.command_kinds(command), ["test"], command)
+            self.assertEqual(reconciliation.test_attribution(command), "compound_command", command)
+        for command in ("node --test-name-pattern=foo app.js", "node script.js --test", "cat vitest.config.ts",
+                        "cat jest.config.js", "npm install -D vitest jest", "ls node_modules/.bin/vitest"):
+            self.assertEqual(reconciliation.command_kinds(command), [], command)
+            self.assertIsNone(reconciliation.test_attribution(command), command)
+
     def test_unverified_full_sha_is_not_a_git_fact(self):
         for resolved in ("unknown", "false"):
             wits = [witness("w", "a" * 40, 3, object_resolved=resolved, reachable_from_head="unknown")]

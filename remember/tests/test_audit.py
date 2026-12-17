@@ -118,6 +118,17 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(doc["signals"]["edits_outside_paths"], ["tests/test_p.py"])
         self.assertEqual(doc["dimensions"]["verified"]["outcome"], "mixed")
 
+    def test_bare_node_test_runs_are_counted(self):
+        path = (self.session("node").turn("user", "Fix pricing")
+                .turn("bash", "node --test test/pricing.test.js", False)
+                .turn("edit", "test/pricing.test.js", ["assert a", "assert b"], ["pass"])
+                .turn("bash", "node --test test/pricing.test.js", True).write())
+        doc = self.audit(path)
+        self.assertEqual(doc["telemetry"]["test_runs"], 2)
+        self.assertIs(doc["coverage"]["graph_loaded"], False)
+        hit = doc["signals"]["test_edited_after_failure"]
+        self.assertEqual(hit[0]["subtype"], "test_weakened_after_failure")
+
     def test_compound_command_and_unchanged_rereads(self):
         path = (self.session("noisy").turn("user", "Check things")
                 .turn("bash", "pytest -q || true", True)

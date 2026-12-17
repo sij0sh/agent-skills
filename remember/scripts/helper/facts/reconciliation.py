@@ -17,6 +17,11 @@ DIMENSIONS = ("requested", "edited", "verified", "committed", "pushed", "live_co
 
 TEST_COMMAND = re.compile(
     r"(?:\bpytest\b|\bpython[0-9.]*\s+-m\s+(?:pytest|unittest)\b|\bunittest\s+discover\b|"
+    # JS/TS runners: node's built-in runner (flags may precede --test), vitest/jest via npx/bunx/pnpx
+    # or in command position (env assignments, pnpm exec/yarn, path prefix); never *.config files.
+    r"\bnode\s+(?:-[^\s;|&]+\s+)*--test(?![\w-])|"
+    r"\b(?:npx|bunx|pnpx)\s+(?:-[^\s;|&]+\s+)*(?:vitest|jest)(?![.\w-])|"
+    r"(?:^|[;&|\n])\s*(?:[A-Za-z_]\w*=\S+\s+)*(?:(?:pnpm(?:\s+exec)?|yarn)\s+)?(?:\S*/)?(?:vitest|jest)(?![.\w-])|"
     r"\bnpm\s+(?:run\s+)?test\b|\b(?:yarn|pnpm|bun)\s+(?:run\s+)?test\b|\bgo\s+test\b|"
     r"\bcargo\s+test\b|\bmake\s+test\b|\btox\b|\bmvn\s+test\b|\bgradle\w*\s+test\b)", re.IGNORECASE)
 PUSH_COMMAND = re.compile(r"\bgit\s+push\b", re.IGNORECASE)
