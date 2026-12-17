@@ -207,12 +207,21 @@ def lint_readme(root, target_rel='README.md'):
     svgs = []
     rasters = []
     in_picture = False
+    details_depth = 0
     for no, line in prose_lines(text):
         low = line.lower()
         if '<picture' in low:
             in_picture = True
 
         stripped = re.sub(r'`[^`]*`', '', line)
+        for tag in re.findall(r'</?details\b', stripped.lower()):
+            if tag.startswith('</'):
+                if details_depth == 0:
+                    errors.append(f'line {no}: unmatched </details>')
+                else:
+                    details_depth -= 1
+            else:
+                details_depth += 1
         m = PLACEHOLDER.search(stripped)
         if m:
             errors.append(f'line {no}: placeholder {m.group(0)!r}')
@@ -303,6 +312,9 @@ def lint_readme(root, target_rel='README.md'):
                 if re.match(r'^\s*\$\s+\S', ln):
                     errors.append(f'line {no}: remove leading `$ ` from copyable Quick start command')
 
+    if details_depth:
+        errors.append(f'unclosed <details> block ({details_depth} open)')
+
     words = prose_word_count(text)
     if words > LIMITS['word_fail']:
         errors.append(f'prose word count {words} > {LIMITS["word_fail"]}; trim or move details to docs/.')
@@ -328,12 +340,14 @@ def main():
     sub = parser.add_subparsers(dest='command', required=True)
 
     p_hero = sub.add_parser('hero', help='render Qt-safe hero.svg and lint it with svglint')
+    p_hero.add_argument('--root', type=Path, default=argparse.SUPPRESS, help='project root (also accepted before the subcommand)')
     p_hero.add_argument('--project', required=True, help='project name')
     p_hero.add_argument('--tagline', default='', help='one-line user value tagline (<= 120 chars)')
     p_hero.add_argument('--tag', default='', help='optional uppercase pill label (<= 32 chars)')
     p_hero.add_argument('--assets', default=DEFAULT_ASSETS, help='output asset directory relative to root')
 
     p_ver = sub.add_parser('verify', help='lint README.md, local links, images, SVGs, and word budget')
+    p_ver.add_argument('--root', type=Path, default=argparse.SUPPRESS, help='project root (also accepted before the subcommand)')
     p_ver.add_argument('--target', default='README.md', help='README path relative to root')
 
     args = parser.parse_args()

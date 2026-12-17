@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.2 - 2026-12-17
+
+- Reject unmatched `</details>` and unclosed `<details>` blocks in README linting.
+- Accept `--root` after the `hero` and `verify` subcommands.
+
 ## 0.3.1 - 2026-12-16
 
 - Simplify the README quick start around the shared package install.

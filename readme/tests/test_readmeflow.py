@@ -176,6 +176,37 @@ class ReadmeflowTest(unittest.TestCase):
                 readme.write_text(text, encoding='utf-8')
                 self.refused('verify', contains=needle)
 
+    def test_details_tags_must_be_balanced(self):
+        self.prepare_valid()
+        readme = self.root / 'README.md'
+        base = readme.read_text(encoding='utf-8')
+
+        readme.write_text(base + '\n</details>\n', encoding='utf-8')
+        self.refused('verify', contains='unmatched </details>')
+
+        readme.write_text(base + '\n<details><summary>x</summary>\n\nnote\n', encoding='utf-8')
+        self.refused('verify', contains='unclosed <details>')
+
+        readme.write_text(base + '\n<details>\n<summary>x</summary>\n\nnote\n</details>\n', encoding='utf-8')
+        self.ok('verify')
+
+    def test_root_flag_accepted_before_or_after_subcommand(self):
+        self.prepare_valid()
+        for args in (['--root', str(self.root), 'verify'], ['verify', '--root', str(self.root)]):
+            with self.subTest(args=args):
+                res = subprocess.run(
+                    [sys.executable, str(SCRIPT), *args],
+                    capture_output=True, text=True,
+                )
+                self.assertEqual(res.returncode, 0, res.stderr)
+                self.assertIn('PASS: README.md', res.stdout)
+        res = subprocess.run(
+            [sys.executable, str(SCRIPT), 'hero', '--root', str(self.root), '--project', 'demo', '--tagline', 'ok'],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertTrue((self.root / 'docs/assets/readme/hero.svg').is_file())
+
     def test_heading_order_enforced(self):
         self.prepare_valid()
         readme = self.root / 'README.md'
