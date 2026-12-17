@@ -14,6 +14,11 @@ you own simple terms synthesis. Never cross the two.
 Set `S` to this skill's absolute `scripts` directory (Python 3.11+ stdlib
 only; run from repo root or pass `--root DIR`).
 
+- Read `references/narrative-guide.md` when writing map prose, receipt prose, or flag watchouts.
+- Read `references/contracts.md` when checking artifact schemas, strict validation, or receipt ownership.
+- Read `references/scanner-and-renderer.md` when diagnosing scan metrics, remember coverage, or rendering.
+- Open `references/example-pi-graft-narrative.json` when drafting a map and `references/example-receipt-draft.json` when drafting a receipt.
+
 ## Full Snapshot Workflow (initial setup or structural refresh)
 
 1. **Scan.** Never estimate LoC, blast radius, or churn by hand.
