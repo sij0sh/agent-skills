@@ -55,4 +55,4 @@ remaining_changes: 1 | safety_savepoint: 20261219T190148512Z-auto-before-commit
 
 Nothing is written into your repo's files; temp packets live in the OS temp dir. Schemas are in `schemas/`; contracts, grouping rules, and recovery in [references/](references/contracts.md).
 
-<sub>Derived from `SKILL.md`, `VERSION` (0.0.1), `scripts/gitflow.py`, `scripts/scan_tree.py`, `scripts/savepoints.py`, and `references/contracts.md`.</sub>
+<sub>Derived from `SKILL.md`, `VERSION` (0.0.2), `scripts/gitflow.py`, `scripts/scan_tree.py`, `scripts/savepoints.py`, and `references/contracts.md`.</sub>

@@ -2,41 +2,36 @@
 
 ## Grouping
 
-- One commit = one reason a reviewer would accept or revert it on its own.
-  Split a refactor from the fix that needed it; keep a fix with its test.
-- Order with `dependsOn`: shared helpers before callers, schema before code
-  that reads it. Do not add edges that are not real.
-- Generated files (lockfiles, snapshots, builds) go with the change that
-  produced them, never alone.
-- Defer, do not commit: preexisting WIP with `editedSinceBaseline: false`,
-  scratch files, secrets, and anything the user has not seen when they asked
-  to review first.
-- Preexisting files you did edit (`editedSinceBaseline: true`) mix the user's
-  work with yours. Say so and ask before committing them.
-- Prefer 1-4 commits. Many tiny commits are as hard to review as one blob.
+- One commit = one independently acceptable/revertable reason. Split refactors
+  from fixes; keep a fix with its test.
+- `dependsOn`: shared helpers before callers, schema before readers; no
+  artificial edges.
+- Group generated files (lockfiles, snapshots, builds) with the change that
+  produced them.
+- Defer: `preexisting` with `editedSinceBaseline: false`, scratch files,
+  secrets, and unreviewed changes when the user asked to review first.
+- `preexisting` with `editedSinceBaseline: true` mixes user WIP with yours;
+  tell the user and ask before committing.
+- Prefer 1–4 commits.
 
 ## Subjects and rationales
 
-- Subject: imperative, user-visible outcome, no trailing period.
-  Good: `Stop double-applying discount codes`. Bad: `fix bug`, `update checkout.ts`.
-- `kind`: `feature` new capability, `fix` wrong behavior corrected,
-  `refactor` same behavior new shape, `chore` tooling/deps/docs, `revert`
-  undoing an earlier change.
-- Rationale: why, in one or two sentences, including how it was checked
-  ("covered by a new checkout test"). Never claim tests ran if they did not.
+- Subject: imperative, user-visible outcome, no trailing period
+  (`Stop double-applying discount codes`, not `fix bug`).
+- `kind`: `feature` new capability, `fix` bug fixed, `refactor` same behavior,
+  `chore` tooling/deps/docs, `revert` undoing an earlier change.
+- Rationale: 1–2 sentences on why and how verified. Never claim tests ran if
+  they did not.
 
-## Explaining flags in simple terms
+## Explaining flags in plain language
 
-Lead with the risk, then the choice. Keep each to two sentences.
+Lead with the risk, then the choice (<= 2 sentences each, no Git jargon):
 
-| Flag | Say | Offer |
+| Flag | Risk | Choice |
 | --- | --- | --- |
-| `SECRET_RISK` | "This file looks like it holds a password or key. Committing it would copy that secret into history." | Leave it out (default), or commit only if they confirm it is fake/safe |
-| `MIXED_STAGED` | "You had already set aside part of this file for a commit, and it changed again since." | Commit the whole current file, or leave it out |
-| `TEST_WEAKENED` | "Tests got smaller while the product code changed, so less is being checked." | Restore the removed checks, or explain why they were wrong |
-| `BLOAT_CEILING` | "One file grew a lot at once, which makes it harder to change safely later." | Split it now, or commit and note a follow-up |
-| `NEW_DEPENDENCY` | "This adds an outside package the project now depends on." | Confirm it is wanted; it is harder to undo |
-| `UNVERIFIED_LARGE` | "A sizeable change with no test touched, so nothing proves it works." | Add or run a test, or commit and say it is unverified |
-
-After committing, report: number of commits, their subjects, what was left
-out and why, and the safety savepoint name for undo.
+| `SECRET_RISK` | Looks like a password or key; committing copies it into history. | Leave it out (default), or commit only if confirmed fake/safe |
+| `MIXED_STAGED` | Part of this file was set aside to commit, and it changed again since. | Commit the whole current file, or leave it out |
+| `TEST_WEAKENED` | Tests shrank while product code changed, reducing coverage. | Restore checks, or explain why removed |
+| `BLOAT_CEILING` | File grew large at once, making later edits riskier. | Split now, or commit with follow-up note |
+| `NEW_DEPENDENCY` | Adds an external package (harder to undo). | Confirm it is wanted |
+| `UNVERIFIED_LARGE` | Sizeable change with no test touched. | Add/run tests, or commit noted as unverified |

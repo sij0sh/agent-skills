@@ -6,39 +6,41 @@ disable-model-invocation: true
 
 # Vibe Git
 
-Turn the working tree into clean, reviewable commits and give the user a safe
-undo, without raw Git choreography. Scripts own Git state, snapshot hashes,
-risk flags, hooks, and rollback; you own commit grouping and simple terms
-explanations. Never run `git reset --hard`, `git checkout -- .`, `git clean`,
-`git stash`, `git push --force`, or `git commit --no-verify` yourself.
+Turn working-tree changes into clean, reviewable commits with safe undo via the
+scripts below. Scripts own Git state, hashes, flags, hooks, and rollback; you
+own grouping and plain-language explanations. Never run `git reset --hard`,
+`git checkout -- .`, `git clean`, `git stash`, `git push --force`, or
+`git commit --no-verify`.
 
-Set `S` to this skill's absolute `scripts` directory (Python 3.11+ stdlib
-only; run from the repo or pass `--root DIR`). Every command prints a few
-routing lines; errors go to stderr as JSON with `ok: false`.
+Set `S` to this skill's absolute `scripts` directory (Python 3.11+ stdlib; run
+in the repo or pass `--root DIR`). Errors go to stderr as JSON (`ok: false`).
 
-- Read `references/contracts.md` for exact CLI flags, packet fields, flag rules, and error meanings.
-- Read `references/vibe-git-guide.md` when grouping commits or explaining flags to a non-technical user.
-- Read `references/recovery.md` before any rewind or when a commit rolls back.
-- Open `references/example-commit-plan.json` when drafting a plan.
+Read on demand:
+- `references/contracts.md` — CLI flags, schemas, flag triggers, errors.
+- `references/vibe-git-guide.md` — grouping, subjects/rationales, plain-language flag messages.
+- `references/recovery.md` — before any rewind or after a rolled-back commit.
+- `references/example-commit-plan.json` — sample CommitPlan JSON.
 
 ## Session start (optional, recommended)
 
-`python3 "$S/gitflow.py" baseline` records files already dirty before you
-edit, so `scan` marks them `preexisting` and you can defer the user's own WIP.
-Before a risky edit: `python3 "$S/gitflow.py" savepoint --label "before X"`.
+- `python3 "$S/gitflow.py" baseline` records preexisting dirty files so `scan`
+  marks them `preexisting`.
+- Before risky edits: `python3 "$S/gitflow.py" savepoint --label "before X"`.
 
-## Commit workflow (end of task or on request)
+## Commit workflow
 
-1. `python3 "$S/gitflow.py" scan` writes temp `scan-packet.json` and prints
-   `snapshot`, counts, and watch-out flags. Never guess paths or stats.
-   Stop if clean or if `next:` says STOP.
-2. Read `scan-packet.json`. Pull diffs only for files you did not just write:
-   `python3 "$S/gitflow.py" diff --paths a b [--max-bytes N]`.
-   Explain every `high` flag to the user in simple terms before committing;
-   `SECRET_RISK` paths go in `deferred[]` unless the user confirms.
-3. Pipe one CommitPlan covering every changed path exactly once across
-   `commits[]` and `deferred[]` (preexisting, unedited WIP defaults to
-   `deferred[]`):
+1. Run `python3 "$S/gitflow.py" scan` and read the temp `scan-packet.json`.
+   Never guess paths or stats. Stop if clean or if `next:` says STOP.
+2. Run `python3 "$S/gitflow.py" diff --paths a b [--max-bytes N]` only for files
+   you did not just write. Explain every `high` flag in plain language and get
+   informed user consent before committing it:
+   - `SECRET_RISK`: defer by default; set `ackSecretRisk: true` only if confirmed safe.
+   - `MIXED_STAGED`: defer, or set `ackMixedStaged: true` (commits the full working-tree file).
+   - Unedited preexisting WIP (`editedSinceBaseline: false`) defaults to `deferred[]`.
+   - If every changed path is deferred (`commits[]` would be empty), stop and
+     report what was left out; do not run `commit`.
+3. Pipe one CommitPlan listing every changed path exactly once across
+   `commits[]` and `deferred[]`:
    ```bash
    python3 "$S/gitflow.py" commit --plan - <<'JSON'
    {"snapshotId": "<from scan>",
@@ -48,24 +50,25 @@ Before a risky edit: `python3 "$S/gitflow.py" savepoint --label "before X"`.
     "deferred": [{"path": "notes.md", "reason": "User WIP"}]}
    JSON
    ```
-   Validation fails closed with zero mutations. Execution takes a safety
-   savepoint, runs real `git commit` per step (hooks and signing honored),
-   and on any failure rolls back every commit and the index; the working
-   tree is never touched. Fix the cause, re-scan, resubmit.
+   Invalid plans mutate nothing. Execution runs real `git commit` per step
+   (hooks and signing honored); any failure rolls back all commits and the index
+   while leaving working-tree files as-is. Fix the cause, re-scan, resubmit.
 
-Done when `commit` exits 0 and its `remaining_changes` equals the number of
-deferred paths. If it prints `inspector_hint:`, tell the user.
+Done when `commit` exits 0 with `remaining_changes` equal to the deferred
+count (or skipped because all paths were deferred). Report commit count,
+subjects, deferred paths with reasons, safety savepoint name, and any
+`inspector_hint:`.
 
 ## Undo
 
-`python3 "$S/gitflow.py" savepoint --list`, then
-`python3 "$S/gitflow.py" rewind --to NAME [--paths ...] --dry-run`; show the
-user what will change, then rerun without `--dry-run`. Rewind restores files
-only (HEAD and index untouched) and always saves the current state first.
+`python3 "$S/gitflow.py" savepoint --list`, preview with
+`python3 "$S/gitflow.py" rewind --to NAME [--paths ...] --dry-run`, show the
+user what will change, then rerun without `--dry-run`. Rewind updates
+working-tree files only (HEAD and index untouched) and saves the current state
+first when anything differs.
 
 ## Invariants
 
-- `snapshotId` must come from the latest `scan`/`status`; any edit or
-  staging after that makes `commit` reject the plan.
-- `ackMixedStaged` / `ackSecretRisk` only with the user's informed consent.
-- Never edit `scan-packet.json` or refs under `refs/vibe-git/` by hand.
+- `snapshotId` must come from the latest `scan`/`status`; any edit or staging
+  change invalidates it.
+- Never hand-edit `scan-packet.json` or refs under `refs/vibe-git/`.
