@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "vibe-git.scan-packet/1",
+  "title": "ScanPacket",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "root",
+    "branch",
+    "head",
+    "snapshotId",
+    "unsafeOperation",
+    "baselineRecorded",
+    "changes",
+    "newDependencies",
+    "flags",
+    "reversibility",
+    "reversibilityReasons",
+    "inspectorDetected"
+  ],
+  "properties": {
+    "schema": {
+      "const": "vibe-git.scan-packet/1"
+    },
+    "root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "branch": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "head": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "snapshotId": {
+      "type": "string",
+      "minLength": 10
+    },
+    "unsafeOperation": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "baselineRecorded": {
+      "type": "boolean"
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "status",
+          "indexStatus",
+          "worktreeStatus",
+          "mixedStaged",
+          "preexisting",
+          "insertions",
+          "deletions",
+          "lines",
+          "binary",
+          "secretRisk",
+          "test"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "oldPath": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "untracked",
+              "conflicted",
+              "renamed",
+              "copied",
+              "deleted",
+              "added",
+              "typechanged",
+              "modified",
+              "unknown"
+            ]
+          },
+          "indexStatus": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1
+          },
+          "worktreeStatus": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1
+          },
+          "mixedStaged": {
+            "type": "boolean"
+          },
+          "preexisting": {
+            "type": "boolean"
+          },
+          "editedSinceBaseline": {
+            "type": "boolean"
+          },
+          "insertions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "deletions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "lines": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "binary": {
+            "type": "boolean"
+          },
+          "secretRisk": {
+            "type": "boolean"
+          },
+          "test": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "newDependencies": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "flag",
+          "severity",
+          "witness",
+          "paths"
+        ],
+        "properties": {
+          "flag": {
+            "enum": [
+              "SECRET_RISK",
+              "MIXED_STAGED",
+              "TEST_WEAKENED",
+              "BLOAT_CEILING",
+              "NEW_DEPENDENCY",
+              "UNVERIFIED_LARGE"
+            ]
+          },
+          "severity": {
+            "enum": [
+              "high",
+              "med"
+            ]
+          },
+          "witness": {
+            "type": "string"
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "reversibility": {
+      "enum": [
+        "easy",
+        "moderate",
+        "hard"
+      ]
+    },
+    "reversibilityReasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "inspectorDetected": {
+      "type": "boolean"
+    }
+  }
+}

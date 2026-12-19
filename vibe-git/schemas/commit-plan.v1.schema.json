@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "vibe-git.commit-plan/1",
+  "title": "CommitPlan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "snapshotId",
+    "commits"
+  ],
+  "properties": {
+    "snapshotId": {
+      "type": "string",
+      "minLength": 10,
+      "description": "Exact snapshotId from the latest scan or status"
+    },
+    "commits": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "subject",
+          "rationale",
+          "paths",
+          "dependsOn"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+          },
+          "kind": {
+            "enum": [
+              "feature",
+              "fix",
+              "refactor",
+              "chore",
+              "revert"
+            ]
+          },
+          "subject": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 120,
+            "pattern": "^[^\\r\\n]+$"
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 600
+          },
+          "paths": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "dependsOn": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "ackMixedStaged": {
+            "type": "boolean",
+            "description": "Commit full working-tree version of mixed staged files"
+          },
+          "ackSecretRisk": {
+            "type": "boolean",
+            "description": "User confirmed SECRET_RISK paths are safe to commit"
+          }
+        }
+      }
+    },
+    "deferred": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "reason"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200
+          }
+        }
+      }
+    }
+  }
+}

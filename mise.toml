@@ -18,7 +18,7 @@ run = "python3 -m unittest tests/test_imports.py foundation/tests/test_imports.p
 run = "ruff check ."
 
 [tasks.test]
-run = "python3 -m unittest discover -s tests -v && python3 -m unittest discover -s foundation/tests -v && python3 -m unittest discover -s readme/tests -v && python3 -m unittest discover -s remember/tests -v && python3 -m unittest discover -s inspector/tests -v && node --test 'adapters/*/test/*.test.ts' 'hooks/test/*.test.mjs'"
+run = "python3 -m unittest discover -s tests -v && python3 -m unittest discover -s foundation/tests -v && python3 -m unittest discover -s readme/tests -v && python3 -m unittest discover -s remember/tests -v && python3 -m unittest discover -s inspector/tests -v && python3 -m unittest discover -s vibe-git/tests -v && node --test 'adapters/*/test/*.test.ts' 'hooks/test/*.test.mjs'"
 
 [tasks.secrets]
 run = "gitleaks detect --no-banner --redact"

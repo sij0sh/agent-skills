@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SKILLS = ("foundation", "readme", "remember")
+SKILLS = ("foundation", "readme", "remember", "inspector", "vibe-git")
 
 
 def imported_roots(path: Path) -> set[str]:

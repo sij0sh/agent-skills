@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "vibe-git.savepoint/1",
+  "title": "Savepoint (savepoint --list item)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ref",
+    "name",
+    "sha",
+    "createdAt",
+    "label",
+    "head"
+  ],
+  "properties": {
+    "ref": {
+      "type": "string",
+      "pattern": "^refs/vibe-git/savepoints/"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$"
+    },
+    "createdAt": {
+      "type": "string"
+    },
+    "label": {
+      "type": "string"
+    },
+    "head": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

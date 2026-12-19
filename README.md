@@ -1,10 +1,10 @@
 <picture><img src="docs/assets/readme/hero.svg" alt="agent-skills: minimal skills for coding agents" width="100%"></picture>
 
-Five small skills for Claude Code, Pi, and Antigravity. A startup hook keeps installed copies current, and helper scripts turn complex CLI work into one cheap, repeatable command.
+Six small skills for Claude Code, Pi, and Antigravity. A startup hook keeps installed copies current, and helper scripts turn complex CLI work into one cheap, repeatable command.
 
 ## My skills conventions
 
-- **Zero idle context.** `foundation`, `inspector`, `readme`, and `semantic-instructions` set `disable-model-invocation: true`, so they load only when you type their slash command. `remember` stays model-invocable because an agent should pull history on its own.
+- **Zero idle context.** `foundation`, `inspector`, `readme`, `semantic-instructions`, and `vibe-git` set `disable-model-invocation: true`, so they load only when you type their slash command. `remember` stays model-invocable because an agent should pull history on its own.
 - **Agent picks the workflow, scripts fix the output.** Each `SKILL.md` states the goal and completion check, not a step list. Deterministic Python scripts handle profiling, history queries, SVG linting, and verification, so complex results reproduce for the cost of one command.
 
 | Skill | Invocation | Why |
@@ -14,6 +14,7 @@ Five small skills for Claude Code, Pi, and Antigravity. A startup hook keeps ins
 | `inspector` | `/inspector` only | Scanable repo information for vibe coders |
 | `readme` | `/readme` only | Stanardize and polish your READMEs |
 | `semantic-instructions` | `/semantic-instructions` only | Starting point to fix agent instructions |
+| `vibe-git` | `/vibe-git` only | Savepoints, undo, and safe atomic commits |
 
 ## Quick start
 
@@ -36,7 +37,7 @@ node agent-skills/hooks/sync.mjs --install
 
 ### First run
 
-Restart your agent (Pi: `/reload`), then type `/foundation`, `/inspector`, `/readme`, or `/semantic-instructions`, or ask about past decisions and let `remember` run.
+Restart your agent (Pi: `/reload`), then type `/foundation`, `/inspector`, `/readme`, `/semantic-instructions`, or `/vibe-git`, or ask about past decisions and let `remember` run.
 
 ### Update
 
@@ -69,6 +70,7 @@ rm -rf ~/.cache/remember
 - **`inspector`**: Builds a simple terms HTML report for non-technical readers: capability map, blast radius, and per-commit receipts whose warning flags come from scripts, not the agent. Uses `remember` for session evidence when installed.
 - **`readme`**: Agent writes Markdown directly; `readmeflow.py hero` draws the banner and `readmeflow.py verify` checks links, ASCII, SVG safety, images, and word budget.
 - **`semantic-instructions`**: Two-paragraph `SKILL.md` that cuts agent instructions to sentences with real behavioral effect. No scripts.
+- **`vibe-git`**: Safe Git for agents: invisible savepoints, rewind, pre-commit risk flags, and atomic multi-commit plans that roll back on any hook failure. On failure HEAD and the index are restored exactly; files are left alone.
 
 ### How the sync hook works
 
@@ -79,4 +81,4 @@ rm -rf ~/.cache/remember
 | Scope | Replaces or prunes only skills listed in `.agent-skills-manifest.json`; other skills untouched |
 | Method | Copies, not symlinks: no admin rights or Developer Mode on Windows |
 
-<sub>Derived from each `SKILL.md` and `VERSION`, `inspector/scripts/`, `package.json`, `hooks/sync.mjs`, `hooks/pi-sync.ts`, and `readme/scripts/`.</sub>
+<sub>Derived from each `SKILL.md` and `VERSION`, `inspector/scripts/`, `vibe-git/scripts/`, `package.json`, `hooks/sync.mjs`, `hooks/pi-sync.ts`, and `readme/scripts/`.</sub>
