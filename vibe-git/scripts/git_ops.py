@@ -186,6 +186,12 @@ class GitClient:
     def worktree_tree(self) -> str:
         """Tree of the full working tree (tracked + untracked, minus ignored); never touches the real index."""
         with self.temp_index("real") as env:
+            index_path = Path(env["GIT_INDEX_FILE"])
+            if index_path.is_file():
+                # Round-trip through the staged tree so `add -A` sees zero stat data and re-hashes every file.
+                staged_tree = self.run(["write-tree"], extra_env=env, check=True).stdout.strip()
+                index_path.unlink()
+                self.run(["read-tree", staged_tree], extra_env=env, check=True)
             self.run(["add", "-A"], extra_env=env, check=True)
             tree = self.run(["write-tree"], extra_env=env, check=True).stdout.strip()
         if not SHA_RE.match(tree):

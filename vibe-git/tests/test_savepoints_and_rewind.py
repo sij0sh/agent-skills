@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import unittest
 
 from support import RepoCase, cli, git
@@ -29,6 +30,19 @@ class SavepointTests(RepoCase):
         self.assertEqual(sp["label"], "Before Refactor!")
         self.assertTrue(sp["name"].endswith("before-refactor"))
         self.assertEqual(git(self.repo, "show", f"{sp['sha']}:new.txt"), "new")
+
+    def test_savepoint_sees_same_size_rewrite_with_preserved_mtime(self) -> None:
+        git(self.repo, "config", "core.trustctime", "false")
+        path = self.repo / "base.txt"
+        old_ns = 946684800 * 10**9
+        os.utime(path, ns=(old_ns, old_ns))
+        git(self.repo, "update-index", "--refresh")
+        self.write("base.txt", "good\n")
+        os.utime(path, ns=(old_ns, old_ns))
+        res = cli(self.repo, "savepoint", "--label", "stat-cache")
+        self.assertEqual(res.returncode, 0, res.stderr)
+        sp = self.savepoints()[0]
+        self.assertEqual(git(self.repo, "show", f"{sp['sha']}:base.txt"), "good")
 
     def test_same_label_twice_gets_unique_refs(self) -> None:
         for _ in range(2):
